@@ -1,8 +1,9 @@
-// Custom cursor
+// Custom cursor — mouse and trackpad only, and only once the pointer moves
 const cursor = document.getElementById('cursor');
 const ring = document.getElementById('cursorRing');
-let mx = 0, my = 0, rx = window.innerWidth / 2, ry = window.innerHeight / 3;
-document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+let mx = 0, my = 0, rx = 0, ry = 0, cursorLive = false;
+
 function animCursor() {
   rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
   cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
@@ -11,20 +12,46 @@ function animCursor() {
   document.documentElement.style.setProperty('--sy', ry + 'px');
   requestAnimationFrame(animCursor);
 }
-animCursor();
-document.querySelectorAll('a, button, .service-card, .work-card, .tool-card').forEach(el => {
-  el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
-  el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+
+document.addEventListener('mousemove', e => {
+  if (!finePointer.matches || cursorLive) return;
+  mx = e.clientX; my = e.clientY; rx = mx; ry = my;
+  cursorLive = true;
+  animCursor();
 });
 
-// Nav toggle
+if (finePointer.matches) {
+  document.querySelectorAll('a, button, .service-card, .work-card, .tool-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+  });
+}
+
+// Nav toggle — off-canvas panel with a click-away layer
 const toggle = document.getElementById('navToggle');
 const navLinks = document.getElementById('navLinks');
-toggle.addEventListener('click', () => {
-  const open = navLinks.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', open);
-});
-navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+const navBackdrop = document.getElementById('navBackdrop');
+const desktopNav = window.matchMedia('(min-width: 961px)');
+
+// Scroll lock follows whichever overlay is currently up
+function syncLock() {
+  const locked = navLinks.classList.contains('open')
+    || lightbox.classList.contains('open')
+    || !!document.querySelector('.laos-modal.open');
+  document.body.classList.toggle('is-locked', locked);
+}
+
+function setNav(open) {
+  navLinks.classList.toggle('open', open);
+  navBackdrop.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  syncLock();
+}
+
+toggle.addEventListener('click', () => setNav(!navLinks.classList.contains('open')));
+navBackdrop.addEventListener('click', () => setNav(false));
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
+desktopNav.addEventListener('change', e => { if (e.matches) setNav(false); });
 
 // Scroll-spy — active nav link
 const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
@@ -102,13 +129,13 @@ function openLightbox(img) {
   lbCaption.textContent = img.alt;
   lightbox.classList.add('open');
   lightbox.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+  syncLock();
 }
 
 function closeLightbox() {
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = document.querySelector('.laos-modal.open') ? 'hidden' : '';
+  syncLock();
 }
 
 function stepLightbox(d) {
@@ -139,13 +166,14 @@ function bindGalleryModal(boxId, modalId, closeId) {
   const close = () => {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
-    if (!lightbox.classList.contains('open')) document.body.style.overflow = '';
+    syncLock();
   };
   document.getElementById(boxId).addEventListener('click', () => {
     loadGallery();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    modal.scrollTop = 0;
+    syncLock();
   });
   document.getElementById(closeId).addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -246,6 +274,7 @@ window.addEventListener('focus', () => {
 })();
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && navLinks.classList.contains('open')) { setNav(false); return; }
   if (lightbox.classList.contains('open')) {
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') stepLightbox(-1);
