@@ -1,6 +1,6 @@
 # Eshiet Ekemini — Community Manager Portfolio
 
-A personal portfolio website for **Eshiet Ekemini**, Senior Community Manager & Strategist. It's a fast, dependency-free static site built with plain HTML, CSS, and JavaScript, deployed on Vercel.
+A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. Built with React, Vite and Tailwind CSS, deployed on Vercel.
 
 🔗 **Live site:** https://moderator-website.vercel.app
 
@@ -11,87 +11,146 @@ A personal portfolio website for **Eshiet Ekemini**, Senior Community Manager & 
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+- [Image Pipeline](#image-pipeline)
+- [Verification](#verification)
 - [Deployment](#deployment)
 - [Accessibility & Performance](#accessibility--performance)
 - [Contact](#contact)
 
 ## Features
 
-- **Animated hero** with a typewriter effect on the headline and scroll-triggered count-up metrics.
-- **Portfolio galleries** for LAOS Designs, LAOS Memes, and other project designs, each with a "view all" modal and a full **lightbox** (keyboard navigation: `←` / `→` / `Esc`).
-- **Skills marquee**, services grid, work timeline, content showcase, stats, tools, and client testimonials.
-- **Custom cursor**, smooth scroll navigation, scroll-spy active-link highlighting, and staggered scroll-reveal animations.
-- **Animated tab title** (subtle marquee) and a "come back" nudge when the tab loses focus.
-- **Download CV** button that opens the PDF version of the résumé.
-- **Responsive** layout that adapts from desktop to mobile.
+- **Animated hero** with a two-line typewriter headline and scroll-triggered count-up metrics.
+- **Portfolio galleries** for LAOS Designs (54), LAOS Memes (46) and other project designs (5). Each "view all" modal renders only when opened, and the **lightbox** walks one flat list of 111 images across every gallery boundary, wrapping at both ends (`←` / `→` / `Esc`).
+- **Contact form** that composes a `mailto:` — no backend, no third-party quota — alongside six direct channels.
+- **Skills marquee**, services grid, work case studies, content showcase, impact numbers, tools and client testimonials.
+- **Custom cursor, spotlight and film grain**, smooth in-page navigation, scroll-spy active-link highlighting, and staggered scroll-reveal animations.
+- **Download CV** button that opens the PDF résumé.
+- **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
 ## Sections
 
 | Section | Description |
 | --- | --- |
-| Hero | Headline, intro, CTAs (See My Work, Get in Touch, Download CV), key metrics |
-| About | Background and approach |
-| Services | Community management services offered |
-| Work | Communities grown, presented as project cards |
-| Content | Design and content portfolio with galleries |
-| Numbers | Animated statistics behind the results |
-| Tools | Platforms & tools used |
-| Testimonials | What clients say |
-| Contact | Direct contact channels (Email, LinkedIn, X/Twitter, Discord, WhatsApp) |
+| Hero | Headline, intro, CTAs (See My Work, Get in Touch, Download CV), key metrics, portrait card |
+| About | Background, skill pills, four info rows, platform-proficiency bars |
+| Services | Eight community-management services |
+| Work | Seven case studies with result metrics |
+| Content | Six captioned cards plus three gallery triggers |
+| Numbers | Six animated impact statistics |
+| Tools | Seven platforms & tools |
+| Testimonials | Three client quotes |
+| Contact | Message form plus Email, LinkedIn, X/Twitter, Discord, WhatsApp and Website links |
 
 ## Tech Stack
 
-- **HTML5**, **CSS3**, **vanilla JavaScript** — no framework, no build step.
-- **Font Awesome 6** for icons (via CDN).
-- **Roboto** typeface via Google Fonts.
-- **Vercel** for hosting (see [`vercel.json`](./vercel.json), which enables `cleanUrls`).
+- **React 19** + **Vite 8** (JavaScript, no TypeScript layer).
+- **Tailwind CSS v4**, CSS-first: design tokens live in `@theme` inside `src/styles/tailwind.css`, so there is no `tailwind.config.js` and no PostCSS file.
+- **Framer Motion 15** for the overlays, reveals, hero entrance, scroll buttons and cursor springs. The infinite marquee and hover states stay plain CSS keyframes.
+- **Lucide** for UI glyphs and inline **Simple Icons** paths for the nine brand marks (`ui/BrandIcon.jsx`) — the Font Awesome CDN is gone, so no render-blocking third-party CSS.
+- **Inter Variable**, self-hosted through `@fontsource-variable/inter`, falling back to `Arial, Helvetica, sans-serif`.
+- **sharp** (dev-only) for the image pipeline.
+- **Vercel** for hosting; [`vercel.json`](./vercel.json) keeps `cleanUrls`.
 
 ## Project Structure
 
 ```
 .
-├── index.html                     # Main single-page site
-├── styles.css                     # All styling and animations
-├── script.js                      # Interactivity (cursor, reveal, lightbox, galleries, typewriter, counters)
-├── vercel.json                    # Vercel config (cleanUrls)
-├── My CV Community Manager.pdf    # Downloadable CV
-├── profile-photo.jpg              # Hero profile image
-├── LAOS Designs/                  # Design assets for the LAOS gallery
-├── LAOS Memes/                    # Meme assets for the memes gallery
-└── Other Designs/                 # Other project design assets
+├── index.html                     # Shell: meta, OG, canonical, preloads, inline favicon
+├── vite.config.js                 # React + Tailwind plugins, `@` -> src/
+├── scripts/
+│   ├── optimize-images.mjs        # masters -> public/media + src/data/galleries.js
+│   ├── gallery-source.json        # image order, alt text and captions (content authority)
+│   ├── smoke.mjs                  # SSR assertion suite
+│   └── preview-smoke.mjs          # HTTP assertion suite against dist/
+├── media-originals/               # 106 masters, tracked but never deployed
+├── public/
+│   ├── brand/                     # seven project logos (ASCII names)
+│   ├── cv/eshiet-ekemini-cv.pdf
+│   ├── media/                     # generated derivatives (gitignored)
+│   ├── robots.txt
+│   └── sitemap.xml
+└── src/
+    ├── main.jsx / App.jsx         # mount, overlay state, Escape chain
+    ├── styles/                    # tailwind.css (@theme), motion.css, chrome.css
+    ├── data/                      # site copy, links, services, projects, stats, tools,
+    │                              # testimonials, galleries (generated)
+    ├── hooks/                     # scroll-spy, reveal, count-up, typewriter, focus trap,
+    │                              # body-scroll lock, media queries
+    └── components/
+        ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
+        ├── sections/              # one file per page section
+        ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
+        ├── ui/                    # Button, Pill, Reveal, CountUp, Typewriter, BrandIcon…
+        └── fx/                    # CursorLayer, Spotlight, FilmGrain
 ```
 
 ## Getting Started
 
-This is a static site with no dependencies to install. Just serve the folder with any static file server.
-
-**Option 1 — VS Code:** install the *Live Server* extension and use "Open with Live Server".
-
-**Option 2 — Node:**
+Requires **Node 20.19+**.
 
 ```bash
-npx http-server . -p 8080 -c-1
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-**Option 3 — Python (if available):**
+`npm run dev` and `npm run build` both run `npm run images:build` first, so the
+derivatives in `public/media/` always match the masters in `media-originals/`.
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Vite dev server (generates media first) |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve `dist/` locally |
+| `npm run images:build` | Re-run the sharp pipeline only |
+| `npm run smoke` | Server-render `App.jsx` and assert the content inventory |
+| `npm run serve:check` | Fetch the built routes and check status + content-type |
+
+## Image Pipeline
+
+`scripts/optimize-images.mjs` reads `media-originals/` and writes two WebP sizes per
+image — a 320px square thumbnail (q72) and a ≤1200px lightbox view (q74) — plus the
+generated manifest `src/data/galleries.js`, which carries intrinsic dimensions so no
+`<img>` shifts layout. The animated meme GIF passes through untouched so its loop
+survives in the lightbox.
+
+Totals: **96.5 MB of masters → 10.0 MB served**, and `public/media/` is gitignored
+because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
+`media-originals/<gallery>/`, add the matching entry to
+`scripts/gallery-source.json`, and run `npm run images:build`.
+
+## Verification
 
 ```bash
-python -m http.server 8080
+npm run build && npm run smoke && npm run serve:check
 ```
 
-Then open http://localhost:8080 in your browser.
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 144 assertions:
+section landmarks, the per-section component counts, gallery manifest totals
+(54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
+external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
+presence of each design token and breakpoint in the compiled CSS.
+`serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
+CV, robots and sitemap all answer 200 with the expected content-type.
 
 ## Deployment
 
-The site deploys to [Vercel](https://vercel.com). Because it's a plain static site, Vercel auto-detects the framework as "Other" and serves the files directly. Pushing to the linked Git repository triggers a redeploy.
-
-> **Note:** After adding or updating assets (e.g. the CV PDF), redeploy so the live site serves the latest files.
+Vercel auto-detects the Vite project: build command `npm run build`, output directory
+`dist`. Pushing to the linked repository triggers a redeploy. `prebuild` runs the sharp
+pipeline, so the deploy needs sharp's native binary (a devDependency) — it installs
+cleanly on the default Vercel build image; if it ever fails, commit `public/media/`
+instead of gitignoring it.
 
 ## Accessibility & Performance
 
-- Animations respect the `prefers-reduced-motion` setting (typewriter and count-up are disabled when reduced motion is requested).
-- Semantic landmarks (`<header>`, `<main>`, `<section>`, `<footer>`) and ARIA labels on interactive controls (lightbox, modals, buttons).
-- Images use lazy loading (the hero image is prioritized) and descriptive `alt` text.
+- Every animation respects `prefers-reduced-motion`: typewriter, count-up, marquee, caret,
+  card glow, panel slide and all Framer Motion transforms (`MotionConfig reducedMotion="user"`).
+- Named landmarks (`aria-labelledby` on each section), `aria-modal` dialogs with a real
+  focus trap and focus return, and a skip link that targets a focusable `<main>`.
+- `Esc` closes in order: mobile nav → lightbox → gallery; `←` / `→` step the lightbox.
+- One `<h1>`, no skipped heading levels, no heading nested in a button.
+- Images are `loading="lazy"` except the LCP portrait, which is preloaded with
+  `fetchpriority="high"`; all of them ship intrinsic dimensions.
+- No third-party requests at all: fonts, icons and favicon are self-hosted or inline.
 
 ## Contact
 

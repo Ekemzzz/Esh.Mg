@@ -1,6 +1,6 @@
 /**
  * Site-wide copy and configuration. Text is transcribed verbatim from the
- * legacy single-page site — see legacy/index.html for the original markup.
+ * pre-migration single-page site, which is archived in the git history.
  */
 export const site = {
   brand: 'Esh.Mg',

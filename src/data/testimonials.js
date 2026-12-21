@@ -1,7 +1,7 @@
 /**
- * Testimonials — 3 cards, quotes verbatim from legacy/index.html.
+ * Testimonials — 3 cards, quotes verbatim from the pre-migration page.
  * `avatar` selects the gradient variant (a: accent→violet, b: mint→accent,
- * c: rose→violet), defined once in styles/motion.css.
+ * c: rose→violet), keyed in components/sections/TestimonialCard.jsx.
  */
 export const testimonials = [
   {

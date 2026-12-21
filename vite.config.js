@@ -7,13 +7,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
+      // `@` maps onto src/, matching jsconfig.json.
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
     port: 5173,
-    // The untouched legacy site stays readable in dev at /legacy/index.html for A/B checks.
-    fs: { allow: ['.'] },
   },
   build: {
     target: 'es2020',

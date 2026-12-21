@@ -1,6 +1,6 @@
 /**
- * Work section — 7 project cards, copy transcribed verbatim from
- * legacy/index.html (`#work`). `logoFit` replaces the seven per-brand CSS
+ * Work section — 7 project cards, copy transcribed verbatim from the
+ * pre-migration `#work` block. `logoFit` replaces the seven per-brand CSS
  * classes: `contain` sits on a white tile with 6px padding (the logo has
  * transparent margins), `cover` fills the rounded tile edge to edge.
  */
