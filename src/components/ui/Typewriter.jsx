@@ -13,14 +13,14 @@ export function Typewriter({ line1, line2, caretClass = 'type-line' }) {
       <span className="sr-only">{`${line1} ${line2}`}</span>
       <span aria-hidden="true">
         <span
-          className={`${caretClass} line1`}
+          className={caretClass}
           data-caret={caret === 1 ? 'true' : undefined}
         >
           {a}
         </span>
         <br />
         <span
-          className={`${caretClass} line2 text-accent`}
+          className={`${caretClass} text-accent`}
           data-caret={caret === 2 ? 'true' : undefined}
         >
           {b}
