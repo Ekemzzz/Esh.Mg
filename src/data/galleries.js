@@ -6,6 +6,10 @@ export const galleries = [
   {
     "id": "laos-designs",
     "count": 54,
+    "heading": "All LAOS designs",
+    "trigger": "View all LAOS designs",
+    "hint": "Open the full gallery · click any design to enlarge",
+    "closeLabel": "Close gallery",
     "previews": [
       "/media/laos-designs/laos-design-jpg.webp",
       "/media/laos-designs/laos-roadmap.webp",
@@ -24,7 +28,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS platform features explainer"
+        "alt": "LAOS platform features explainer",
+        "zoomIndex": 6
       },
       {
         "slug": "laos-design-png",
@@ -37,7 +42,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "The LAOS Mission brand visual"
+        "alt": "The LAOS Mission brand visual",
+        "zoomIndex": 7
       },
       {
         "slug": "laos-design-2",
@@ -50,7 +56,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS RWA tokenization benefits"
+        "alt": "LAOS RWA tokenization benefits",
+        "zoomIndex": 8
       },
       {
         "slug": "laos-design-3",
@@ -63,7 +70,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "What makes LAOS unique explainer"
+        "alt": "What makes LAOS unique explainer",
+        "zoomIndex": 9
       },
       {
         "slug": "laos-design-4",
@@ -76,7 +84,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community onboarding explainer"
+        "alt": "LAOS community onboarding explainer",
+        "zoomIndex": 10
       },
       {
         "slug": "laos-roadmap",
@@ -89,7 +98,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS milestones and roadmap infographic"
+        "alt": "LAOS milestones and roadmap infographic",
+        "zoomIndex": 11
       },
       {
         "slug": "laos-20241222-000304-0000",
@@ -102,7 +112,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 12
       },
       {
         "slug": "laos-20241227-014613-0000",
@@ -115,7 +126,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 13
       },
       {
         "slug": "laos-20241227-134757-0000",
@@ -128,7 +140,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 14
       },
       {
         "slug": "laos-20241228-081432-0000",
@@ -141,7 +154,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 15
       },
       {
         "slug": "laos-20241230-004533-0000",
@@ -154,7 +168,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 16
       },
       {
         "slug": "laos-20250102-021828-0000",
@@ -167,7 +182,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 17
       },
       {
         "slug": "my-choice-laos-20250103-020429-0000",
@@ -180,7 +196,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "Did you know trivia post for LAOS"
+        "alt": "Did you know trivia post for LAOS",
+        "zoomIndex": 18
       },
       {
         "slug": "my-choice-laos-20250104-134035-0000",
@@ -193,7 +210,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 19
       },
       {
         "slug": "laos-20250106-012945-0000",
@@ -206,7 +224,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 20
       },
       {
         "slug": "laos-20250117-150157-0000",
@@ -219,7 +238,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 21
       },
       {
         "slug": "laos-20250121-114429-0000",
@@ -232,7 +252,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 22
       },
       {
         "slug": "laos-20250128-103906-0000",
@@ -245,7 +266,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 23
       },
       {
         "slug": "laos-20250206-122938-0000",
@@ -258,7 +280,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 24
       },
       {
         "slug": "laos-20250415-142944-0000",
@@ -271,7 +294,8 @@ export const galleries = [
         "naturalWidth": 1024,
         "naturalHeight": 1024,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 25
       },
       {
         "slug": "laos-20250423-185516-0000",
@@ -284,7 +308,8 @@ export const galleries = [
         "naturalWidth": 1024,
         "naturalHeight": 1024,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 26
       },
       {
         "slug": "laos-20250503-211951-0000",
@@ -297,7 +322,8 @@ export const galleries = [
         "naturalWidth": 1280,
         "naturalHeight": 1280,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 27
       },
       {
         "slug": "laos-20250507-233014-0000",
@@ -310,7 +336,8 @@ export const galleries = [
         "naturalWidth": 1088,
         "naturalHeight": 1088,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 28
       },
       {
         "slug": "laos-20250508-224733-0000",
@@ -323,7 +350,8 @@ export const galleries = [
         "naturalWidth": 1152,
         "naturalHeight": 1152,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 29
       },
       {
         "slug": "laos-20250510-232733-0000",
@@ -336,7 +364,8 @@ export const galleries = [
         "naturalWidth": 1280,
         "naturalHeight": 1280,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 30
       },
       {
         "slug": "laos-20250515-230437-0000",
@@ -349,7 +378,8 @@ export const galleries = [
         "naturalWidth": 1152,
         "naturalHeight": 1152,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 31
       },
       {
         "slug": "laos-20250630-164504-0000",
@@ -362,7 +392,8 @@ export const galleries = [
         "naturalWidth": 512,
         "naturalHeight": 512,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 32
       },
       {
         "slug": "laos-20250705-143542-0000",
@@ -375,7 +406,8 @@ export const galleries = [
         "naturalWidth": 512,
         "naturalHeight": 512,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 33
       },
       {
         "slug": "laos-20250713-070109-0000",
@@ -388,7 +420,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 34
       },
       {
         "slug": "laos-20250714-181959-0000",
@@ -401,7 +434,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 35
       },
       {
         "slug": "laos-20250721-113949-0000",
@@ -414,7 +448,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 36
       },
       {
         "slug": "laos-20250805-064125-0000",
@@ -427,7 +462,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 37
       },
       {
         "slug": "laos-20250805-164536-0000",
@@ -440,7 +476,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 38
       },
       {
         "slug": "laos-20250822-072444-0000",
@@ -453,7 +490,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 39
       },
       {
         "slug": "laos-20250828-070315-0000",
@@ -466,7 +504,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 40
       },
       {
         "slug": "laos-20250830-012036-0000",
@@ -479,7 +518,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 41
       },
       {
         "slug": "laos-20250902-090009-0000",
@@ -492,7 +532,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 42
       },
       {
         "slug": "laos-20250903-022838-0000",
@@ -505,7 +546,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 43
       },
       {
         "slug": "laos-20250904-133514-0000",
@@ -518,7 +560,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 44
       },
       {
         "slug": "laos-20250905-095511-0000",
@@ -531,7 +574,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 45
       },
       {
         "slug": "laos-20250907-133205-0000",
@@ -544,7 +588,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 46
       },
       {
         "slug": "laos-20250913-205604-0000",
@@ -557,7 +602,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 47
       },
       {
         "slug": "laos-20250916-125622-0000",
@@ -570,7 +616,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 48
       },
       {
         "slug": "laos-20250922-190951-0000",
@@ -583,7 +630,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 49
       },
       {
         "slug": "laos-20251004-095622-0000",
@@ -596,7 +644,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 50
       },
       {
         "slug": "laos-20251007-071039-0000",
@@ -609,7 +658,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 51
       },
       {
         "slug": "laos-20251020-063901-0000",
@@ -622,7 +672,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 52
       },
       {
         "slug": "laos-20251023-135957-0000",
@@ -635,7 +686,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 53
       },
       {
         "slug": "laos-20251028-061226-0000",
@@ -648,7 +700,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 54
       },
       {
         "slug": "laos-20251030-153719-0000",
@@ -661,7 +714,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 55
       },
       {
         "slug": "laos-20251220-200706-0000",
@@ -674,7 +728,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 56
       },
       {
         "slug": "laos-20251223-194626-0000",
@@ -687,7 +742,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 57
       },
       {
         "slug": "laos-20251227-225042-0000",
@@ -700,7 +756,8 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS community design"
+        "alt": "LAOS community design",
+        "zoomIndex": 58
       },
       {
         "slug": "laos-20260103-084623-0000",
@@ -713,13 +770,18 @@ export const galleries = [
         "naturalWidth": 1600,
         "naturalHeight": 1600,
         "animated": false,
-        "alt": "LAOS Bitcoin NFTs campaign visual"
+        "alt": "LAOS Bitcoin NFTs campaign visual",
+        "zoomIndex": 59
       }
     ]
   },
   {
     "id": "laos-memes",
     "count": 46,
+    "heading": "All LAOS memes",
+    "trigger": "View all LAOS memes",
+    "hint": "Open the meme gallery · click any meme to enlarge",
+    "closeLabel": "Close meme gallery",
     "previews": [
       "/media/laos-memes/gifmeme-19052025092504.webp",
       "/media/laos-memes/9kht33.webp",
@@ -738,7 +800,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 625,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 60
       },
       {
         "slug": "9kht33",
@@ -751,7 +814,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 61
       },
       {
         "slug": "9lk500",
@@ -764,7 +828,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 701,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 62
       },
       {
         "slug": "9m6q8l",
@@ -777,7 +842,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 63
       },
       {
         "slug": "9p862p",
@@ -790,7 +856,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 64
       },
       {
         "slug": "9r3ngh",
@@ -803,7 +870,8 @@ export const galleries = [
         "naturalWidth": 513,
         "naturalHeight": 499,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 65
       },
       {
         "slug": "gifmeme-19052025092504",
@@ -816,7 +884,8 @@ export const galleries = [
         "naturalWidth": 594,
         "naturalHeight": 600,
         "animated": true,
-        "alt": "LAOS community meme GIF"
+        "alt": "LAOS community meme GIF",
+        "zoomIndex": 66
       },
       {
         "slug": "img-20250325-113629",
@@ -829,7 +898,8 @@ export const galleries = [
         "naturalWidth": 442,
         "naturalHeight": 319,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 67
       },
       {
         "slug": "img-20250401-184509",
@@ -842,7 +912,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 711,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 68
       },
       {
         "slug": "img-20250514-225816-175",
@@ -855,7 +926,8 @@ export const galleries = [
         "naturalWidth": 1024,
         "naturalHeight": 698,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 69
       },
       {
         "slug": "laos-billboard-square-20250305-081244-0000",
@@ -868,7 +940,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 70
       },
       {
         "slug": "a0z6oy",
@@ -881,7 +954,8 @@ export const galleries = [
         "naturalWidth": 708,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 71
       },
       {
         "slug": "a1aek5",
@@ -894,7 +968,8 @@ export const galleries = [
         "naturalWidth": 623,
         "naturalHeight": 400,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 72
       },
       {
         "slug": "a1nvpt",
@@ -907,7 +982,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 73
       },
       {
         "slug": "a1ud2v",
@@ -920,7 +996,8 @@ export const galleries = [
         "naturalWidth": 534,
         "naturalHeight": 467,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 74
       },
       {
         "slug": "a1ym73",
@@ -933,7 +1010,8 @@ export const galleries = [
         "naturalWidth": 750,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 75
       },
       {
         "slug": "a211hw",
@@ -946,7 +1024,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 76
       },
       {
         "slug": "a23gem",
@@ -959,7 +1038,8 @@ export const galleries = [
         "naturalWidth": 702,
         "naturalHeight": 395,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 77
       },
       {
         "slug": "a2drd9",
@@ -972,7 +1052,8 @@ export const galleries = [
         "naturalWidth": 541,
         "naturalHeight": 461,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 78
       },
       {
         "slug": "a2h9cm",
@@ -985,7 +1066,8 @@ export const galleries = [
         "naturalWidth": 524,
         "naturalHeight": 499,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 79
       },
       {
         "slug": "a2nhy2",
@@ -998,7 +1080,8 @@ export const galleries = [
         "naturalWidth": 601,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 80
       },
       {
         "slug": "a2q1tr",
@@ -1011,7 +1094,8 @@ export const galleries = [
         "naturalWidth": 534,
         "naturalHeight": 467,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 81
       },
       {
         "slug": "a2v0gg",
@@ -1024,7 +1108,8 @@ export const galleries = [
         "naturalWidth": 702,
         "naturalHeight": 395,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 82
       },
       {
         "slug": "a2wtmw",
@@ -1037,7 +1122,8 @@ export const galleries = [
         "naturalWidth": 548,
         "naturalHeight": 455,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 83
       },
       {
         "slug": "a300w2",
@@ -1050,7 +1136,8 @@ export const galleries = [
         "naturalWidth": 733,
         "naturalHeight": 340,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 84
       },
       {
         "slug": "a3hnbc",
@@ -1063,7 +1150,8 @@ export const galleries = [
         "naturalWidth": 612,
         "naturalHeight": 408,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 85
       },
       {
         "slug": "a3jusq",
@@ -1076,7 +1164,8 @@ export const galleries = [
         "naturalWidth": 620,
         "naturalHeight": 465,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 86
       },
       {
         "slug": "a3p7i6",
@@ -1089,7 +1178,8 @@ export const galleries = [
         "naturalWidth": 750,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 87
       },
       {
         "slug": "a3xm2g",
@@ -1102,7 +1192,8 @@ export const galleries = [
         "naturalWidth": 625,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 88
       },
       {
         "slug": "a47qjn",
@@ -1115,7 +1206,8 @@ export const galleries = [
         "naturalWidth": 508,
         "naturalHeight": 491,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 89
       },
       {
         "slug": "a4c33b",
@@ -1128,7 +1220,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 593,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 90
       },
       {
         "slug": "a4e58b",
@@ -1141,7 +1234,8 @@ export const galleries = [
         "naturalWidth": 577,
         "naturalHeight": 433,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 91
       },
       {
         "slug": "a4pjvi",
@@ -1154,7 +1248,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 92
       },
       {
         "slug": "a4s9z2",
@@ -1167,7 +1262,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 617,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 93
       },
       {
         "slug": "a53pe9",
@@ -1180,7 +1276,8 @@ export const galleries = [
         "naturalWidth": 888,
         "naturalHeight": 499,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 94
       },
       {
         "slug": "a58lii-1",
@@ -1193,7 +1290,8 @@ export const galleries = [
         "naturalWidth": 513,
         "naturalHeight": 499,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 95
       },
       {
         "slug": "a8vys1",
@@ -1206,7 +1304,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 707,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 96
       },
       {
         "slug": "a8z2pf",
@@ -1219,7 +1318,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 809,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 97
       },
       {
         "slug": "a9365w",
@@ -1232,7 +1332,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 625,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 98
       },
       {
         "slug": "a9byak",
@@ -1245,7 +1346,8 @@ export const galleries = [
         "naturalWidth": 640,
         "naturalHeight": 480,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 99
       },
       {
         "slug": "afyeir",
@@ -1258,7 +1360,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 643,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 100
       },
       {
         "slug": "afyfd0",
@@ -1271,7 +1374,8 @@ export const galleries = [
         "naturalWidth": 800,
         "naturalHeight": 450,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 101
       },
       {
         "slug": "afyfrh",
@@ -1284,7 +1388,8 @@ export const galleries = [
         "naturalWidth": 500,
         "naturalHeight": 517,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 102
       },
       {
         "slug": "aggw36",
@@ -1297,7 +1402,8 @@ export const galleries = [
         "naturalWidth": 750,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 103
       },
       {
         "slug": "agv1uz",
@@ -1310,7 +1416,8 @@ export const galleries = [
         "naturalWidth": 800,
         "naturalHeight": 450,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 104
       },
       {
         "slug": "agz10b",
@@ -1323,13 +1430,18 @@ export const galleries = [
         "naturalWidth": 507,
         "naturalHeight": 500,
         "animated": false,
-        "alt": "LAOS community meme"
+        "alt": "LAOS community meme",
+        "zoomIndex": 105
       }
     ]
   },
   {
     "id": "other-designs",
     "count": 5,
+    "heading": "Other project designs",
+    "trigger": "Other project designs",
+    "hint": "Cere, Colossus, DigiShares & Junction · click to enlarge",
+    "closeLabel": "Close other designs gallery",
     "previews": [
       "/media/other-designs/cere-designs.webp",
       "/media/other-designs/colossus-designs.webp",
@@ -1348,7 +1460,8 @@ export const galleries = [
         "naturalWidth": 1152,
         "naturalHeight": 1152,
         "animated": false,
-        "alt": "Cere Network design"
+        "alt": "Cere Network design",
+        "zoomIndex": 106
       },
       {
         "slug": "cere-designs-2",
@@ -1361,7 +1474,8 @@ export const galleries = [
         "naturalWidth": 1024,
         "naturalHeight": 1024,
         "animated": false,
-        "alt": "Cere Network design"
+        "alt": "Cere Network design",
+        "zoomIndex": 107
       },
       {
         "slug": "colossus-designs",
@@ -1374,7 +1488,8 @@ export const galleries = [
         "naturalWidth": 2700,
         "naturalHeight": 2700,
         "animated": false,
-        "alt": "Colossus design"
+        "alt": "Colossus design",
+        "zoomIndex": 108
       },
       {
         "slug": "digishares",
@@ -1387,7 +1502,8 @@ export const galleries = [
         "naturalWidth": 2700,
         "naturalHeight": 2700,
         "animated": false,
-        "alt": "DigiShares design"
+        "alt": "DigiShares design",
+        "zoomIndex": 109
       },
       {
         "slug": "junction-design",
@@ -1400,7 +1516,8 @@ export const galleries = [
         "naturalWidth": 1080,
         "naturalHeight": 1080,
         "animated": false,
-        "alt": "Junction design"
+        "alt": "Junction design",
+        "zoomIndex": 110
       }
     ]
   }
@@ -1420,7 +1537,8 @@ export const contentCards = [
     "animated": false,
     "alt": "LAOS platform features explainer",
     "tag": "Explainer",
-    "caption": "Platform features breakdown"
+    "caption": "Platform features breakdown",
+    "zoomIndex": 0
   },
   {
     "slug": "gifmeme-19052025092504",
@@ -1435,7 +1553,8 @@ export const contentCards = [
     "animated": true,
     "alt": "Animated LAOS community meme",
     "tag": "Meme",
-    "caption": "Animated community GIF"
+    "caption": "Animated community GIF",
+    "zoomIndex": 1
   },
   {
     "slug": "laos-roadmap",
@@ -1450,7 +1569,8 @@ export const contentCards = [
     "animated": false,
     "alt": "LAOS milestones and roadmap infographic",
     "tag": "Infographic",
-    "caption": "2024&ndash;25 milestone roadmap"
+    "caption": "2024–25 milestone roadmap",
+    "zoomIndex": 2
   },
   {
     "slug": "laos-design-4",
@@ -1465,7 +1585,8 @@ export const contentCards = [
     "animated": false,
     "alt": "LAOS community onboarding explainer",
     "tag": "Onboarding",
-    "caption": "New member welcome explainer"
+    "caption": "New member welcome explainer",
+    "zoomIndex": 3
   },
   {
     "slug": "my-choice-laos-20250103-020429-0000",
@@ -1480,7 +1601,8 @@ export const contentCards = [
     "animated": false,
     "alt": "Did you know trivia post for LAOS",
     "tag": "Engagement",
-    "caption": "&ldquo;Did you know&rdquo; trivia post"
+    "caption": "“Did you know” trivia post",
+    "zoomIndex": 4
   },
   {
     "slug": "cere-designs-2",
@@ -1495,7 +1617,8 @@ export const contentCards = [
     "animated": false,
     "alt": "Cere ecosystem vision explainer",
     "tag": "Explainer",
-    "caption": "Cere ecosystem vision"
+    "caption": "Cere ecosystem vision",
+    "zoomIndex": 5
   }
 ];
 

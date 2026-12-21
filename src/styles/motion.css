@@ -35,6 +35,12 @@
 }
 
 /* ── Cursor: mouse and trackpad only ───────────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
+}
+
 .cursor-dot,
 .cursor-ring {
   display: none;
@@ -210,6 +216,30 @@
   animation: var(--animate-caret);
 }
 
+/* ── Ambient: film grain over the whole page ──────────────────── */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── Scroll reveal ─────────────────────────────────────────────── */
+/* Gated on data-js so a page without script never hides its own content. */
+[data-js='true'] .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+[data-js='true'] .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 /* ── Overlays need the page to stop scrolling underneath ───────── */
 body[data-locked='true'] {
   overflow: hidden;
@@ -236,5 +266,11 @@ body[data-locked='true'] [data-fixed-ui='true'] {
 
   .type-line[data-caret='true']::after {
     animation: none;
+  }
+
+  [data-js='true'] .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

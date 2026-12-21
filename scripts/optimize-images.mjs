@@ -27,13 +27,45 @@ const MANIFEST = path.join(ROOT, 'src', 'data', 'galleries.js');
 const LEGACY_HTML = path.join(ROOT, 'legacy', 'index.html');
 
 const GALLERIES = [
-  { id: 'laos-designs', modalId: 'laosModal', boxId: 'laosBox', dir: 'laos-designs', expect: 54 },
-  { id: 'laos-memes', modalId: 'memesModal', boxId: 'memesBox', dir: 'laos-memes', expect: 46 },
-  { id: 'other-designs', modalId: 'otherModal', boxId: 'otherBox', dir: 'other-designs', expect: 5 },
+  {
+    id: 'laos-designs',
+    modalId: 'laosModal',
+    boxId: 'laosBox',
+    dir: 'laos-designs',
+    expect: 54,
+    heading: 'All LAOS designs',
+    trigger: 'View all LAOS designs',
+    hint: 'Open the full gallery · click any design to enlarge',
+    closeLabel: 'Close gallery',
+  },
+  {
+    id: 'laos-memes',
+    modalId: 'memesModal',
+    boxId: 'memesBox',
+    dir: 'laos-memes',
+    expect: 46,
+    heading: 'All LAOS memes',
+    trigger: 'View all LAOS memes',
+    hint: 'Open the meme gallery · click any meme to enlarge',
+    closeLabel: 'Close meme gallery',
+  },
+  {
+    id: 'other-designs',
+    modalId: 'otherModal',
+    boxId: 'otherBox',
+    dir: 'other-designs',
+    expect: 5,
+    heading: 'Other project designs',
+    trigger: 'Other project designs',
+    hint: 'Cere, Colossus, DigiShares & Junction · click to enlarge',
+    closeLabel: 'Close other designs gallery',
+  },
 ];
 
 const THUMB = { size: 320, quality: 72 };
-const FULL = { size: 1200, quality: 78 };
+/* q74 rather than q78: the 105 lightbox masters are the bulk of the payload and
+   the plan's budget for served media is under 10 MB total. */
+const FULL = { size: 1200, quality: 74 };
 
 const slugify = (file) =>
   path
@@ -76,6 +108,53 @@ function attr(tag, name) {
   return m ? m[1] : '';
 }
 
+/*
+ * alt text and figcaptions are prose, so any character reference the legacy page
+ * used has to be resolved before React renders it — JSX would print "&ndash;"
+ * literally. Only the entities actually present plus generic numeric refs.
+ */
+const NAMED = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: '\u00a0',
+  ndash: '\u2013',
+  mdash: '\u2014',
+  hellip: '\u2026',
+  middot: '\u00b7',
+  bull: '\u2022',
+  copy: '\u00a9',
+  reg: '\u00ae',
+  trade: '\u2122',
+  deg: '\u00b0',
+  lsquo: '\u2018',
+  rsquo: '\u2019',
+  ldquo: '\u201c',
+  rdquo: '\u201d',
+  laquo: '\u00ab',
+  raquo: '\u00bb',
+  times: '\u00d7',
+  star: '\u2605',
+};
+
+function decodeEntities(value) {
+  return String(value).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, ref) => {
+    if (ref[0] === '#') {
+      const code = /^#x/i.test(ref)
+        ? Number.parseInt(ref.slice(2), 16)
+        : Number.parseInt(ref.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
+    }
+    const named = NAMED[ref.toLowerCase()];
+    return named === undefined ? whole : named;
+  });
+}
+
+/** attr() for anything user-visible. */
+const textAttr = (tag, name) => decodeEntities(attr(tag, name));
+
 /** <img class="laos-thumb"> lists, keyed by modal id, in DOM order. */
 function readGalleryTemplates(html) {
   const out = {};
@@ -93,11 +172,11 @@ function readContentCards(html) {
   if (!grid) throw new Error('content-grid not found in legacy markup');
   return [...grid[1].matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map((m) => {
     const img = (m[0].match(/<img\b[^>]*>/) || [''])[0];
-    const cap = (m[0].match(/<figcaption>([\s\S]*?)<\/figcaption>/) || [, ''])[1];
+    const cap = decodeEntities((m[0].match(/<figcaption>([\s\S]*?)<\/figcaption>/) || [, ''])[1]);
     const tag = (cap.match(/<span class="content-tag">([\s\S]*?)<\/span>/) || [, ''])[1];
     return {
       src: attr(img, 'src'),
-      alt: attr(img, 'alt'),
+      alt: textAttr(img, 'alt'),
       tag: tag.trim(),
       caption: cap.replace(/<span class="content-tag">[\s\S]*?<\/span>/, '').trim(),
     };
@@ -208,7 +287,7 @@ async function main() {
     for (let i = 0; i < imgs.length; i += 1) {
       const isGif = /\.gif$/i.test(files[i]);
       const emitted = await emit(path.join(SRC, cfg.dir, files[i]), slugs[i], cfg.id, isGif);
-      const item = { ...emitted, alt: attr(imgs[i], 'alt') };
+      const item = { ...emitted, alt: textAttr(imgs[i], 'alt') };
       items.push(item);
       bySource.set(`${cfg.dir}/${files[i]}`, item);
     }
@@ -216,6 +295,10 @@ async function main() {
     galleries.push({
       id: cfg.id,
       count: items.length,
+      heading: cfg.heading,
+      trigger: cfg.trigger,
+      hint: cfg.hint,
+      closeLabel: cfg.closeLabel,
       previews: readPreviews(html, cfg.boxId).map((key) => bySource.get(key)?.src).filter(Boolean),
       items,
     });
@@ -232,6 +315,12 @@ async function main() {
     return { ...hit, alt: c.alt || hit.alt, tag: c.tag, caption: c.caption };
   });
   if (cards.length !== 6) throw new Error(`expected 6 content cards, got ${cards.length}`);
+
+  /* Global lightbox position, matching the legacy getZoomables() document
+     order: the six content cards first, then every gallery in turn. */
+  let zoom = 0;
+  for (const c of cards) c.zoomIndex = zoom++;
+  for (const g of galleries) for (const item of g.items) item.zoomIndex = zoom++;
 
   const profileSrc = path.join(SRC, 'profile', 'profile-photo.jpg');
   await mkdir(path.join(OUT, 'profile'), { recursive: true });

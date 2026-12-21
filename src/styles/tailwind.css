@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './chrome.css';
 @import './motion.css';
 
 /* Custom variants that mirror the legacy media queries 1:1 */
@@ -87,17 +88,7 @@
     max-width: 100%;
   }
 
-  /* Matte film grain over the whole page */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-  }
+  /* Matte film grain lives in fx/FilmGrain.jsx (see motion.css .film-grain). */
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -147,6 +138,25 @@
 
 @utility grad-accent-mint {
   background: linear-gradient(90deg, var(--color-accent), var(--color-mint));
+}
+
+/* The hero fills the viewport, with the same svh-over-vh cascade the legacy sheet
+   used. Kept as one utility so `max-[767px]:min-h-0` still sorts after it. */
+@utility hero-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Lightbox frame. Same vh→svh cascade, and the ≤480px shrink lives here so the
+   two declarations cannot be reordered the way stacked utilities would. */
+@utility lb-frame {
+  max-height: 82vh;
+  max-height: 82svh;
+
+  @media (max-width: 480px) {
+    max-height: 72vh;
+    max-height: 72svh;
+  }
 }
 
 /* Shared button treatment; variants live in components/ui/Button.jsx */

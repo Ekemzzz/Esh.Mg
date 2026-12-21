@@ -1,0 +1,164 @@
+/* Fixed chrome that genuinely needs a stylesheet: the nav shell and its
+   off-canvas panel rely on descendant selectors (::after bars, the three
+   toggle spans) and on media queries that swap layout rather than a single
+   utility. Everything else is expressed inline with Tailwind utilities. */
+
+/* ── Nav shell ─────────────────────────────────────────────────── */
+.nav-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  min-height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  padding-inline: calc(var(--gutter) + var(--si-left)) calc(var(--gutter) + var(--si-right));
+  padding-top: calc(0.9rem + var(--si-top));
+  background: rgba(5, 8, 15, 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* ── Link list: inline on desktop, off-canvas below 961px ──────── */
+.nav-panel {
+  list-style: none;
+  display: flex;
+  gap: 2.2rem;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-block;
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding-bottom: 3px;
+  transition: color 0.25s;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover {
+  color: var(--color-ink);
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+/* Scroll-spy target. Mirrors the legacy `.active` rule. */
+.nav-link.is-active {
+  color: var(--color-ink);
+}
+
+.nav-link.is-active::after {
+  width: 100%;
+  background: var(--color-mint);
+}
+
+/* ── Hamburger → X ─────────────────────────────────────────────── */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--color-ink);
+  transition: 0.3s;
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* ── Click-away layer for the mobile menu ──────────────────────── */
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(3, 6, 12, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.nav-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 960px) {
+  /* Kept in the flow so it can slide, and hidden from pointer and keyboard
+     until opened — `visibility: hidden` removes the links from the tab order. */
+  .nav-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: min(84vw, 320px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: calc(var(--nav-h) + 1.4rem + var(--si-top)) 1.6rem calc(1.6rem + var(--si-bottom));
+    background: var(--color-bg2);
+    border-left: 1px solid var(--color-line);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    transform: translateX(101%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.35s;
+  }
+
+  .nav-panel.is-open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .nav-panel.is-open .nav-link {
+    font-size: 1.05rem;
+  }
+
+  .nav-toggle {
+    display: flex;
+  }
+}
