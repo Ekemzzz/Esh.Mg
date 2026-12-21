@@ -11,9 +11,10 @@ import { tools } from '../../data/tools';
  */
 export function Tools() {
   return (
-    <section id="tools" className="section-pad">
+    <section id="tools" aria-labelledby="tools-heading" className="section-pad">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="tools-heading"
           lead={toolsSection.titleLead}
           accent={toolsSection.titleAccent}
           tail={toolsSection.titleTail}

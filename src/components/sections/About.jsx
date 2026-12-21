@@ -9,9 +9,10 @@ import { richText } from '../../utils/richText';
 /** Bio, skill pills, the four info rows and the platform-proficiency card. */
 export function About() {
   return (
-    <section id="about" className="section-pad bg-bg2">
+    <section id="about" aria-labelledby="about-heading" className="section-pad bg-bg2">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="about-heading"
           lead={about.titleLead}
           accent={about.titleAccent}
           tail={about.titleTail}

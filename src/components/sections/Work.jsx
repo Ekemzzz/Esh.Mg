@@ -5,9 +5,10 @@ import { projects, workSection, workStatus } from '../../data/projects';
 /** Seven case studies; three columns from 1280px up. */
 export function Work() {
   return (
-    <section id="work" className="section-pad bg-bg2">
+    <section id="work" aria-labelledby="work-heading" className="section-pad bg-bg2">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="work-heading"
           lead={workSection.titleLead}
           accent={workSection.titleAccent}
           tail={workSection.titleTail}

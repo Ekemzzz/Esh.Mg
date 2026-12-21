@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 
 import SkipLink from './components/layout/SkipLink';
 import Navbar from './components/layout/Navbar';
@@ -35,6 +36,9 @@ const SPY_IDS = navLinks.map((link) => link.id);
  * Escape key can keep the legacy priority chain: nav panel, then lightbox, then
  * whichever gallery modal is open. Only one gallery modal can be open at a time,
  * which is also how the legacy `.laos-modal` ids behaved in practice.
+ *
+ * `MotionConfig reducedMotion="user"` extends the legacy opt-out to every Framer
+ * Motion transition: opacity still fades, transforms stop.
  */
 export function App() {
   const [navOpen, setNavOpen] = useState(false);
@@ -74,7 +78,7 @@ export function App() {
   }, [navOpen, lightboxIndex, galleryId, closeLightbox, stepLightbox, closeGallery]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <SkipLink />
       <FilmGrain />
       <Spotlight />
@@ -87,7 +91,8 @@ export function App() {
         onClose={() => setNavOpen(false)}
       />
 
-      <main id="main">
+      {/* tabIndex lets the skip link actually move focus, not just the scroll position. */}
+      <main id="main" tabIndex={-1}>
         <Hero />
         <SkillsMarquee />
         <About />
@@ -117,7 +122,7 @@ export function App() {
         onClose={closeLightbox}
         onStep={stepLightbox}
       />
-    </>
+    </MotionConfig>
   );
 }
 

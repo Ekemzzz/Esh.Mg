@@ -12,9 +12,10 @@ import { channels } from '../../data/links';
  */
 export function Contact() {
   return (
-    <section id="contact" className="section-pad">
+    <section id="contact" aria-labelledby="contact-heading" className="section-pad">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="contact-heading"
           lead={contactSection.titleLead}
           accent={contactSection.titleAccent}
           tail={contactSection.titleTail}

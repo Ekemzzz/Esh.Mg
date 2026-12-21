@@ -18,9 +18,10 @@ const TONE = {
  */
 export function ImpactNumbers() {
   return (
-    <section className="section-pad bg-bg3">
+    <section aria-labelledby="impact-heading" className="section-pad bg-bg3">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="impact-heading"
           lead={impactSection.titleLead}
           accent={impactSection.titleAccent}
           tail={impactSection.titleTail}

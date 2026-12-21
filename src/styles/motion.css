@@ -35,8 +35,9 @@
 }
 
 /* ── Cursor: mouse and trackpad only ───────────────────────────── */
+/* Gated on data-js so a visitor without script never loses the native pointer. */
 @media (hover: hover) and (pointer: fine) {
-  body {
+  [data-js='true'] body {
     cursor: none;
   }
 }
@@ -271,6 +272,13 @@ body[data-locked='true'] [data-fixed-ui='true'] {
   [data-js='true'] .reveal {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+
+  /* The off-canvas panel still opens and closes, it just no longer slides. */
+  .nav-panel,
+  .nav-backdrop,
+  .hero-bloom::before {
     transition: none;
   }
 }

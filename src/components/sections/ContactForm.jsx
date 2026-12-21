@@ -5,8 +5,10 @@ import { email } from '../../data/links';
 
 const { form } = contactSection;
 
+// No `focus:outline-none` here: the global `:focus-visible` ring in tailwind.css is
+// the only keyboard focus indicator these fields get.
 const FIELD =
-  'w-full min-w-0 rounded-[10px] border border-line bg-bg3 px-4 py-[0.75rem] text-[0.92rem] text-ink placeholder:text-muted transition-colors focus:border-accent focus:outline-none';
+  'w-full min-w-0 rounded-[10px] border border-line bg-bg3 px-4 py-[0.75rem] text-[0.92rem] text-ink placeholder:text-muted transition-colors focus:border-accent';
 const LABEL = 'mb-[0.4rem] block text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted';
 
 /**

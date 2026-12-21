@@ -6,9 +6,10 @@ import { testimonials } from '../../data/testimonials';
 /** Three client quotes on the mid background. */
 export function Testimonials() {
   return (
-    <section className="section-pad bg-bg2">
+    <section aria-labelledby="testimonials-heading" className="section-pad bg-bg2">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="testimonials-heading"
           lead={testimonialsSection.titleLead}
           accent={testimonialsSection.titleAccent}
           tail={testimonialsSection.titleTail}

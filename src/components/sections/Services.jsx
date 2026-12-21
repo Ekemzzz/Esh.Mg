@@ -5,9 +5,10 @@ import { services, servicesSection } from '../../data/services';
 /** Eight capability cards, three auto-fill columns from 1180px up. */
 export function Services() {
   return (
-    <section id="services" className="section-pad">
+    <section id="services" aria-labelledby="services-heading" className="section-pad">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="services-heading"
           lead={servicesSection.titleLead}
           accent={servicesSection.titleAccent}
           tail={servicesSection.titleTail}

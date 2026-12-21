@@ -12,9 +12,10 @@ import { contentSection } from '../../data/site';
  */
 export function ContentShowcase({ onOpenLightbox, onOpenGallery }) {
   return (
-    <section id="content" className="section-pad">
+    <section id="content" aria-labelledby="content-heading" className="section-pad">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
+          headingId="content-heading"
           lead={contentSection.titleLead}
           accent={contentSection.titleAccent}
           tail={contentSection.titleTail}

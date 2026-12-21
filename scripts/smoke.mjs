@@ -8,7 +8,7 @@
  *
  * Run with `npm run smoke`. Exits non-zero on the first failing assertion group.
  */
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -192,6 +192,51 @@ check(
   buttonsWithHeadings.length === 0,
 );
 
+/* ── Landmarks, ARIA and SEO files (Phase 6) ────────────────────── */
+const sections = [...html.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
+check(`${sections.length} page sections rendered`, sections.length === 9, `got ${sections.length}`);
+// Hero is left unnamed on purpose: its <h1> already names the top of the document.
+check(
+  'every other section is a named landmark',
+  sections.filter((tag) => tag.includes('aria-labelledby')).length === sections.length - 1,
+);
+const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+const dangling = [...html.matchAll(/aria-(?:labelledby|controls)="([^"]+)"/g)]
+  .map((m) => m[1])
+  // React's useId() emits «r0»-style ids, which are legal but absent from the id set
+  // until the attribute is read back, so they are checked by presence instead.
+  .filter((id) => !id.includes('«') && !ids.has(id));
+check(`no aria reference points at a missing id (${dangling.join(', ')})`, dangling.length === 0);
+const emptyLabels = [...html.matchAll(/aria-label(?:ledby)?="\s*"/g)];
+check(`no empty aria-label (${emptyLabels.length})`, emptyLabels.length === 0);
+check('main is focusable for the skip link', /<main\b[^>]*tabindex="-1"/.test(html));
+expectCount(html, 'no dialog markup while overlays are closed', 'aria-modal="true"', 0);
+const headingLevels = [...html.matchAll(/<h([1-3])\b/g)].map((m) => Number(m[1]));
+check('exactly one <h1>', headingLevels.filter((level) => level === 1).length === 1);
+check(
+  'no heading level is skipped',
+  headingLevels.every((level, i) => i === 0 || level - headingLevels[i - 1] <= 1),
+  headingLevels.join(''),
+);
+
+const shell = readFileSync(path.join(root, 'index.html'), 'utf8');
+const ogImage = /property="og:image"\s+content="([^"]+)"/.exec(shell)?.[1];
+const twitterImage = /name="twitter:image"\s+content="([^"]+)"/.exec(shell)?.[1];
+const canonical = /rel="canonical" href="([^"]+)"/.exec(shell)?.[1];
+check('og:image is absolute', /^https:\/\//.test(ogImage ?? ''), ogImage);
+check('twitter:image is absolute', /^https:\/\//.test(twitterImage ?? ''), twitterImage);
+check('canonical is absolute', /^https:\/\//.test(canonical ?? ''), canonical);
+check('robots.txt exists', existsSync(path.join(root, 'public/robots.txt')));
+const sitemapPath = path.join(root, 'public/sitemap.xml');
+check('sitemap.xml exists', existsSync(sitemapPath));
+const sitemap = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
+check('sitemap <loc> matches the canonical', sitemap.includes(`<loc>${canonical}</loc>`));
+check(
+  'robots.txt advertises the sitemap',
+  existsSync(path.join(root, 'public/robots.txt')) &&
+    readFileSync(path.join(root, 'public/robots.txt'), 'utf8').includes('Sitemap: '),
+);
+
 /* ── Overlays (Phase 5 checkpoint) ─────────────────────────────────── */
 const { default: GalleryModal } = await server.ssrLoadModule('/src/components/gallery/GalleryModal.jsx');
 const { default: Lightbox } = await server.ssrLoadModule('/src/components/gallery/Lightbox.jsx');
@@ -263,6 +308,63 @@ if (existsSync(dist)) {
   walk(dist);
   const mb = distBytes / 1024 / 1024;
   check(`dist/ is under 12 MB (${mb.toFixed(2)} MB across ${distFiles} files)`, mb < 12);
+
+  // Built CSS: every audit §1.4 token must survive the Tailwind compile, and the
+  // legacy breakpoint set must still be represented.
+  const css = readdirSync(path.join(dist, 'assets'))
+    .filter((name) => name.endsWith('.css'))
+    .map((name) => readFileSync(path.join(dist, 'assets', name), 'utf8'))
+    .join('');
+  check('one stylesheet is emitted', css.length > 0);
+  const TOKENS = {
+    '--color-bg': '#05080f',
+    '--color-bg2': '#0a0e1a',
+    '--color-bg3': '#0f1524',
+    '--color-ink': '#f0f4ff',
+    '--color-accent': '#4f8bff',
+    '--color-mint': '#00e5a0',
+    '--color-rose': '#ff4fa3',
+    '--color-muted': '#64748b',
+  };
+  Object.entries(TOKENS).forEach(([name, value]) => {
+    check(`token ${name}: ${value}`, css.includes(`${name}:${value}`));
+  });
+  ['--gutter', '--pad-block', '--nav-h', '--si-top', '--si-bottom', '--si-left', '--si-right'].forEach(
+    (name) => check(`fluid var ${name} is defined`, css.includes(`${name}:`)),
+  );
+  // Tailwind v4 writes `max-[Npx]` as `not all and (min-width:Npx)`, so the widths are
+  // matched against every @media condition instead of a single spelling.
+  const mediaQueries = [...css.matchAll(/@media[^{]*/g)].map((m) => m[0].trim());
+  [480, 560, 600, 620, 767, 768, 960, 992, 1180, 1200, 1280].forEach((width) => {
+    const atMedia = (query) => query.indexOf('@media') === 0 && query.includes(`${width}px)`);
+    check(`breakpoint ${width}px`, mediaQueries.some(atMedia));
+  });
+  [
+    'landscape + short viewport',
+    'reduced motion',
+    'fine pointer',
+    'focus-visible ring',
+    'scroll-lock',
+  ].forEach((label) => {
+    const pattern = {
+      'landscape + short viewport': /\(orientation:landscape\)\s*and\s*\(max-height:\s*540px\)/,
+      'reduced motion': /\(prefers-reduced-motion:\s*reduce\)/,
+      'fine pointer': /\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/,
+      'focus-visible ring': /:focus-visible/,
+      'scroll-lock': /data-locked=/,
+    }[label];
+    check(`${label} survives the compile`, pattern.test(css));
+  });
+  check('no Font Awesome in the bundle', !/fa-|font-awesome|fontawesome/i.test(css));
+  ['index.html', 'robots.txt', 'sitemap.xml'].forEach((name) =>
+    check(`dist/${name}`, existsSync(path.join(dist, name))),
+  );
+  check('dist/robots.txt still points at the sitemap', readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes('Sitemap: '));
+  check('gallery webp masters are copied', existsSync(path.join(dist, 'media/laos-designs/full/laos-roadmap.webp')));
+  check('the CV is reachable at its ASCII path', existsSync(path.join(dist, 'cv/eshiet-ekemini-cv.pdf')));
+  const built = readFileSync(path.join(dist, 'index.html'), 'utf8');
+  check('no %20 media URL in the built shell', !built.includes('%20'));
+  check('no legacy/ reference in the built shell', !built.includes('legacy/'));
 } else {
   console.log('  · dist/ not found — skipping the payload assertion (run `npm run build` first)');
 }

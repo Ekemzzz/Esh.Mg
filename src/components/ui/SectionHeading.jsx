@@ -5,12 +5,16 @@ import Reveal from './Reveal';
  * Section header used by every page block: `lead <em>accent</em> tail`, an
  * optional sub-line and the divider rule. The <em> keeps the legacy italic
  * accent treatment instead of a wrapper span.
+ *
+ * `headingId` is picked up by the owning `<section aria-labelledby>` so the block
+ * becomes a named landmark instead of an anonymous region.
  */
-export function SectionHeading({ lead, accent, tail = '', sub, className = '' }) {
+export function SectionHeading({ lead, accent, tail = '', sub, className = '', headingId }) {
   return (
     <>
       <Reveal
         as="h2"
+        id={headingId}
         className={`mb-4 text-section font-extrabold leading-[1.1] tracking-[-0.02em] ${className}`.trim()}
       >
         {lead} <em className="text-accent italic">{accent}</em>

@@ -21,7 +21,10 @@ export function useFocusTrap(ref, active, options = {}) {
     const node = ref.current;
     if (!active || !node) return undefined;
 
-    const previouslyFocused = document.activeElement;
+    // Focus already inside means this is a re-activation (the lightbox handed the
+    // trap back), so there is nothing to remember and nowhere new to send focus.
+    const resumed = node.contains(document.activeElement);
+    const previouslyFocused = resumed ? null : document.activeElement;
 
     const focusables = () =>
       Array.from(node.querySelectorAll(FOCUSABLE)).filter(
@@ -30,7 +33,7 @@ export function useFocusTrap(ref, active, options = {}) {
 
     const target =
       (typeof initialFocus === 'function' ? initialFocus() : initialFocus) || focusables()[0];
-    if (target) target.focus({ preventScroll: true });
+    if (!resumed && target) target.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
       if (event.key !== 'Tab') return;
