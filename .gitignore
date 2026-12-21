@@ -1,0 +1,17 @@
+# Build output
+dist/
+node_modules/
+
+# Generated media derivatives (rebuilt by scripts/optimize-images.mjs at predev/prebuild)
+public/media/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.local
+.vscode/*
+!.vscode/settings.json
+
+# Logs
+npm-debug.log*
+yarn-error.log*

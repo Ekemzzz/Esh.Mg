@@ -1,0 +1,240 @@
+/* Ambient FX, keyframes and the two always-on animations.
+   Plain (unlayered) CSS so it wins over utilities without !important. */
+
+/* ── Keyframes ─────────────────────────────────────────────────── */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes card-glow-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 18px 3px rgba(79, 139, 255, 0.25), 0 0 0 1px rgba(79, 139, 255, 0.2);
+  }
+
+  33% {
+    box-shadow: 0 0 22px 5px rgba(0, 229, 160, 0.22), 0 0 0 1px rgba(0, 229, 160, 0.2);
+  }
+
+  66% {
+    box-shadow: 0 0 22px 5px rgba(255, 79, 163, 0.2), 0 0 0 1px rgba(255, 79, 163, 0.18);
+  }
+}
+
+/* ── Cursor: mouse and trackpad only ───────────────────────────── */
+.cursor-dot,
+.cursor-ring {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+  z-index: 9999;
+  transition: transform 0.08s ease;
+}
+
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(79, 139, 255, 0.6);
+  z-index: 9998;
+  transition: width 0.2s, height 0.2s, border-color 0.2s;
+}
+
+.cursor-ring[data-hovered='true'] {
+  width: 52px;
+  height: 52px;
+  border-color: var(--color-mint);
+}
+
+/* Touch and stylus-led screens keep the native pointer and cursor */
+@media (hover: hover) and (pointer: fine) {
+
+  .cursor-dot,
+  .cursor-ring {
+    display: block;
+  }
+}
+
+/* ── Spotlight that follows the cursor ─────────────────────────── */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(560px circle at var(--sx, 50%) var(--sy, 30%),
+      rgba(79, 139, 255, 0.1),
+      rgba(0, 229, 160, 0.035) 45%,
+      transparent 72%);
+}
+
+/* ── Hero ambient layers ───────────────────────────────────────── */
+.hero-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -15%;
+  right: -10%;
+  width: min(600px, 100vw);
+  height: min(600px, 100vw);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(79, 139, 255, 0.12) 0%, transparent 65%);
+}
+
+.hero-glow2 {
+  position: absolute;
+  bottom: -5%;
+  left: -8%;
+  width: min(420px, 90vw);
+  height: min(420px, 90vw);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(0, 229, 160, 0.08) 0%, transparent 65%);
+}
+
+/* Bloom behind the profile card on hover */
+.hero-bloom::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  scale: 0.6;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(79, 139, 255, 0.18) 0%,
+      rgba(0, 229, 160, 0.1) 40%,
+      transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease, scale 0.5s ease;
+  z-index: 0;
+}
+
+.hero-bloom:hover::before {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ── Marquee ───────────────────────────────────────────────────── */
+.marquee-strip {
+  overflow: hidden;
+  width: 100%;
+  padding: clamp(0.7rem, 1.8vw, 0.95rem) 0;
+  border-top: 1px solid rgba(79, 139, 255, 0.15);
+  border-bottom: 1px solid rgba(0, 229, 160, 0.15);
+  background: linear-gradient(90deg,
+      rgba(79, 139, 255, 0.04),
+      rgba(0, 229, 160, 0.03),
+      rgba(79, 139, 255, 0.04));
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: var(--animate-marquee);
+  will-change: transform;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee-item {
+  font-size: clamp(0.78rem, 2.2vw, 0.92rem);
+  font-weight: 600;
+  color: var(--color-accent);
+  padding: 0 clamp(0.8rem, 1.8vw, 1.4rem);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.marquee-item::after {
+  content: '·';
+  color: var(--color-mint);
+  margin-left: clamp(0.8rem, 1.8vw, 1.4rem);
+  font-weight: 700;
+}
+
+/* ── Typewriter caret ──────────────────────────────────────────── */
+.type-line {
+  display: inline-block;
+  min-height: 1em;
+}
+
+.type-line[data-caret='true']::after {
+  content: '';
+  display: inline-block;
+  width: 0.08em;
+  height: 0.85em;
+  margin-left: 0.1em;
+  background: var(--color-mint);
+  vertical-align: -0.08em;
+  animation: var(--animate-caret);
+}
+
+/* ── Overlays need the page to stop scrolling underneath ───────── */
+body[data-locked='true'] {
+  overflow: hidden;
+}
+
+/* Fixed helpers (sticky pill, scroll shortcuts) must never sit over an open
+   gallery or lightbox. Only opacity/pointer-events here — the scroll buttons
+   animate their own scale through Framer Motion. */
+body[data-locked='true'] [data-fixed-ui='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Reduced motion ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .type-line[data-caret='true']::after {
+    animation: none;
+  }
+}
