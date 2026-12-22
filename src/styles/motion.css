@@ -1,7 +1,12 @@
-/* Ambient FX, keyframes and the two always-on animations.
-   Plain (unlayered) CSS so it wins over utilities without !important. */
+/* ── Ambient FX, keyframes and the always-on animations ──────────────────
+   Plain (unlayered) CSS so it wins over utilities without !important.
 
-/* ── Keyframes ─────────────────────────────────────────────────── */
+   On an ivory page, glow has to be reinterpreted: nothing emits light any
+   more, everything settles into soft, warm shadow. The grain stays because it
+   keeps a flat cream surface from looking like a spreadsheet.
+   -------------------------------------------------------------------------- */
+
+/* ── Keyframes ─────────────────────────────────────────────────────────── */
 @keyframes marquee-scroll {
   from {
     transform: translateX(0);
@@ -18,23 +23,20 @@
   }
 }
 
-@keyframes card-glow-pulse {
+/* The portrait's breathing: a warm halo, not a neon pulse. */
+@keyframes portrait-halo {
 
   0%,
   100% {
-    box-shadow: 0 0 18px 3px rgba(79, 139, 255, 0.25), 0 0 0 1px rgba(79, 139, 255, 0.2);
+    box-shadow: 0 18px 44px -26px rgba(41, 39, 37, 0.45);
   }
 
-  33% {
-    box-shadow: 0 0 22px 5px rgba(0, 229, 160, 0.22), 0 0 0 1px rgba(0, 229, 160, 0.2);
-  }
-
-  66% {
-    box-shadow: 0 0 22px 5px rgba(255, 79, 163, 0.2), 0 0 0 1px rgba(255, 79, 163, 0.18);
+  50% {
+    box-shadow: 0 26px 60px -24px rgba(110, 92, 78, 0.5);
   }
 }
 
-/* ── Cursor: mouse and trackpad only ───────────────────────────── */
+/* ── Cursor: mouse and trackpad only ───────────────────────────────────── */
 /* Gated on data-js so a visitor without script never loses the native pointer. */
 @media (hover: hover) and (pointer: fine) {
   [data-js='true'] body {
@@ -54,9 +56,9 @@
 }
 
 .cursor-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--color-accent);
+  width: 6px;
+  height: 6px;
+  background: var(--color-ink);
   z-index: 9999;
   transition: transform 0.08s ease;
 }
@@ -64,15 +66,17 @@
 .cursor-ring {
   width: 34px;
   height: 34px;
-  border: 1.5px solid rgba(79, 139, 255, 0.6);
+  border: 1px solid rgba(41, 39, 37, 0.4);
   z-index: 9998;
-  transition: width 0.2s, height 0.2s, border-color 0.2s;
+  transition: width 0.35s var(--ease-editorial), height 0.35s var(--ease-editorial),
+    border-color 0.35s var(--ease-editorial), background-color 0.35s var(--ease-editorial);
 }
 
 .cursor-ring[data-hovered='true'] {
-  width: 52px;
-  height: 52px;
-  border-color: var(--color-mint);
+  width: 54px;
+  height: 54px;
+  border-color: var(--color-accent);
+  background: rgba(213, 198, 185, 0.18);
 }
 
 /* Touch and stylus-led screens keep the native pointer and cursor */
@@ -84,19 +88,19 @@
   }
 }
 
-/* ── Spotlight that follows the cursor ─────────────────────────── */
+/* ── A warm sheen that follows the cursor ──────────────────────────────── */
 .spotlight {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: radial-gradient(560px circle at var(--sx, 50%) var(--sy, 30%),
-      rgba(79, 139, 255, 0.1),
-      rgba(0, 229, 160, 0.035) 45%,
+  background: radial-gradient(620px circle at var(--sx, 50%) var(--sy, 30%),
+      rgba(255, 255, 255, 0.55),
+      rgba(213, 198, 185, 0.16) 46%,
       transparent 72%);
 }
 
-/* ── Hero ambient layers ───────────────────────────────────────── */
+/* ── Hero ambient layers ───────────────────────────────────────────────── */
 .hero-noise {
   position: absolute;
   inset: 0;
@@ -113,7 +117,7 @@
   height: min(600px, 100vw);
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(79, 139, 255, 0.12) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(213, 198, 185, 0.4) 0%, transparent 66%);
 }
 
 .hero-glow2 {
@@ -124,10 +128,10 @@
   height: min(420px, 90vw);
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(0, 229, 160, 0.08) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(169, 165, 163, 0.28) 0%, transparent 66%);
 }
 
-/* Bloom behind the profile card on hover */
+/* Soft warm bloom behind the portrait on hover */
 .hero-bloom::before {
   content: '';
   position: absolute;
@@ -135,16 +139,16 @@
   left: 50%;
   translate: -50% -50%;
   scale: 0.6;
-  width: 500px;
-  height: 500px;
+  width: 520px;
+  height: 520px;
   border-radius: 50%;
   background: radial-gradient(circle,
-      rgba(79, 139, 255, 0.18) 0%,
-      rgba(0, 229, 160, 0.1) 40%,
+      rgba(213, 198, 185, 0.45) 0%,
+      rgba(169, 165, 163, 0.18) 42%,
       transparent 70%);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.5s ease, scale 0.5s ease;
+  transition: opacity 0.7s var(--ease-editorial), scale 0.7s var(--ease-editorial);
   z-index: 0;
 }
 
@@ -153,17 +157,14 @@
   scale: 1;
 }
 
-/* ── Marquee ───────────────────────────────────────────────────── */
+/* ── Marquee: a tonal band, not a neon ticker ──────────────────────────── */
 .marquee-strip {
   overflow: hidden;
   width: 100%;
-  padding: clamp(0.7rem, 1.8vw, 0.95rem) 0;
-  border-top: 1px solid rgba(79, 139, 255, 0.15);
-  border-bottom: 1px solid rgba(0, 229, 160, 0.15);
-  background: linear-gradient(90deg,
-      rgba(79, 139, 255, 0.04),
-      rgba(0, 229, 160, 0.03),
-      rgba(79, 139, 255, 0.04));
+  padding: clamp(0.9rem, 2vw, 1.25rem) 0;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-band);
 }
 
 .marquee-track {
@@ -184,23 +185,24 @@
 }
 
 .marquee-item {
-  font-size: clamp(0.78rem, 2.2vw, 0.92rem);
-  font-weight: 600;
-  color: var(--color-accent);
-  padding: 0 clamp(0.8rem, 1.8vw, 1.4rem);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+  padding: 0 clamp(0.9rem, 2vw, 1.6rem);
   white-space: nowrap;
   flex-shrink: 0;
-  letter-spacing: 0.03em;
 }
 
 .marquee-item::after {
   content: '·';
-  color: var(--color-mint);
-  margin-left: clamp(0.8rem, 1.8vw, 1.4rem);
+  color: var(--color-sand);
+  margin-left: clamp(0.9rem, 2vw, 1.6rem);
   font-weight: 700;
 }
 
-/* ── Typewriter caret ──────────────────────────────────────────── */
+/* ── Typewriter caret ──────────────────────────────────────────────────── */
 .type-line {
   display: inline-block;
   min-height: 1em;
@@ -209,31 +211,31 @@
 .type-line[data-caret='true']::after {
   content: '';
   display: inline-block;
-  width: 0.08em;
-  height: 0.85em;
+  width: 0.06em;
+  height: 0.78em;
   margin-left: 0.1em;
-  background: var(--color-mint);
-  vertical-align: -0.08em;
+  background: var(--color-accent);
+  vertical-align: -0.06em;
   animation: var(--animate-caret);
 }
 
-/* ── Ambient: film grain over the whole page ──────────────────── */
+/* ── Ambient: film grain over the whole page ──────────────────────────── */
 .film-grain {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px 200px;
 }
 
-/* ── Scroll reveal ─────────────────────────────────────────────── */
+/* ── Scroll reveal ─────────────────────────────────────────────────────── */
 /* Gated on data-js so a page without script never hides its own content. */
 [data-js='true'] .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(18px);
+  transition: opacity 0.9s var(--ease-editorial), transform 0.9s var(--ease-editorial);
 }
 
 [data-js='true'] .reveal.is-visible {
@@ -241,7 +243,7 @@
   transform: none;
 }
 
-/* ── Overlays need the page to stop scrolling underneath ───────── */
+/* ── Overlays need the page to stop scrolling underneath ───────────────── */
 body[data-locked='true'] {
   overflow: hidden;
 }
@@ -254,7 +256,7 @@ body[data-locked='true'] [data-fixed-ui='true'] {
   pointer-events: none;
 }
 
-/* ── Reduced motion ────────────────────────────────────────────── */
+/* ── Reduced motion ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -269,16 +271,20 @@ body[data-locked='true'] [data-fixed-ui='true'] {
     animation: none;
   }
 
+  .cursor-ring,
+  .hero-bloom::before,
+  .reveal {
+    transition: none;
+  }
+
   [data-js='true'] .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
   }
 
   /* The off-canvas panel still opens and closes, it just no longer slides. */
   .nav-panel,
-  .nav-backdrop,
-  .hero-bloom::before {
+  .nav-backdrop {
     transition: none;
   }
 }

@@ -9,16 +9,16 @@
 export function PlatformBar({ name, level, className = '' }) {
   return (
     <div className={`mb-[1.2rem] last:mb-0 ${className}`.trim()}>
-      <div className="mb-[0.35rem] flex items-center justify-between">
-        <span className="text-[0.85rem] font-semibold">{name}</span>
-        <span className="text-[0.75rem] font-bold text-accent">{level}%</span>
+      <div className="mb-[0.45rem] flex items-baseline justify-between gap-3">
+        <span className="text-body-sm font-medium text-ink">{name}</span>
+        <span className="text-label-xs tabular-nums text-accent">{level}%</span>
       </div>
       <div
         aria-hidden="true"
-        className="mt-[0.35rem] h-1 overflow-hidden rounded bg-[rgba(79,139,255,0.12)]"
+        className="mt-[0.35rem] h-[2px] overflow-hidden bg-line-strong"
       >
         <div
-          className="h-full rounded bg-linear-to-r from-accent to-mint"
+          className="h-full bg-solid"
           style={{ width: `${level}%` }}
         />
       </div>

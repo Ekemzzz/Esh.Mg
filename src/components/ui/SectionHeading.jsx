@@ -3,28 +3,35 @@ import Reveal from './Reveal';
 
 /**
  * Section header used by every page block: `lead <em>accent</em> tail`, an
- * optional sub-line and the divider rule. The <em> keeps the legacy italic
- * accent treatment instead of a wrapper span.
+ * optional lede and the divider rule.
+ *
+ * Typography is the design system's, not the section's: the headline is the
+ * display serif at `text-display-3` (size, leading and optical tracking all come
+ * from the token) and the emphasised word keeps the italic accent the
+ * pre-migration page used.
  *
  * `headingId` is picked up by the owning `<section aria-labelledby>` so the block
  * becomes a named landmark instead of an anonymous region.
  */
-export function SectionHeading({ lead, accent, tail = '', sub, className = '', headingId }) {
+export function SectionHeading({
+  lead,
+  accent,
+  tail = '',
+  sub,
+  className = '',
+  headingId,
+}) {
   return (
     <>
       <Reveal
         as="h2"
         id={headingId}
-        className={`mb-4 text-section font-extrabold leading-[1.1] tracking-[-0.02em] ${className}`.trim()}
+        className={`text-display-3 mb-[1.15rem] ${className}`.trim()}
       >
-        {lead} <em className="text-accent italic">{accent}</em>
+        {lead} <em className="text-accent">{accent}</em>
         {tail}
       </Reveal>
-      {sub ? (
-        <Reveal as="p" className="text-muted max-w-[62ch] text-[1.12rem] leading-[1.8] max-[767px]:text-base">
-          {sub}
-        </Reveal>
-      ) : null}
+      {sub ? <Reveal as="p" className="lede measure">{sub}</Reveal> : null}
       <Divider />
     </>
   );

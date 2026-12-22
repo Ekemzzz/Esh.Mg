@@ -5,7 +5,7 @@ import { useAnyScrollLock } from '../../hooks/useLockBodyScroll';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 const BASE =
-  'fixed right-[calc(1.5rem_+_var(--si-right))] z-[140] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-bg3 text-accent shadow-[0_4px_20px_rgba(0,0,0,0.4)] transition-[box-shadow,color] hover:text-ink hover:shadow-[0_0_18px_4px_rgba(79,139,255,0.35)]';
+  'fixed right-[calc(1.5rem_+_var(--si-right))] z-[140] flex h-11 w-11 items-center justify-center rounded-pill border border-line bg-paper text-ink shadow-veil transition-[box-shadow,border-color,color] duration-[400ms] ease-editorial hover:border-line-hover hover:shadow-lift';
 
 /**
  * Up/down shortcuts. The top button appears past 300px of scroll, the footer
@@ -45,7 +45,7 @@ export function ScrollButtons() {
     // initial={false} starts the buttons at their true visibility instead of
     // animating in from nothing on first paint.
     initial: false,
-    transition: { duration: 0.3 },
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
   };
 
   return (

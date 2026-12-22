@@ -8,6 +8,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 - [Features](#features)
 - [Sections](#sections)
+- [Design System](#design-system)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
@@ -41,13 +42,69 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Testimonials | Three client quotes |
 | Contact | Message form plus Email, LinkedIn, X/Twitter, Discord, WhatsApp and Website links |
 
+## Design System
+
+The visual language is editorial rather than dashboard: a warm-grey studio palette, one
+high-contrast serif doing the talking, square-cornered panels, hairline rules and
+photography carrying the colour. Nothing neon, nothing bubbly, minimal chrome.
+
+**Files** — `tailwind.css` is only six `@import`s; the system itself is split by concern:
+
+| File | Holds |
+| --- | --- |
+| `src/styles/tokens.css` | every `@theme` value: palette, type ramps, rhythm, radius, shadow, easing |
+| `src/styles/base.css` | element defaults — reset, headline treatment, focus ring, dark-surface role remap |
+| `src/styles/utilities.css` | composite `@utility` patterns (`panel`, `lift`, `eyebrow`, `btn-solid`, `field`…) |
+| `src/styles/chrome.css` | fixed nav, mobile panel, backdrop |
+| `src/styles/motion.css` | reveals, marquee, cursor, spotlight, grain |
+
+**Palette** — six reference swatches plus the derived steps they cannot express. Only
+the first block is ever hand-picked; every alpha step is `color-mix()` from its own swatch.
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `ivory` | `#f4f0e9` | the page |
+| `paper` | `#ffffff` | raised cards, logo tiles |
+| `band` | `#eae3d9` | tonal section bands, nav panel |
+| `sand` | `#d5c6b9` | rules, tag fills, emphasis on dark |
+| `taupe` | `#a9a5a3` | warm grey, secondary text on dark |
+| `umber` | `#6e5c4e` | the accent tone (links, emphasis) |
+| `cocoa` | `#39322f` | solid actions, dark bands |
+| `espresso` | `#221e1c` | overlay scrim |
+| `ink` | `#292725` | body copy |
+
+Components never name a swatch. They bind to **roles** — `bg-page`, `text-ink`,
+`text-muted`, `border-line`, `text-accent`, `bg-solid`, `text-on-dark`, `bg-scrim` — so a
+palette swap stays inside `tokens.css`. A subtree that opts into `data-surface="dark"`
+gets every role remapped at once (base.css), which is why the impact band and both
+overlays need no colour classes of their own.
+
+**Type** — `Playfair Display` (variable, self-hosted) for every headline, figure and
+italic accent; `DM Sans` for body, navigation and labels. Sizes carry their own optical
+leading, tracking and weight, so one class is enough: `text-display-1` … `text-display-5`,
+`text-title`, `text-lede`, `text-body*`, `text-metric`, `text-eyebrow`, `text-nav`,
+`text-label`. `smoke.mjs` recomputes WCAG contrast from the compiled tokens — body copy
+measures 13.1:1, secondary copy 5.2:1 on ivory and 4.6:1 on a band, the dark band 11.1:1.
+
+**Primitives** — repeated markup became a system instead of a copy-paste: `<Container>`
+(`shell` / `wide` / `mid`), `panel` + `lift` for cards, `eyebrow` / `label-caps` /
+`hairline` for labels and rules, `btn-base` + `btn-solid` / `btn-outline`, `icon-btn` for
+overlay controls, `field` for inputs, `photo-scrim` for the one gradient the system allows.
+
+**Motion** — a single curve, `--ease-editorial` (`cubic-bezier(.22, 1, .36, 1)`), mirrored
+in Framer Motion as `[0.22, 1, 0.36, 1]`, and elevation that reads as paper (`--shadow-veil`,
+`--shadow-lift`, `--shadow-photo`) rather than glow.
+
 ## Tech Stack
 
 - **React 19** + **Vite 8** (JavaScript, no TypeScript layer).
-- **Tailwind CSS v4**, CSS-first: design tokens live in `@theme` inside `src/styles/tailwind.css`, so there is no `tailwind.config.js` and no PostCSS file.
+- **Tailwind CSS v4**, CSS-first: design tokens live in `@theme` inside `src/styles/tokens.css`,
+  so there is no `tailwind.config.js` and no PostCSS file. See [Design System](#design-system).
 - **Framer Motion 15** for the overlays, reveals, hero entrance, scroll buttons and cursor springs. The infinite marquee and hover states stay plain CSS keyframes.
 - **Lucide** for UI glyphs and inline **Simple Icons** paths for the nine brand marks (`ui/BrandIcon.jsx`) — the Font Awesome CDN is gone, so no render-blocking third-party CSS.
-- **Inter Variable**, self-hosted through `@fontsource-variable/inter`, falling back to `Arial, Helvetica, sans-serif`.
+- **Playfair Display Variable** (display) and **DM Sans Variable** (body/UI), self-hosted
+  through `@fontsource-variable/*` and subset by `unicode-range` — no font request leaves
+  the origin. Georgia is the serif fallback, `Helvetica Neue`/Arial the sans fallback.
 - **sharp** (dev-only) for the image pipeline.
 - **Vercel** for hosting; [`vercel.json`](./vercel.json) keeps `cleanUrls`.
 
@@ -71,7 +128,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 │   └── sitemap.xml
 └── src/
     ├── main.jsx / App.jsx         # mount, overlay state, Escape chain
-    ├── styles/                    # tailwind.css (@theme), motion.css, chrome.css
+    ├── styles/                    # tokens.css (@theme), base.css, utilities.css,
+    │                              # chrome.css, motion.css — imported by tailwind.css
     ├── data/                      # site copy, links, services, projects, stats, tools,
     │                              # testimonials, galleries (generated)
     ├── hooks/                     # scroll-spy, reveal, count-up, typewriter, focus trap,
@@ -80,7 +138,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
         ├── sections/              # one file per page section
         ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
-        ├── ui/                    # Button, Pill, Reveal, CountUp, Typewriter, BrandIcon…
+        ├── ui/                    # Button, Container, Divider, Pill, SectionHeading,
+        │                          # Reveal, CountUp, Typewriter, BrandIcon…
         └── fx/                    # CursorLayer, Spotlight, FilmGrain
 ```
 
@@ -124,11 +183,13 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 144 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 233 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
-presence of each design token and breakpoint in the compiled CSS.
+presence of each design token and breakpoint in the compiled CSS — including the
+palette, the role aliases, WCAG contrast ratios recomputed from the built tokens, the
+type ramps, the shipped woff2 subsets and every compiled `@utility`.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.
 
@@ -143,7 +204,7 @@ instead of gitignoring it.
 ## Accessibility & Performance
 
 - Every animation respects `prefers-reduced-motion`: typewriter, count-up, marquee, caret,
-  card glow, panel slide and all Framer Motion transforms (`MotionConfig reducedMotion="user"`).
+  portrait halo, panel slide and all Framer Motion transforms (`MotionConfig reducedMotion="user"`).
 - Named landmarks (`aria-labelledby` on each section), `aria-modal` dialogs with a real
   focus trap and focus return, and a skip link that targets a focusable `<main>`.
 - `Esc` closes in order: mobile nav → lightbox → gallery; `←` / `→` step the lightbox.

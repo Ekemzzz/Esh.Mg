@@ -1,4 +1,13 @@
-/** Anchor-styled button. `primary` = filled accent, `outline` = hairline border. */
+/**
+ * Anchor-styled button. Two editorial skins: `primary` is the single solid
+ * action (cocoa on ivory), `outline` is a hairline rule that fills on hover.
+ * Typography comes from `btn-base` — uppercase, label-tracked, never bold.
+ */
+const SKIN = {
+  primary: 'btn-solid',
+  outline: 'btn-outline',
+};
+
 export function Button({
   variant = 'primary',
   href,
@@ -7,18 +16,14 @@ export function Button({
   external = false,
   ...rest
 }) {
-  const base =
-    'btn-base max-[480px]:w-full max-[480px]:justify-center';
-  const skin =
-    variant === 'primary'
-      ? 'bg-accent text-white hover:opacity-85'
-      : 'border border-line text-ink hover:border-accent hover:text-accent';
+  const base = `btn-base ${SKIN[variant] ?? SKIN.outline} max-[480px]:w-full max-[480px]:justify-center`;
+  const cls = `${base} ${className}`.trim();
 
   if (href) {
     return (
       <a
         href={href}
-        className={`${base} ${skin} ${className}`.trim()}
+        className={cls}
         {...(external ? { target: '_blank', rel: 'noopener' } : {})}
         {...rest}
       >
@@ -28,7 +33,7 @@ export function Button({
   }
 
   return (
-    <button type="button" className={`${base} ${skin} ${className}`.trim()} {...rest}>
+    <button type="button" className={cls} {...rest}>
       {children}
     </button>
   );

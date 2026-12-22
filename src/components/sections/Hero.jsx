@@ -2,6 +2,7 @@ import { ArrowRight, Download } from 'lucide-react';
 import Reveal from '../ui/Reveal';
 import Button from '../ui/Button';
 import BrandIcon from '../ui/BrandIcon';
+import Container from '../ui/Container';
 import Typewriter from '../ui/Typewriter';
 import HeroMetrics from './HeroMetrics';
 import ProfileCard from './ProfileCard';
@@ -26,18 +27,21 @@ export function Hero() {
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-glow2" aria-hidden="true" />
 
-      <div className="relative mx-auto flex w-full max-w-[1280px] items-center gap-[clamp(2rem,4.5vw,4.5rem)] max-[960px]:flex-col max-[960px]:text-center">
+      <Container
+        width="wide"
+        className="relative flex items-center gap-[clamp(2rem,4.5vw,4.5rem)] max-[960px]:flex-col max-[960px]:text-center"
+      >
         <div className="min-w-0 flex-1">
           <Reveal
             as="h1"
-            className="text-hero mb-[1.4rem] leading-[1.05] font-extrabold tracking-[-0.025em] max-[480px]:text-hero-sm landscape-short:text-[clamp(2rem,9vh,3.2rem)]"
+            className="text-display-1 mb-[1.6rem] max-[480px]:text-display-2 landscape-short:text-[clamp(2rem,9vh,3.2rem)]"
           >
             <Typewriter line1={hero.line1} line2={hero.line2} />
           </Reveal>
 
           <Reveal
             as="p"
-            className="text-lead text-muted mb-[2.4rem] max-w-[520px] font-medium leading-[1.85] max-[960px]:mx-auto max-[480px]:mb-[1.8rem] max-[480px]:text-base max-[480px]:leading-[1.7] landscape-short:mb-6 landscape-short:leading-[1.65]"
+            className="lede mb-[2.6rem] max-w-[520px] font-medium max-[960px]:mx-auto max-[480px]:mb-[1.8rem] max-[480px]:text-body max-[480px]:leading-[1.7] landscape-short:mb-6 landscape-short:leading-[1.65]"
           >
             {hero.desc}
           </Reveal>
@@ -63,7 +67,7 @@ export function Hero() {
         <div className="hero-bloom relative min-w-0 max-[960px]:w-full max-[960px]:basis-auto basis-[clamp(260px,32vw,400px)] grow-0">
           <ProfileCard />
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

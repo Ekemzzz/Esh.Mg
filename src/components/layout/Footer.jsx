@@ -6,7 +6,7 @@ import { site } from '../../data/site';
 export function Footer() {
   return (
     <footer className="shell-pad flex flex-wrap items-center justify-between gap-4 border-t border-line pt-[2.2rem] pb-[calc(2.2rem_+_var(--si-bottom))] max-[620px]:pb-[calc(5rem_+_var(--si-bottom))] max-[480px]:flex-col max-[480px]:justify-center max-[480px]:text-center">
-      <p className="text-[0.78rem] text-muted">{site.copyright}</p>
+      <p className="text-small text-muted">{site.copyright}</p>
       <div className="flex flex-wrap items-center gap-4 max-[480px]:justify-center">
         {footerSocials.map((social) => (
           <a

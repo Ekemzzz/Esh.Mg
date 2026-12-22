@@ -1,5 +1,6 @@
 import Reveal from '../ui/Reveal';
 import SectionHeading from '../ui/SectionHeading';
+import Container from '../ui/Container';
 import ChannelLink from './ChannelLink';
 import ContactForm from './ContactForm';
 import { contactSection } from '../../data/site';
@@ -13,7 +14,7 @@ import { channels } from '../../data/links';
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="section-pad">
-      <div className="mx-auto max-w-[1200px]">
+      <Container>
         <SectionHeading
           headingId="contact-heading"
           lead={contactSection.titleLead}
@@ -21,10 +22,10 @@ export function Contact() {
           tail={contactSection.titleTail}
         />
 
-        <div className="mt-12 grid grid-cols-1 items-stretch gap-[1.75rem] min-[768px]:gap-[2.5rem] min-[992px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[992px]:gap-[4.5rem]">
+        <div className="section-flow grid grid-cols-1 items-stretch gap-[1.75rem] min-[768px]:gap-[2.5rem] min-[992px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[992px]:gap-[4.5rem]">
           <Reveal as="div" className="flex min-w-0 flex-col">
             {contactSection.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-muted mb-[1.4rem] text-[0.98rem] leading-[1.85]">
+              <p key={paragraph} className="body-copy mb-[1.4rem]">
                 {paragraph}
               </p>
             ))}
@@ -40,7 +41,7 @@ export function Contact() {
             <ContactForm />
           </Reveal>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

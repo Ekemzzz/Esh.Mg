@@ -1,0 +1,116 @@
+/* ── Base: element defaults ──────────────────────────────────────────────
+   Only what every section inherits. Anything a second component needs is a
+   named utility in utilities.css, never an element selector.
+   -------------------------------------------------------------------------- */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    /* Type ramps with the viewport instead of jumping at fixed widths */
+    font-size: clamp(16px, 15.1px + 0.24vw, 18.5px);
+    /* Anchor links must clear the fixed nav */
+    scroll-padding-block-start: calc(var(--nav-h) + 1.5rem);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-sand) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  /* The serif does the talking: every headline and figure is display type,
+     set light-to-regular, tight-tracked and optically balanced. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
+  /* Editorial accent inside a headline — italic serif, never a colour swap. */
+  h1 em,
+  h2 em,
+  h3 em {
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Matte film grain lives in fx/FilmGrain.jsx (see motion.css .film-grain). */
+
+  /* ── Dark surfaces ───────────────────────────────────────────────────
+     Any section or overlay that carries `data-surface="dark"` remaps the
+     colour roles for its whole subtree instead of restyling each component.
+     `text-accent`, `text-muted`, `border-line`, `bg-surface` keep meaning the
+     same thing — emphasis, secondary copy, hairline, raised panel — and resolve
+     to the light ramp. Contrast on cocoa: ivory 12.9:1, sand 8.3:1,
+     taupe 5.2:1.                                                              */
+  [data-surface='dark'] {
+    --color-accent: var(--color-sand);
+    --color-muted: var(--color-taupe);
+    --color-faint: color-mix(in srgb, var(--color-ivory) 45%, transparent);
+    --color-line: color-mix(in srgb, var(--color-ivory) 16%, transparent);
+    --color-line-strong: color-mix(in srgb, var(--color-ivory) 30%, transparent);
+    --color-line-hover: color-mix(in srgb, var(--color-ivory) 50%, transparent);
+    --color-surface: color-mix(in srgb, var(--color-ivory) 5%, transparent);
+    --color-surface-tint: color-mix(in srgb, var(--color-ivory) 10%, transparent);
+    color: var(--color-on-dark);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cocoa);
+    outline-offset: 3px;
+    border-radius: 0;
+  }
+
+  /* Hairline focus is invisible over the dark overlays — flip the ring there. */
+  [data-surface='dark'] :focus-visible {
+    outline-color: var(--color-sand);
+  }
+
+  ::selection {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+
+  input,
+  textarea {
+    color-scheme: light;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
+    opacity: 1;
+  }
+}

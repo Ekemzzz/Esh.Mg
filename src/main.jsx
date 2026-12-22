@@ -1,6 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter';
+/* Self-hosted, variable, subset by unicode-range: the display serif carries the
+   design, so it ships with the site rather than with a third-party request. */
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/playfair-display/wght-italic.css';
 import './styles/tailwind.css';
 import { App } from './App';
 import { site } from './data/site';

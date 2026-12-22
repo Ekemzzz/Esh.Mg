@@ -1,6 +1,7 @@
 import Reveal from '../ui/Reveal';
 import Pill from '../ui/Pill';
 import SectionHeading from '../ui/SectionHeading';
+import Container from '../ui/Container';
 import InfoRow from './InfoRow';
 import PlatformBar from './PlatformBar';
 import { about, aboutPills, platforms } from '../../data/site';
@@ -9,8 +10,8 @@ import { richText } from '../../utils/richText';
 /** Bio, skill pills, the four info rows and the platform-proficiency card. */
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-heading" className="section-pad bg-bg2">
-      <div className="mx-auto max-w-[1200px]">
+    <section id="about" aria-labelledby="about-heading" className="section-pad bg-band">
+      <Container>
         <SectionHeading
           headingId="about-heading"
           lead={about.titleLead}
@@ -18,12 +19,12 @@ export function About() {
           tail={about.titleTail}
         />
 
-        <div className="mt-12 grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-stretch gap-[clamp(2rem,4.5vw,5rem)] max-[960px]:grid-cols-1 max-[960px]:gap-10 max-[767px]:mt-8 max-[767px]:gap-7">
+        <div className="section-flow grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-stretch gap-[clamp(2rem,4.5vw,5rem)] max-[960px]:grid-cols-1 max-[960px]:gap-10 max-[767px]:mt-8 max-[767px]:gap-7">
           <Reveal className="min-w-0">
             {about.paragraphs.map((paragraph) => (
               <p
                 key={paragraph}
-                className="text-muted mb-4 text-[0.97rem] font-medium leading-[1.9] [&_strong]:text-ink"
+                className="body-copy mb-[1.1rem] font-medium [&_strong]:text-ink"
               >
                 {richText(paragraph)}
               </p>
@@ -41,8 +42,8 @@ export function About() {
               <InfoRow key={fact.label} {...fact} />
             ))}
 
-            <div className="rounded-xl border border-line bg-surface p-[1.2rem_1.4rem]">
-              <p className="mb-4 text-[0.78rem] uppercase tracking-[0.08em] text-muted">
+            <div className="panel p-[1.4rem_1.6rem]">
+              <p className="eyebrow mb-[1.4rem] text-muted">
                 {about.platformTitle}
               </p>
               <div className="mt-2">
@@ -53,7 +54,7 @@ export function About() {
             </div>
           </Reveal>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

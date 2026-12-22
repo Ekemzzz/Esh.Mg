@@ -23,7 +23,10 @@ export function Navbar({ links = DEFAULT_LINKS, activeId, open, onOpen, onClose 
   return (
     <>
       <nav aria-label="Main" className="nav-shell">
-        <a className="flex items-center text-base font-extrabold tracking-[0.04em] text-ink no-underline" href="#hero">
+        <a
+          className="display text-[1.45rem] leading-none tracking-[0.01em] text-ink no-underline"
+          href="#hero"
+        >
           {site.brand}
         </a>
         <div className="relative z-[5] flex items-center gap-[clamp(1rem,2.4vw,2.4rem)]">

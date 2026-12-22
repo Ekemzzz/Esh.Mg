@@ -14,13 +14,13 @@ export function HeroMetrics({ metrics = heroMetrics }) {
       {metrics.map((metric, index) => (
         <Fragment key={metric.label}>
           <div className="min-w-0">
-            <p className="text-metric font-extrabold leading-[1.1] tracking-[-0.02em] text-accent">
+            <p className="display text-metric text-ink">
               <CountUp target={metric.target} />
-              <span className="ml-[0.15em] text-[0.42em] font-bold tracking-[0.02em]">
+              <span className="ml-[0.12em] text-[0.4em] tracking-[0.01em] text-muted">
                 {metric.suffix}
               </span>
             </p>
-            <p className="text-metric-label mt-1 text-muted uppercase tracking-[0.1em] leading-[1.35] max-[600px]:tracking-[0.06em]">
+            <p className="label-caps mt-[0.55rem] text-muted max-[600px]:text-label-xs">
               {metric.label}
             </p>
           </div>

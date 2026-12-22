@@ -1,16 +1,17 @@
 import Reveal from '../ui/Reveal';
 
 /**
- * One captioned gallery tile. Only the image is clickable, exactly like the legacy
- * event delegation on `.content-card img`, and wrapping it in a real button is what
- * makes the tile reachable by keyboard — the old card had no focusable target.
+ * One captioned gallery tile. Only the image is clickable, exactly like the
+ * pre-migration event delegation on `.content-card img`, and wrapping it in a real
+ * button is what makes the tile reachable by keyboard — the old card had no
+ * focusable target.
  */
 export function ContentCard({ src, alt, caption, tag, width, height, onOpen, zoomIndex }) {
   return (
     <Reveal
       as="figure"
       data-hover="true"
-      className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,transform] duration-[250ms] hover:-translate-y-1 hover:border-accent"
+      className="panel lift min-w-0 overflow-hidden"
     >
       <button
         type="button"
@@ -28,8 +29,8 @@ export function ContentCard({ src, alt, caption, tag, width, height, onOpen, zoo
           className="block aspect-square w-full object-cover"
         />
       </button>
-      <figcaption className="flex flex-wrap items-center gap-2 px-4 py-[0.85rem] text-[0.84rem] leading-[1.45] break-words text-muted">
-        <span className="shrink-0 rounded-full bg-[rgba(79,139,255,0.1)] px-[9px] py-[3px] text-[0.65rem] font-bold uppercase tracking-[0.08em] text-accent">
+      <figcaption className="flex flex-wrap items-center gap-2 px-[1.1rem] py-[0.95rem] text-body-sm leading-[1.5] break-words text-muted">
+        <span className="shrink-0 rounded-field border border-line bg-paper px-[9px] py-[3px] text-label-xs uppercase text-accent">
           {tag}
         </span>
         {caption}

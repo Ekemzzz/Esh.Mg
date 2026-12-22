@@ -1,0 +1,256 @@
+/* ── Utilities: the reusable patterns ────────────────────────────────────
+   Every composite here replaces markup that used to be repeated by hand.
+   A pattern earns a utility the second time it appears; one-offs stay as
+   inline utilities.
+   -------------------------------------------------------------------------- */
+
+/* ── Page shell ─────────────────────────────────────────────────────────── */
+
+/* Gutter only — for bands that paint edge to edge. */
+@utility shell-pad {
+  padding-inline: calc(var(--gutter) + var(--si-left)) calc(var(--gutter) + var(--si-right));
+}
+
+/* A section: block rhythm plus gutter, always paired with `shell`. */
+@utility section-pad {
+  padding-block: var(--pad-block);
+  padding-inline: calc(var(--gutter) + var(--si-left)) calc(var(--gutter) + var(--si-right));
+}
+
+/* The one gap between a section heading and what follows it. Whitespace is the
+   divider, so it is the same everywhere rather than a value per section. */
+@utility section-flow {
+  margin-top: var(--flow-section);
+}
+
+/* Text measure — the column a paragraph is allowed to run to. Paired with `lede`,
+   never with a width class; ui/Container.jsx owns page width through `max-w-*`. */
+@utility measure {
+  max-width: var(--measure);
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+
+/* The only card in the system: paper on ivory, hairline, barely a corner. */
+@utility panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+/* Card hover, expressed once instead of per section. */
+@utility lift {
+  transition:
+    border-color 0.45s var(--ease-editorial),
+    box-shadow 0.45s var(--ease-editorial),
+    transform 0.45s var(--ease-editorial);
+
+  &:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-veil);
+    transform: translateY(-3px);
+  }
+}
+
+/* Media frame: photography is square-cornered and hairline-ruled, never a
+   rounded card with a drop shadow. */
+@utility frame {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+
+/* Caption scrim over photography — the one gradient the system allows. */
+@utility photo-scrim {
+  background: linear-gradient(
+    to top,
+    var(--scrim-photo-strong) 0%,
+    var(--scrim-photo-mid) 55%,
+    transparent 100%
+  );
+}
+
+/* ── Typography presets ─────────────────────────────────────────────────── */
+
+/* Serif display face for anything that is a headline or a figure. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--tracking-tight);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* The small uppercase label above a section headline. */
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Uppercase meta row: dates, platforms, tags, counters. */
+@utility label-caps {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--tracking-label);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* The intro paragraph under a headline or in the hero. Pair with `measure`
+   when the column should be capped. */
+@utility lede {
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+/* Body copy that is not a lede. */
+@utility body-copy {
+  font-size: var(--text-body);
+  line-height: var(--leading-prose);
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+/* ── Rules & dividers ───────────────────────────────────────────────────── */
+
+/* Section rule: hairline that fades out to the right, sand rather than blue. */
+@utility hairline {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-sand) 0%,
+    var(--color-line-strong) 45%,
+    transparent 100%
+  );
+}
+
+/* ── Controls ───────────────────────────────────────────────────────────── */
+
+/* Shared button geometry; skins are btn-solid / btn-outline. */
+@utility btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 2.15rem;
+  border-radius: var(--radius-field);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease-editorial),
+    color 0.4s var(--ease-editorial),
+    border-color 0.4s var(--ease-editorial),
+    opacity 0.4s var(--ease-editorial),
+    transform 0.4s var(--ease-editorial);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Cocoa on ivory. The single primary action. */
+@utility btn-solid {
+  background: var(--color-cocoa);
+  color: var(--color-on-dark);
+  border: 1px solid var(--color-cocoa);
+
+  &:hover {
+    background: var(--color-umber);
+    border-color: var(--color-umber);
+  }
+}
+
+/* Hairline outline — secondary, sits on the page. */
+@utility btn-outline {
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+
+  &:hover {
+    border-color: var(--color-cocoa);
+    color: var(--color-cocoa);
+  }
+}
+
+/* Round ghost button used by the overlays (close, prev, next). */
+@utility icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-dark);
+  background: var(--color-control);
+  color: var(--color-on-dark);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease-editorial),
+    border-color 0.3s var(--ease-editorial);
+
+  &:hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-sand);
+  }
+
+  @media (max-width: 600px) {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Form field. Editorial fields are ruled, not pill-shaped. */
+@utility field {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-paper);
+  padding: 0.85rem 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+  transition: border-color 0.3s var(--ease-editorial);
+
+  &:hover {
+    border-color: var(--color-line-hover);
+  }
+
+  &:focus {
+    border-color: var(--color-cocoa);
+    outline: none;
+  }
+}
+
+/* ── Structural one-offs that must stay in one place ───────────────────── */
+
+/* The hero fills the viewport, with the same svh-over-vh cascade the
+   pre-migration sheet used. Kept as one utility so `max-[767px]:min-h-0`
+   still sorts after it. */
+@utility hero-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Lightbox frame. Same vh→svh cascade, and the ≤480px shrink lives here so the
+   two declarations cannot be reordered the way stacked utilities would. */
+@utility lb-frame {
+  max-height: 82vh;
+  max-height: 82svh;
+
+  @media (max-width: 480px) {
+    max-height: 72vh;
+    max-height: 72svh;
+  }
+}

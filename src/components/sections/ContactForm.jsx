@@ -5,11 +5,11 @@ import { email } from '../../data/links';
 
 const { form } = contactSection;
 
-// No `focus:outline-none` here: the global `:focus-visible` ring in tailwind.css is
-// the only keyboard focus indicator these fields get.
-const FIELD =
-  'w-full min-w-0 rounded-[10px] border border-line bg-bg3 px-4 py-[0.75rem] text-[0.92rem] text-ink placeholder:text-muted transition-colors focus:border-accent';
-const LABEL = 'mb-[0.4rem] block text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted';
+// `field` and `label-caps` are the system's form primitives. No `focus:outline-none`
+// on the field: the global `:focus-visible` ring in base.css is the only keyboard
+// focus indicator these inputs get.
+const FIELD = 'field';
+const LABEL = 'label-caps mb-[0.4rem] block text-muted';
 
 /**
  * The legacy site had no form at all — just six channel links. This adds one
@@ -38,9 +38,9 @@ export function ContactForm() {
     <form
       onSubmit={onSubmit}
       aria-labelledby={`${uid}-heading`}
-      className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-[clamp(1.35rem,2.4vw,1.8rem)]"
+      className="panel flex min-w-0 flex-col p-[clamp(1.35rem,2.4vw,1.8rem)]"
     >
-      <h3 id={`${uid}-heading`} className="text-card-title mb-[1.2rem] font-bold">
+      <h3 id={`${uid}-heading`} className="text-title mb-[1.2rem] text-ink">
         {form.heading}
       </h3>
 
@@ -104,12 +104,12 @@ export function ContactForm() {
         />
       </div>
 
-      <button type="submit" className="btn-base w-fit self-start bg-accent text-white hover:opacity-85 max-[480px]:w-full">
+      <button type="submit" className="btn-base btn-solid w-fit self-start max-[480px]:w-full">
         <Send size={16} aria-hidden="true" />
         {form.submit}
       </button>
 
-      <p className="text-muted mt-[0.9rem] text-[0.76rem] leading-[1.6]" aria-live="polite">
+      <p className="text-small text-muted mt-[0.9rem] leading-[1.6]" aria-live="polite">
         {status || form.note}
       </p>
     </form>

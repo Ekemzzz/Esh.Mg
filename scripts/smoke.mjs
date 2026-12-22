@@ -99,10 +99,10 @@ expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
 
 /* ── Component counts from audit §1.2 ──────────────────────────────── */
 expectCount(html, 'service cards', 'list-disc break-words pl-5', services.length);
-expectCount(html, 'work cards', 'break-words text-base font-bold', projects.length);
+expectCount(html, 'work cards', 'break-words text-title text-ink', projects.length);
 expectCount(html, 'content cards', '<figure', contentCards.length);
 expectCount(html, 'gallery triggers', ' open gallery of ', galleries.length);
-expectCount(html, 'impact stats', 'text-label text-muted tracking-[0.06em]', impactStats.length);
+expectCount(html, 'impact stats', 'display text-metric mb-[0.3rem]', impactStats.length);
 expectCount(html, 'tool tiles', 'basis-[calc(50%_-_0.7rem)]', tools.length);
 expectCount(html, 'testimonial cards', 'Rated 5 out of 5 stars', testimonials.length);
 expectCount(html, 'contact channels', 'hover:translate-x-[4px]', channels.length);
@@ -309,29 +309,178 @@ if (existsSync(dist)) {
   const mb = distBytes / 1024 / 1024;
   check(`dist/ is under 12 MB (${mb.toFixed(2)} MB across ${distFiles} files)`, mb < 12);
 
-  // Built CSS: every audit §1.4 token must survive the Tailwind compile, and the
-  // legacy breakpoint set must still be represented.
+  // Built CSS: the editorial design system must survive the Tailwind compile, and
+  // the legacy breakpoint set must still be represented.
   const css = readdirSync(path.join(dist, 'assets'))
     .filter((name) => name.endsWith('.css'))
     .map((name) => readFileSync(path.join(dist, 'assets', name), 'utf8'))
     .join('');
   check('one stylesheet is emitted', css.length > 0);
-  const TOKENS = {
-    '--color-bg': '#05080f',
-    '--color-bg2': '#0a0e1a',
-    '--color-bg3': '#0f1524',
-    '--color-ink': '#f0f4ff',
-    '--color-accent': '#4f8bff',
-    '--color-mint': '#00e5a0',
-    '--color-rose': '#ff4fa3',
-    '--color-muted': '#64748b',
+
+  /* ── Design system: palette ─────────────────────────────────────────
+     The six reference swatches plus the derived steps the six cannot express.
+     Lightning CSS shortens #ffffff to #fff, so these are compiled spellings. */
+  const PALETTE = {
+    ivory: '#f4f0e9', // soft ivory — the page
+    paper: '#fff', // raised white — cards, logo tiles
+    band: '#eae3d9', // deeper ivory — tonal bands
+    sand: '#d5c6b9', // muted beige — rules, emphasis on dark
+    taupe: '#a9a5a3', // warm grey — secondary on dark
+    umber: '#6e5c4e', // mid brown — the accent tone
+    cocoa: '#39322f', // deep brown — solid actions, dark bands
+    espresso: '#221e1c', // near-black brown — overlays
+    ink: '#292725', // dark text
+    muted: '#6b635c', // secondary copy
+    brass: '#7f6440', // ratings
   };
-  Object.entries(TOKENS).forEach(([name, value]) => {
-    check(`token ${name}: ${value}`, css.includes(`${name}:${value}`));
+  Object.entries(PALETTE).forEach(([name, value]) => {
+    check(`token --color-${name}: ${value}`, css.includes(`--color-${name}:${value}`));
   });
-  ['--gutter', '--pad-block', '--nav-h', '--si-top', '--si-bottom', '--si-left', '--si-right'].forEach(
-    (name) => check(`fluid var ${name} is defined`, css.includes(`${name}:`)),
+
+  // Components bind to roles, never to swatches: each role must resolve.
+  const ROLES = {
+    page: 'var(--color-ivory)',
+    'on-dark': 'var(--color-ivory)',
+    accent: 'var(--color-umber)',
+    solid: 'var(--color-cocoa)',
+  };
+  Object.entries(ROLES).forEach(([name, value]) => {
+    check(`role --color-${name} → ${value}`, css.includes(`--color-${name}:${value}`));
+  });
+
+  // The old neon palette must be gone from the build, not merely unused.
+  [
+    '#4f8bff', '#00e5a0', '#ff4fa3', '#a78bfa', '#64748b',
+    '#05080f', '#0a0e1a', '#0f1524', '#f0f4ff', '#c084fc',
+  ].forEach((hex) => {
+    check(`no neon ${hex} in the built CSS`, !css.toLowerCase().includes(hex));
+  });
+
+  /* ── Contrast, measured from the compiled tokens ─────────────────────
+     Resolves role → swatch (and the 3-digit shorthand Lightning CSS emits)
+     before running the WCAG 1.4.3 relative-luminance formula. */
+  const rawToken = (name) => {
+    // The first hit is always the `:root` declaration; any later one belongs to a
+    // `@supports`/`[data-surface]` override, which is not the base token.
+    const m = css.match(new RegExp(`--color-${name}:([^;]+)`));
+    return m ? m[1].trim() : null;
+  };
+  const hexOf = (name, depth = 0) => {
+    if (depth > 4) return null;
+    const value = rawToken(name);
+    if (!value) return null;
+    if (value.startsWith('#')) {
+      const h = value.slice(1);
+      if (h.length === 3) return h.split('').map((c) => c + c).join('');
+      return h.length === 6 ? h : null; // alpha-bearing tokens are not text colours
+    }
+    const ref = value.match(/^var\(--color-([\w-]+)\)$/);
+    return ref ? hexOf(ref[1], depth + 1) : null;
+  };
+  const luminance = (hex) => {
+    const [r, g, b] = [0, 2, 4]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (fg, bg) => {
+    const [a, b] = [luminance(fg), luminance(bg)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  const RATIO = [
+    ['body copy on the page', 'ink', 'page', 7],
+    ['secondary copy on the page', 'muted', 'page', 4.5],
+    ['secondary copy on a band', 'muted', 'band', 4.5],
+    ['emphasis / links on the page', 'accent', 'page', 4.5],
+    ['card title on paper', 'ink', 'paper', 7],
+    ['primary action label', 'on-dark', 'solid', 4.5],
+    ['dark band headline', 'on-dark', 'solid', 4.5],
+    ['dark band emphasis (sand)', 'sand', 'solid', 4.5],
+    ['dark band secondary (taupe)', 'taupe', 'solid', 4.5],
+    ['overlay caption (sand on espresso)', 'sand', 'espresso', 4.5],
+    ['rating stars on a card', 'brass', 'paper', 4.5],
+  ];
+  RATIO.forEach(([label, fg, bg, min]) => {
+    const [f, b] = [hexOf(fg), hexOf(bg)];
+    if (!f || !b) {
+      check(`contrast ${label}: tokens resolvable`, false, `${fg}=${f} ${bg}=${b}`);
+      return;
+    }
+    const ratio = contrast(f, b);
+    check(`${label} ≥ ${min}:1 (${ratio.toFixed(2)}:1)`, ratio >= min);
+  });
+  // `faint` is documented as placeholder/decoration only — the large-text floor.
+  const faintHex = hexOf('faint');
+  const pageHex = hexOf('page');
+  check('--color-faint and --color-page resolve to hex', Boolean(faintHex && pageHex), `${faintHex} / ${pageHex}`);
+  const faintRatio = faintHex && pageHex ? contrast(faintHex, pageHex) : 0;
+  check(`--color-faint stays above 3:1 (${faintRatio.toFixed(2)}:1)`, faintRatio >= 3);
+
+  /* ── Typography ──────────────────────────────────────────────────── */
+  check('--font-display is the high-contrast serif', /--font-display:[^;]*Playfair Display Variable/.test(css));
+  check('--font-sans is DM Sans', /--font-sans:[^;]*DM Sans Variable/.test(css));
+  check('--font-display keeps a serif fallback', /--font-display:[^;]*Georgia/.test(css));
+  [
+    '--text-display-1', '--text-display-2', '--text-display-3', '--text-display-4', '--text-display-5',
+    '--text-title', '--text-lede', '--text-body', '--text-small', '--text-metric', '--text-eyebrow',
+    '--text-nav', '--text-label', '--text-label-xs',
+  ].forEach((name) => check(`type ramp ${name} survives`, css.includes(`${name}:`)));
+  check('the eyebrow ramp carries editorial tracking', /--text-eyebrow--letter-spacing:\.3em/.test(css));
+  const fonts = readdirSync(path.join(dist, 'assets')).filter((name) => name.endsWith('.woff2'));
+  check('Playfair Display ships woff2', fonts.some((name) => name.startsWith('playfair-display')));
+  check('Playfair Display ships an italic', fonts.some((name) => name.includes('playfair') && name.includes('italic')));
+  check('DM Sans ships woff2', fonts.some((name) => name.startsWith('dm-sans')));
+  check('no webfont CDN request in the CSS', !css.includes('fonts.googleapis'));
+
+  /* ── Rhythm, radius, elevation ───────────────────────────────────── */
+  ['--gutter', '--pad-block', '--nav-h', '--measure', '--flow-section', '--container-shell', '--container-wide', '--container-mid', '--si-top', '--si-bottom', '--si-left', '--si-right'].forEach(
+    (name) => check(`layout var ${name} is defined`, css.includes(`${name}:`)),
   );
+  // Rule 5: barely a corner. Only pills are round, because they are circles.
+  ['card', 'tile', 'field'].forEach((name) => {
+    const m = css.match(new RegExp(`--radius-${name}:([0-9.]+)px`));
+    check(`radius ${name} is editorial (${m ? m[1] : 'missing'}px ≤ 6px)`, Boolean(m) && Number(m[1]) <= 6);
+  });
+  check('--radius-pill is a circle', css.includes('--radius-pill:999px'));
+  check('one signature easing curve', /--ease-editorial:cubic-bezier\(\.22,\s*1,\s*\.36,\s*1\)/.test(css));
+
+  /* ── Compiled primitives ─────────────────────────────────────────── */
+  [
+    'section-pad', 'section-flow', 'measure', 'panel', 'lift', 'frame', 'photo-scrim', 'display',
+    'eyebrow', 'label-caps', 'lede', 'body-copy', 'hairline', 'btn-base', 'btn-solid', 'btn-outline',
+    'icon-btn', 'field', 'hero-shell', 'lb-frame',
+  ].forEach((name) => check(`utility .${name} compiles`, new RegExp(`\\.${name}\\{`).test(css)));
+  // Dark surfaces remap the roles once, instead of every component restyling itself.
+  check(
+    'data-surface="dark" remaps the colour roles',
+    /\[data-surface=dark\]\{--color-accent:var\(--color-sand\)/.test(css),
+  );
+
+  // The dark-surface remap replaces what would otherwise be a colour class on every
+  // child of a dark section: three surfaces opt in, and nothing else may.
+  const srcFiles = [];
+  const walkSrc = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkSrc(full);
+      else if (/\.(jsx|js)$/.test(entry.name)) srcFiles.push(full);
+    }
+  };
+  walkSrc(path.join(root, 'src'));
+  const darkFiles = srcFiles.filter((file) => readFileSync(file, 'utf8').includes('data-surface="dark"'));
+  check(
+    `dark surfaces declared (${darkFiles.map((f) => path.basename(f)).join(', ')})`,
+    darkFiles.length === 3,
+  );
+  // Rule 8 + the token contract: components reference roles, never raw colour.
+  const offenders = srcFiles
+    .filter((file) => file.includes(`${path.sep}components${path.sep}`) || file.endsWith(`${path.sep}App.jsx`))
+    .filter((file) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|\bhsl\(/.test(readFileSync(file, 'utf8')));
+  check(
+    `no colour literals in components${offenders.length ? ` — ${offenders.map((f) => path.basename(f)).join(', ')}` : ''}`,
+    offenders.length === 0,
+  );
+
   // Tailwind v4 writes `max-[Npx]` as `not all and (min-width:Npx)`, so the widths are
   // matched against every @media condition instead of a single spelling.
   const mediaQueries = [...css.matchAll(/@media[^{]*/g)].map((m) => m[0].trim());
@@ -363,6 +512,12 @@ if (existsSync(dist)) {
   check('gallery webp masters are copied', existsSync(path.join(dist, 'media/laos-designs/full/laos-roadmap.webp')));
   check('the CV is reachable at its ASCII path', existsSync(path.join(dist, 'cv/eshiet-ekemini-cv.pdf')));
   const built = readFileSync(path.join(dist, 'index.html'), 'utf8');
+  // The pre-boot paint has to agree with the tokens, or the shell flashes the wrong colour.
+  check('theme-color is the page token', built.includes('content="#f4f0e9"'));
+  const paint = (built.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1].replace(/\s+/g, '');
+  check(`inline paint matches the tokens (${paint})`, /html\{.*background:#f4f0e9.*\}/.test(paint) && paint.includes('color:#292725'));
+  check('the favicon uses the palette, not neon', built.includes("fill='%2339322f'") && built.includes("fill='%23d5c6b9'"));
+  check('no webfont CDN request in the shell', !built.includes('fonts.googleapis'));
   check('no %20 media URL in the built shell', !built.includes('%20'));
   check('no legacy/ reference in the built shell', !built.includes('legacy/'));
 } else {

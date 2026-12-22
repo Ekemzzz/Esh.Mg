@@ -5,8 +5,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { lightboxAria } from '../../data/site';
 
-const BTN =
-  'absolute flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full border border-line bg-[rgba(255,255,255,0.06)] text-ink transition-[background,border-color] duration-200 hover:border-accent hover:bg-[rgba(79,139,255,0.2)] max-[600px]:h-10 max-[600px]:w-10';
+/* The overlay's round control — `icon-btn` carries the geometry, the colour roles
+   come from `data-surface="dark"` on the backdrop. */
+const ICON = 'icon-btn absolute';
 
 /**
  * Single lightbox shared by the content cards and all three galleries: `items` is
@@ -48,12 +49,13 @@ export function Lightbox({ items, index, onClose, onStep }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onBackdrop}
-          className="fixed inset-0 z-[400] flex items-center justify-center bg-[rgba(5,8,15,0.92)] backdrop-blur-[8px]"
+          className="fixed inset-0 z-[400] flex items-center justify-center bg-scrim backdrop-blur-[8px]"
+          data-surface="dark"
           role="dialog"
           aria-modal="true"
           aria-label={lightboxAria.dialog}
         >
-          <button type="button" onClick={onClose} aria-label={lightboxAria.close} className={`${BTN} top-[calc(1.2rem_+_var(--si-top))] right-[calc(1.2rem_+_var(--si-right))]`}>
+          <button type="button" onClick={onClose} aria-label={lightboxAria.close} className={`${ICON} top-[calc(1.2rem_+_var(--si-top))] right-[calc(1.2rem_+_var(--si-right))]`}>
             <X size={18} aria-hidden="true" />
           </button>
 
@@ -61,7 +63,7 @@ export function Lightbox({ items, index, onClose, onStep }) {
             type="button"
             onClick={() => onStep(-1)}
             aria-label={lightboxAria.prev}
-            className={`${BTN} top-1/2 left-[calc(1.2rem_+_var(--si-left))] -translate-y-1/2 max-[600px]:top-auto max-[600px]:bottom-[calc(1rem_+_var(--si-bottom))] max-[600px]:left-[calc(50%_-_48px)] max-[600px]:translate-y-0`}
+            className={`${ICON} top-1/2 left-[calc(1.2rem_+_var(--si-left))] -translate-y-1/2 max-[600px]:top-auto max-[600px]:bottom-[calc(1rem_+_var(--si-bottom))] max-[600px]:left-[calc(50%_-_48px)] max-[600px]:translate-y-0`}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
@@ -77,14 +79,14 @@ export function Lightbox({ items, index, onClose, onStep }) {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25 }}
-            className="lb-frame m-auto w-auto max-w-[min(88vw,760px,calc(100vw_-_2rem))] object-contain rounded-[14px] border border-line shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+            className="lb-frame m-auto w-auto max-w-[min(88vw,760px,calc(100vw_-_2rem))] object-contain rounded-tile border border-line shadow-photo"
           />
 
           <button
             type="button"
             onClick={() => onStep(1)}
             aria-label={lightboxAria.next}
-            className={`${BTN} top-1/2 right-[calc(1.2rem_+_var(--si-right))] -translate-y-1/2 max-[600px]:top-auto max-[600px]:bottom-[calc(1rem_+_var(--si-bottom))] max-[600px]:right-[calc(50%_-_48px)] max-[600px]:translate-y-0`}
+            className={`${ICON} top-1/2 right-[calc(1.2rem_+_var(--si-right))] -translate-y-1/2 max-[600px]:top-auto max-[600px]:bottom-[calc(1rem_+_var(--si-bottom))] max-[600px]:right-[calc(50%_-_48px)] max-[600px]:translate-y-0`}
           >
             <ChevronRight size={20} aria-hidden="true" />
           </button>
@@ -92,7 +94,7 @@ export function Lightbox({ items, index, onClose, onStep }) {
           {/* The image already carries `alt`, so the visible caption is decorative. */}
           <p
             aria-hidden="true"
-            className="absolute bottom-[calc(1.2rem_+_var(--si-bottom))] left-1/2 max-w-[min(80vw,calc(100vw_-_6rem))] -translate-x-1/2 text-center text-[0.8rem] text-muted max-[600px]:bottom-[calc(4.5rem_+_var(--si-bottom))] max-[600px]:max-w-[calc(100vw_-_2rem)]"
+            className="text-small text-muted absolute bottom-[calc(1.2rem_+_var(--si-bottom))] left-1/2 max-w-[min(80vw,calc(100vw_-_6rem))] -translate-x-1/2 text-center max-[600px]:bottom-[calc(4.5rem_+_var(--si-bottom))] max-[600px]:max-w-[calc(100vw_-_2rem)]"
           >
             {item.alt}
           </p>
