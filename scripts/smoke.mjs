@@ -59,7 +59,7 @@ import {
   cvUrl,
   whatsappHref,
 } from '../src/data/links.js';
-import { about, contentSection, footer, hero, navLinks, pageSections, site } from '../src/data/site.js';
+import { about, contentSection, footer, hero, navLinks, pageSections, site, skills } from '../src/data/site.js';
 import { contactSection, formFields, initialValues, hireFacts, serviceOptions } from '../src/data/contact.js';
 import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
@@ -203,6 +203,9 @@ expectCount(html, 'contact channels', 'data-channel="', contactChannels.length);
 expectCount(html, 'btn-base actions', 'btn-base', 4);
 expectCount(html, 'footer social links', 'transition-colors hover:text-accent', footerSocials.length);
 expectCount(html, 'skill marquee groups', 'marquee-group', 2);
+// Both passes carry the whole list — that is what makes the -50% loop seamless, and
+// it is the count the doc comment on `skills` claims.
+expectCount(html, 'marquee items', 'marquee-item', skills.length * 2);
 expectCount(html, 'one contact form', '<form', 1);
 
 /* ── The portfolio: nine disciplines, eleven documented projects ─────────
@@ -413,33 +416,38 @@ check(
   /<img[^>]*hero-img[^>]*>/i.test(heroSection) && /fetchpriority="high"/i.test(heroSection),
 );
 const heroRail = /<nav[^>]*hero-rail[\s\S]*?<\/nav>/.exec(heroSection)?.[0] ?? '';
-expectCount(heroRail, 'rail links', '<a ', 2);
+expectCount(heroRail, 'rail links', '<a ', 5);
 check(
-  'the rail carries the wordmark and the two routes',
-  [site.brand, hero.rail.learn, hero.rail.social].every((text) => heroRail.includes(esc(text))),
+  'the rail carries the wordmark and the five routes',
+  [site.brand, ...navLinks.map((link) => link.label)].every((text) => heroRail.includes(esc(text))),
+);
+// One list, two renderings. The rail must not grow destinations of its own, and the
+// wordmark is a span, so it is the only source of hrefs in here.
+const railHrefs = [...heroRail.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+check(
+  'the rail repeats the header list in the same order',
+  railHrefs.join(' ') === navLinks.map((link) => link.href).join(' '),
 );
 // Neither wordmark is a route — a brand that links home only scrolls the reader
-// back to the screen they are standing on. The nav's own "Home" link is separate
-// and stays; the tagline left with the anchor.
+// back to the screen they are standing on. The rail's own Home link is separate and
+// stays; the tagline left with the anchor.
 check(
   'the wordmark is a label, not a link, in either header',
-  !heroRail.includes('href="#hero"') &&
+  !/<a[^>]*class="hero-rail-brand/.test(heroRail) &&
     /<span[^>]*class="hero-rail-brand/.test(heroRail) &&
     /<nav[^>]*aria-label="Main"[^>]*><span class="display/.test(html) &&
     !html.includes('Digital Portfolio'),
 );
-// Both links are named, because the rail's mobile step-down cannot be a utility:
-// chrome.css is imported unlayered, so `.hero-rail-link`'s own `display` outranks
-// anything Tailwind puts in `@layer utilities`.
-check(
-  'the rail labels are addressable from the stylesheet',
-  /class="hero-rail-link hero-rail-learn[ "]/.test(heroRail) &&
-    /class="hero-rail-link hero-rail-social[ "]/.test(heroRail) &&
-    !heroRail.includes('max-[767px]:hidden'),
-);
 check(
   'the headline reads in full, in order',
   [...hero.lines, hero.accent].every((line) => heroSection.includes(esc(line))),
+);
+// The line breaks are typesetting; the sentence underneath them is the brief. Locked
+// verbatim the way the Hire Me copy is, so a re-edit has to be a deliberate one.
+check(
+  'the headline is the stated sentence, unbroken',
+  `${[...hero.lines, hero.accent].join(' ')}${hero.tail}` ===
+    'I Manage Social Media Platforms, Create Content, Build Brands & Drive Digital Growth.',
 );
 check('the supporting sentence is verbatim', heroSection.includes(hero.desc));
 expectCount(heroSection, 'hero actions', 'btn-base', 2);
@@ -462,7 +470,7 @@ check('the site nav stands down over the hero', html.includes('data-over-hero="t
 const aboutSection = /<section id="about"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the About section renders (${aboutSection.length} chars)`, aboutSection.length > 0);
 check(
-  'the headline is the name',
+  'the headline is the stated section label',
   aboutSection.includes(esc(about.titleLead)) && aboutSection.includes(esc(about.titleAccent)),
 );
 check('the discipline is stated verbatim', aboutSection.includes(esc(about.role)));
@@ -1573,6 +1581,13 @@ if (existsSync(dist)) {
   check('--font-display is the high-contrast serif', /--font-display:[^;]*Playfair Display Variable/.test(css));
   check('--font-sans is DM Sans', /--font-sans:[^;]*DM Sans Variable/.test(css));
   check('--font-display keeps a serif fallback', /--font-display:[^;]*Georgia/.test(css));
+  /* The hero ceiling is derived, not decorative: 4.15rem × the widest headline
+     line (~11.03em) is 733px, inside the 50rem column the headline is allowed.
+     If the copy grows again, both this number and `--text-hero` move together. */
+  check(
+    'the hero ramp is still sized to its widest line',
+    /--text-hero:clamp\([^,]+,[^,]+,\s*4\.15rem\)/.test(css),
+  );
   [
     '--text-hero', '--text-display-1', '--text-display-2', '--text-display-3', '--text-display-4',
     '--text-display-5', '--text-title', '--text-lede', '--text-body', '--text-small',
@@ -1763,12 +1778,14 @@ if (existsSync(dist)) {
       /\.cursor-ring\[data-on-dark='true'\]\[data-hovered='true'\]/.test(styleSrc.motion) &&
       css.includes('.cursor-dot[data-on-dark'),
   );
-  // A phone cannot hold three nowrap labels, and only unlayered CSS can hide one.
+  // Five nowrap labels are wider than a phone, and only unlayered CSS can restep them.
   check(
-    'the rail steps down to two labels in the stylesheet',
-    /\.hero-rail-learn\s*\{\s*display:\s*none/.test(styleSrc.chrome) &&
-      css.includes('.hero-rail-learn{display:none}') &&
-      /@media \(max-width: 480px\)[\s\S]{0,200}\.hero-rail-link\s*\{\s*white-space:\s*normal/.test(styleSrc.chrome),
+    'the rail wraps rather than clipping on a phone',
+    /\.hero-rail\s*\{[^}]*flex-wrap:\s*wrap/.test(styleSrc.chrome) &&
+      /\.hero-rail-links\s*\{[^}]*flex-wrap:\s*wrap/.test(styleSrc.chrome) &&
+      /@media \(max-width: 480px\)\s*\{\s*\.hero-rail-link\s*\{\s*letter-spacing:\s*var\(--tracking-label\)/.test(styleSrc.chrome) &&
+      !styleSrc.chrome.includes('.hero-rail-learn') &&
+      !styleSrc.chrome.includes('.hero-rail-social'),
   );
   const pressed = count(styleSrc.utilities, '&:active');
   check(`three controls answer a press in CSS (${pressed})`, pressed === 3);

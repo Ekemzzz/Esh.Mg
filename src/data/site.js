@@ -57,13 +57,13 @@ export const heroMetrics = [
 ];
 
 /**
- * The About feature. The heading is the name — a magazine opener — and the
- * professional identity lives in `role`, the standfirst directly beneath it,
- * because "About Me" says nothing a reader cannot guess from the URL.
+ * The About feature. The heading is the plain section label the nav already uses;
+ * the name is carried by the plate caption, and the professional identity lives in
+ * `role`, the standfirst directly beneath the heading.
  */
 export const about = {
-  titleLead: 'Ekemini',
-  titleAccent: 'Eshiet',
+  titleLead: 'About',
+  titleAccent: 'Me',
   titleTail: '',
   /** Set in the serif at display size; this is the introduction the section owes. */
   role: 'Social Media Management, Content Creation, Digital Marketing, Software Development',
