@@ -428,6 +428,15 @@ check(
     /<nav[^>]*aria-label="Main"[^>]*><span class="display/.test(html) &&
     !html.includes('Digital Portfolio'),
 );
+// Both links are named, because the rail's mobile step-down cannot be a utility:
+// chrome.css is imported unlayered, so `.hero-rail-link`'s own `display` outranks
+// anything Tailwind puts in `@layer utilities`.
+check(
+  'the rail labels are addressable from the stylesheet',
+  /class="hero-rail-link hero-rail-learn[ "]/.test(heroRail) &&
+    /class="hero-rail-link hero-rail-social[ "]/.test(heroRail) &&
+    !heroRail.includes('max-[767px]:hidden'),
+);
 check(
   'the headline reads in full, in order',
   [...hero.lines, hero.accent].every((line) => heroSection.includes(esc(line))),
@@ -1741,6 +1750,13 @@ if (existsSync(dist)) {
   check('the mobile panel staggers behind the door', navSrc.includes('staggerChildren') && navSrc.includes('armed && !desktop'));
   check('the hero staggers rather than delays', heroSrc.includes('group({') && heroSrc.includes('staggerChildren'));
   check('the photograph opens on a wipe', heroSrc.includes('variants={WIPE}'));
+  // A phone cannot hold three nowrap labels, and only unlayered CSS can hide one.
+  check(
+    'the rail steps down to two labels in the stylesheet',
+    /\.hero-rail-learn\s*\{\s*display:\s*none/.test(styleSrc.chrome) &&
+      css.includes('.hero-rail-learn{display:none}') &&
+      /@media \(max-width: 480px\)[\s\S]{0,200}\.hero-rail-link\s*\{\s*white-space:\s*normal/.test(styleSrc.chrome),
+  );
   const pressed = count(styleSrc.utilities, '&:active');
   check(`three controls answer a press in CSS (${pressed})`, pressed === 3);
   check('the real actions answer a tap in Framer', buttonSrc.includes('{...PRESS}'));

@@ -88,7 +88,9 @@ export function Hero() {
       <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-noise" aria-hidden="true" />
 
-      {/* 1 — the rail. Three elements, nothing else, arriving in order. */}
+      {/* 1 — the rail: wordmark, one way down, one way across, arriving in order.
+          Below 768px chrome.css retires the middle label, because three nowrap
+          labels are wider than a phone. */}
       <Container
         as={motion.nav}
         aria-label="Portfolio"
@@ -109,7 +111,7 @@ export function Hero() {
         <motion.a
           variants={NUDGE}
           data-anim=""
-          className="hero-rail-link justify-self-center max-[767px]:hidden"
+          className="hero-rail-link hero-rail-learn justify-self-center"
           href="#about"
         >
           {hero.rail.learn}
@@ -117,7 +119,7 @@ export function Hero() {
         <motion.a
           variants={NUDGE}
           data-anim=""
-          className="hero-rail-link justify-self-end"
+          className="hero-rail-link hero-rail-social justify-self-end"
           href="#content"
         >
           {hero.rail.social}
