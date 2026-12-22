@@ -1,9 +1,17 @@
-import SectionHeading from '../ui/SectionHeading';
 import Container from '../ui/Container';
-import ServiceCard from './ServiceCard';
-import { services, servicesSection } from '../../data/services';
+import Enter from '../ui/Enter';
+import SectionHeading from '../ui/SectionHeading';
+import ServiceGroup from './ServiceGroup';
+import { serviceGroups, servicesSection } from '../../data/services';
 
-/** Eight capability cards, three auto-fill columns from 1180px up. */
+/**
+ * "Services I Offer." Set as a numbered index rather than a grid of
+ * capability cards: five sections, each with a rule, a numeral, the discipline
+ * stated in type alone and the roles it contains laid out as rows.
+ *
+ * The index closes with a single text link rather than another button — the page
+ * already has three of those, and the brief asks for restraint.
+ */
 export function Services() {
   return (
     <section id="services" aria-labelledby="services-heading" className="section-pad">
@@ -13,14 +21,20 @@ export function Services() {
           lead={servicesSection.titleLead}
           accent={servicesSection.titleAccent}
           tail={servicesSection.titleTail}
-          sub={servicesSection.sub}
         />
 
-        <div className="section-flow grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(1.1rem,2.2vw,1.7rem)] min-[1180px]:grid-cols-[repeat(3,minmax(0,1fr))] min-[1180px]:gap-[1.9rem] max-[767px]:mt-8 max-[767px]:gap-7">
-          {services.map((service) => (
-            <ServiceCard key={service.title} {...service} />
+        <div className="section-flow border-b border-line-strong">
+          {serviceGroups.map((group, index) => (
+            <ServiceGroup key={group.id} index={index + 1} {...group} />
           ))}
         </div>
+
+        <Enter as="p" className="mt-[1.9rem] max-w-[54ch] text-body-sm text-muted">
+          {servicesSection.footLead}{' '}
+          <a href="#contact" className="text-accent no-underline underline-offset-4 hover:underline">
+            {servicesSection.footLink}
+          </a>
+        </Enter>
       </Container>
     </section>
   );

@@ -465,8 +465,8 @@ check(
 check('the site nav stands down over the hero', html.includes('data-over-hero="true"'));
 
 /* ── About: a feature, not a bio beside a column of cards ─────────
-   The section has to introduce the person by name and discipline, carry a
-   portrait, and account for six areas of experience — all asserted here. */
+   The section has to carry a portrait, state the discipline, and account for seven areas
+   of experience — all asserted here. The name itself lives in the plate caption. */
 const aboutSection = /<section id="about"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the About section renders (${aboutSection.length} chars)`, aboutSection.length > 0);
 check(
@@ -510,9 +510,11 @@ check(
   'the eleven roles sit in five categories',
   serviceGroups.length === 5 && serviceRoles.length === 11,
 );
+// The rail is type only: numeral, title, statement. Nothing may sit beside it.
+expectCount(servicesSection, 'images in the Services index', '<img', 0);
 check(
-  'every discipline has a plate resolved from the gallery manifest',
-  serviceGroups.every((group) => Boolean(group.plate) && servicesSection.includes(group.plate.src)),
+  'every discipline states its position',
+  serviceGroups.every((group) => servicesSection.includes(esc(group.statement))),
 );
 check(
   'every discipline and role title renders',

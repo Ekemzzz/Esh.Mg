@@ -49,8 +49,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Section | Description |
 | --- | --- |
 | Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
-| About | Editorial two-column feature: portrait plate, ruled fact ledger, platform-proficiency bars, biography, numbered index of seven disciplines |
-| Services | Eleven roles set as five numbered disciplines — a rail (numeral, statement, plate) beside ruled role rows listing the services and the projects each was done for |
+| About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
+| Services | Eleven roles set as five numbered disciplines — a type-only rail (numeral, title, one-line statement, sized to lead the group) beside ruled role rows listing the services and the projects each was done for |
 | Experience | The timeline: a half-year ruler built from the stated year ranges, seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a five-kind legend (contract · independent · membership — with formal employment and volunteer work named as absent), and a separate register for the four undated design commissions |
 | Work | The portfolio: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
 | Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
@@ -117,9 +117,10 @@ measures 13.1:1, secondary copy 5.2:1 on ivory and 4.6:1 on a band, the dark ban
 `hairline` for labels and rules, `btn-base` + `btn-solid` / `btn-outline` on the page and
 `btn-invert` / `btn-ghost` over photography, `measure` / `measure-hero` + `lede` /
 `lede-hero` for text columns, `icon-btn` for overlay controls, `field` for inputs,
-`photo-scrim` for captions, `index-numeral` / `plate` / `tick-item` for the numbered
-About and Services indices (tabular lining figures, a print matted in a second offset
-hairline, a dash instead of a disc bullet), `chip` / `shot-frame` for the portfolio
+`photo-scrim` for captions, `index-numeral` / `tick-item` for the numbered
+About and Services indices (tabular lining figures, a dash instead of a disc bullet),
+`plate` for the matted print wherever a figure carries one (a second offset
+hairline), `chip` / `shot-frame` for the portfolio
 (a filter toggle whose pressed state is the ARIA state, and an image field that clips,
 paper-grounds and lifts its own print on hover), and the hero's `hero-media` /
 `hero-grade` / `hero-scrim` / `hero-noise` layers for the one place a photograph carries
