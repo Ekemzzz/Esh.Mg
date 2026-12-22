@@ -1622,7 +1622,9 @@ if (existsSync(dist)) {
     }
   };
   walkSrc(path.join(root, 'src'));
-  const darkFiles = srcFiles.filter((file) => readFileSync(file, 'utf8').includes('data-surface="dark"'));
+  // A surface is *declared* by a JSX attribute. CursorLayer reads the same attribute
+  // through `closest()` to recolour the cursor, which is a reader, not a sixth surface.
+  const darkFiles = srcFiles.filter((file) => /[\s{]data-surface="dark"[\s/>]/.test(readFileSync(file, 'utf8')));
   check(
     `dark surfaces declared (${darkFiles.map((f) => path.basename(f)).join(', ')})`,
     darkFiles.length === 5,
@@ -1659,6 +1661,7 @@ if (existsSync(dist)) {
   const navSrc = readSrc('components/layout/Navbar.jsx');
   const buttonSrc = readSrc('components/ui/Button.jsx');
   const appSrc = readSrc('App.jsx');
+  const cursorSrc = readSrc('components/fx/CursorLayer.jsx');
   const parallaxSrc = readSrc('hooks/useParallax.js');
   const styleSrc = {
     motion: readSrc('styles/motion.css'),
@@ -1750,6 +1753,16 @@ if (existsSync(dist)) {
   check('the mobile panel staggers behind the door', navSrc.includes('staggerChildren') && navSrc.includes('armed && !desktop'));
   check('the hero staggers rather than delays', heroSrc.includes('group({') && heroSrc.includes('staggerChildren'));
   check('the photograph opens on a wipe', heroSrc.includes('variants={WIPE}'));
+  // The cursor is fixed at the root, outside every `[data-surface='dark']` subtree, so
+  // it has to read the surface from underneath or it is ink on ink.
+  check(
+    'the cursor answers to the dark surfaces',
+    cursorSrc.includes('closest(\'[data-surface="dark"]\')') &&
+      cursorSrc.includes('dataset.onDark') &&
+      /\.cursor-dot\[data-on-dark='true'\]\s*\{\s*background:\s*var\(--color-on-dark\)/.test(styleSrc.motion) &&
+      /\.cursor-ring\[data-on-dark='true'\]\[data-hovered='true'\]/.test(styleSrc.motion) &&
+      css.includes('.cursor-dot[data-on-dark'),
+  );
   // A phone cannot hold three nowrap labels, and only unlayered CSS can hide one.
   check(
     'the rail steps down to two labels in the stylesheet',

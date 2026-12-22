@@ -61,6 +61,26 @@
   background: rgba(213, 198, 185, 0.18);
 }
 
+/* The cursor rides above every surface rather than inside one, so it cannot inherit
+   the `[data-surface='dark']` role remap in base.css. CursorLayer reads the surface
+   underneath it and tags these two instead. Ink on the hero photograph is about
+   1.2:1 — the ring and the dot simply vanish there, and on the impact band, the
+   project sheet and both gallery overlays, which are the other dark surfaces. */
+.cursor-dot[data-on-dark='true'] {
+  background: var(--color-on-dark);
+}
+
+.cursor-ring[data-on-dark='true'] {
+  border-color: color-mix(in srgb, var(--color-on-dark) 50%, transparent);
+}
+
+/* The accent is umber, and umber vanishes on the same surfaces. Sand is what the
+   rest of a dark subtree uses for emphasis, so the ring takes it here too. */
+.cursor-ring[data-on-dark='true'][data-hovered='true'] {
+  border-color: var(--color-sand);
+  background: color-mix(in srgb, var(--color-sand) 22%, transparent);
+}
+
 /* Touch and stylus-led screens keep the native pointer and cursor */
 @media (hover: hover) and (pointer: fine) {
 

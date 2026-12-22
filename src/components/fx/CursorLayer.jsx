@@ -63,24 +63,46 @@ export function CursorLayer() {
       hovering = state;
       ring.dataset.hovered = String(state);
     };
+
+    /* Both marks are fixed at the document root, outside every section, so the
+       `[data-surface='dark']` role remap in base.css never reaches them. The surface
+       is read from underneath instead — one `closest` walk, on the same delegated
+       events that already decide the hover state, so nothing runs per frame. */
+    let onDark = false;
+    const applySurface = (node) => {
+      const next = node instanceof Element && Boolean(node.closest('[data-surface="dark"]'));
+      if (onDark === next) return;
+      onDark = next;
+      dot.dataset.onDark = String(next);
+      ring.dataset.onDark = String(next);
+    };
+
+    const paint = (node) => {
+      apply(Boolean(hoverTarget(node)));
+      applySurface(node);
+    };
+
     // Delegated: the legacy script grabbed a static NodeList at load, which only
     // worked because the DOM never changed. Gallery thumbs mount on demand.
-    const onOver = (event) => apply(Boolean(hoverTarget(event.target)));
+    const onOver = (event) => paint(event.target);
     const onOut = (event) => {
       const to = event.relatedTarget;
       const from = hoverTarget(event.target);
       if (from && to instanceof Element && from.contains(to)) return;
-      apply(Boolean(hoverTarget(to)));
+      paint(to);
     };
 
     document.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('pointerover', onOver, { passive: true });
     document.addEventListener('pointerout', onOut, { passive: true });
+    // An overlay can open under a pointer that has not moved since it was clicked.
+    document.addEventListener('pointerdown', onOver, { passive: true });
 
     return () => {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('pointerover', onOver);
       document.removeEventListener('pointerout', onOut);
+      document.removeEventListener('pointerdown', onOver);
       cancelAnimationFrame(frame);
     };
   }, [finePointer]);

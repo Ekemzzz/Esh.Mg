@@ -99,7 +99,10 @@ Components never name a swatch. They bind to **roles** — `bg-page`, `text-ink`
 `text-muted`, `border-line`, `text-accent`, `bg-solid`, `text-on-dark`, `bg-scrim` — so a
 palette swap stays inside `tokens.css`. A subtree that opts into `data-surface="dark"`
 gets every role remapped at once (base.css), which is why the hero, the impact band and
-the three overlays need no colour classes of their own.
+the three overlays need no colour classes of their own. The custom cursor is the one
+element outside every subtree — it is fixed at the document root — so `CursorLayer` reads
+the dark ancestor under the pointer instead, and `motion.css` swaps its ink for ivory and
+sand. Without that the ring and dot are ink on a dark photograph, about 1.2:1.
 
 **Type** — `Playfair Display` (variable, self-hosted) for every headline, figure and
 italic accent; `DM Sans` for body, navigation and labels. Sizes carry their own optical
@@ -299,7 +302,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 509 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 510 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
