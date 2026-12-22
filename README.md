@@ -20,7 +20,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 ## Features
 
-- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with a three-element rail, an oversized serif headline, two actions and the count-up figures on the bottom edge.
+- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the five section routes as a rail, a four-line serif headline sized to its widest line, two actions and the count-up figures on the bottom edge.
 - **Interactive portfolio** — eleven projects filed under nine disciplines (Social Media
   Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
   Creation, Community Management, Brand Management, Growth Strategy). The chips filter the grid,
@@ -48,8 +48,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 | Section | Description |
 | --- | --- |
-| Hero | Portrait, rail (wordmark · Learn more · Social media & creative — only the two labels are links, and a phone shows one of them), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
-| About | Editorial two-column feature: portrait plate, ruled fact ledger, platform-proficiency bars, biography, numbered index of six disciplines |
+| Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
+| About | Editorial two-column feature: portrait plate, ruled fact ledger, platform-proficiency bars, biography, numbered index of seven disciplines |
 | Services | Eleven roles set as five numbered disciplines — a rail (numeral, statement, plate) beside ruled role rows listing the services and the projects each was done for |
 | Experience | The timeline: a half-year ruler built from the stated year ranges, seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a five-kind legend (contract · independent · membership — with formal employment and volunteer work named as absent), and a separate register for the four undated design commissions |
 | Work | The portfolio: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
@@ -195,12 +195,14 @@ timing on the page lives here, because nothing above the fold is waiting for a s
 As the screen leaves, the photograph trails and the type leads by 12% of the distance;
 that parallax is the site's only scroll-driven transform and it is switched off wholesale
 on touch and reduced-motion screens (`.hero-media-inner` carries the `will-change`, the
-image itself never does). The rail is three labels on a desktop and two on a phone:
-`chrome.css` retires *Learn more* below 768px — and with it the middle grid track, so the
-work label stays flush right — and lets the survivor wrap below 480px, because the section
-clips rather than scrolls sideways. Both rules live in CSS instead of as `max-[767px]:hidden`
-utilities: `chrome.css` is imported unlayered, so `.hero-rail-link`'s own `display` outranks
-anything Tailwind writes into `@layer utilities`.
+image itself never does). The rail carries the five routes from `navLinks` — the same
+list the fixed header renders. While the first screen fills the viewport the header is
+`visibility: hidden`, which also takes it out of the accessibility tree, so the rail *is*
+the navigation there; `aria-label="Primary"` keeps the two landmarks apart once the reader
+is further down and both exist. It is a wrapping flex row, not a grid: on a phone the links
+drop below the wordmark, and below 480px their tracking steps from `--tracking-nav` to
+`--tracking-label` so the row holds one line to roughly 360px rather than being cut by the
+section's `overflow: hidden`.
 
 ## Tech Stack
 
@@ -302,7 +304,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 510 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 513 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the

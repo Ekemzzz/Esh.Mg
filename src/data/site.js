@@ -14,6 +14,11 @@ export const site = {
   copyright: '© 2026 Eshiet Ekemini; Community Manager',
 };
 
+/**
+ * The five sections, in the order the page meets them. One list, two renderings:
+ * the hero's rail while the first screen fills the viewport, and the fixed header
+ * after it (components/layout/Navbar.jsx).
+ */
 export const navLinks = [
   { label: 'Home', href: '#hero', id: 'hero' },
   { label: 'About', href: '#about', id: 'about' },
@@ -28,20 +33,18 @@ export const navLinks = [
  * screen reader hears from being spelled out letter by letter.
  */
 export const hero = {
-  /** The rail's three elements: the wordmark, one way down, one way across. */
-  rail: {
-    learn: 'Learn more',
-    social: 'Social media & creative',
-  },
   /**
-   * Set as three editorial lines. The break falls after the ampersand so the
-   * closing line is the longest and carries the italic — see `--text-hero`,
-   * which is sized so this measure cannot overflow its column.
+   * Four editorial lines. The sentence carries four clauses, which is one more than
+   * the column can hold at a size that still outranks `text-display-3` — so the first
+   * clause takes two lines, breaking after "Media" and handing "Platforms," to the
+   * line that also carries the second clause. The break before the italic still falls
+   * after the ampersand. `--text-hero` is sized against the widest of these four lines
+   * ("Platforms, Create Content,", ~11.03em) inside the 50rem column the headline owns.
    */
-  lines: ['I Build Brands,', 'Create Content &'],
+  lines: ['I Manage Social Media', 'Platforms, Create Content,', 'Build Brands &'],
   accent: 'Drive Digital Growth',
   tail: '.',
-  desc: 'Helping businesses and digital brands build strong online identities, create engaging content, grow communities and execute impactful digital strategies.',
+  desc: 'Helping businesses and digital brands strengthen their online presence, create engaging content, build thriving communities and execute impactful digital strategies.',
   workLabel: 'Explore My Work',
   contactLabel: 'Get In Touch',
   cvLabel: 'Download CV',
@@ -63,43 +66,48 @@ export const about = {
   titleAccent: 'Eshiet',
   titleTail: '',
   /** Set in the serif at display size; this is the introduction the section owes. */
-  role: 'Digital Marketing, Content & Growth Specialist',
-  since: 'Four years · SaaS, consumer apps, gaming and Web3',
+  role: 'Social Media Management, Content Creation, Digital Marketing, Software Development',
   /** The plate carries a caption rather than a repeated name-and-role block. */
   caption: 'Eshiet Ekemini · Africa',
   /** `**bold**` spans are rendered as <strong> by ui/richText. */
   paragraphs: [
-    'I build the parts of a brand that people actually touch: the strategy behind it, the content that carries it, the community that repeats it and the reporting that proves it worked.',
-    'Four years in, that has meant running daily social presence for tech and Web3 projects, designing campaign visuals and memes that travel on their own, moderating communities of up to **30,000 members**, and turning all of it into numbers a founder can read. My approach is authentic engagement, structured programming and data-backed decisions — audiences that passively follow become people who advocate.',
-    'I also build and maintain the websites around a community, so the campaign, the conversation and the landing page all say the same thing.',
+    'I’m a Digital Marketing, Social Media & Growth Specialist with over 4 years of experience managing and growing online platforms, building communities, and creating content that aligns with brands’ goals, visions and target audiences.',
+    'My creative experience spans video content, graphics, carousels, memes, GIFs and AI-generated content. Through strategic social media management and consistent content creation, I’ve helped digital brands strengthen their online presence, connect with their audiences and achieve their growth objectives.',
+    'I’ve also managed and moderated online communities, contributing to a combined community growth of **approximately 30,000 members**. Beyond managing brands and communities, I actively build my personal online presence by consistently creating and sharing content, growing my audience and improving engagement across my social platforms.',
+    'Beyond social media and content, I have a technical side. I build and maintain websites and develop workflow automations that help online businesses and communities streamline operations, improve efficiency and simplify repetitive tasks.',
+    'I enjoy bringing creativity, strategy and technology together to help businesses and digital brands build stronger online identities, connect with the right audiences and grow.',
   ],
-  /** The biography's proof: six disciplines, set as a numbered index. */
+  /** The biography's proof: seven disciplines, set as a numbered index. */
   factsTitle: 'The details',
   experienceTitle: 'Where I work',
   experience: [
     {
       title: 'Social Media Management',
-      note: 'Calendar, copy, design and publishing — plus the replies after it.',
+      note: 'I manage various social media platforms, including X, LinkedIn, TikTok, Facebook, Instagram, and Telegram. My responsibilities include creating and publishing engaging content, responding to user enquiries and complaints professionally, managing online interactions, and maintaining positive relationships with audiences.',
     },
     {
       title: 'Content Creation',
-      note: 'Explainers, infographics, memes and threads written for each platform.',
+      note: 'I create content that aligns with a project’s vision and goals, ranging from regular video content and AI-generated videos to GIFs, memes, graphics, carousels, and more.',
     },
     {
       title: 'Community Management',
-      note: 'Onboarding, moderation, programming and conflict resolution at scale.',
+      note: 'I manage online communities through effective member onboarding, moderation, conflict resolution, engagement, and relationship building.',
     },
     {
       title: 'Digital Marketing',
-      note: 'Campaigns measured against signups, onboards and retention — not likes.',
+      note: 'I develop and execute data-driven marketing campaigns focused on increasing brand awareness, attracting customers, driving conversions and improving retention.',
     },
     {
       title: 'Brand Communications',
-      note: 'Voice, positioning and announcements kept consistent across channels.',
+      note: 'I help brands maintain a consistent voice, communicate effectively with their audiences, and build a strong brand identity across channels.',
     },
     {
       title: 'Growth Strategy',
-      note: 'Referral, ambassador and partnership programmes that compound.',
+      note: 'I develop and execute growth strategies to increase account visibility, grow audiences, improve engagement and drive measurable results. I track key performance indicators (KPIs), analyse performance and optimise strategies through consistent content publishing, referral programmes, ambassador initiatives and strategic partnerships.',
+    },
+    {
+      title: 'AI & Workflow Automation',
+      note: 'I leverage AI tools and automation technologies to streamline workflows, simplify repetitive tasks, improve productivity and enhance content creation. I also explore and build AI-powered tools and automated workflows that make social media management, content production, community engagement and digital marketing more efficient.',
     },
   ],
   facts: [
@@ -111,19 +119,26 @@ export const about = {
   platformTitle: 'Platform Expertise',
 };
 
-/** Marquee strip — 11 items, rendered twice for a seamless loop. */
+/** Marquee strip — 18 items, rendered twice for a seamless loop. */
 export const skills = [
+  'Social Media Management',
+  'Content Creation',
+  'Content Strategy',
+  'Brand Development',
+  'UGC Creation',
+  'Video Editing',
+  'AI Content Creation',
   'Community Management',
   'Community Growth',
-  'Content Planning',
-  'Social Media Mgt',
-  'Community Events Planning',
-  'Web3 Communities',
-  'Partnerships and Collabs',
+  'Digital Marketing',
+  'Campaign Management',
+  'Growth Strategy',
+  'Public Relations',
+  'Influencer Partnerships',
+  'Audience Engagement',
   'Analytics & Reporting',
-  'Website Management',
-  'Ambassador Programs',
-  'Crisis Management',
+  'Content Production',
+  'Brand Storytelling',
 ];
 
 export const platforms = [
@@ -132,6 +147,7 @@ export const platforms = [
   { name: 'X (Twitter)', level: 89 },
   { name: 'Facebook', level: 74 },
   { name: 'LinkedIn', level: 89 },
+  { name: 'TikTok', level: 90 },
 ];
 
 export const contentSection = {
