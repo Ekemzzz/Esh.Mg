@@ -3,7 +3,8 @@
 
    On an ivory page, glow has to be reinterpreted: nothing emits light any
    more, everything settles into soft, warm shadow. The grain stays because it
-   keeps a flat cream surface from looking like a spreadsheet.
+   keeps a flat cream surface from looking like a spreadsheet — and it is what
+   makes the hero's full-bleed photograph feel printed rather than screen-lit.
    -------------------------------------------------------------------------- */
 
 /* ── Keyframes ─────────────────────────────────────────────────────────── */
@@ -14,25 +15,6 @@
 
   to {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* The portrait's breathing: a warm halo, not a neon pulse. */
-@keyframes portrait-halo {
-
-  0%,
-  100% {
-    box-shadow: 0 18px 44px -26px rgba(41, 39, 37, 0.45);
-  }
-
-  50% {
-    box-shadow: 0 26px 60px -24px rgba(110, 92, 78, 0.5);
   }
 }
 
@@ -100,61 +82,90 @@
       transparent 72%);
 }
 
-/* ── Hero ambient layers ───────────────────────────────────────────────── */
+/* ── Hero: photography is the design ──────────────────────────────────
+   The first screen is the portrait, not a card holding it. Four layers, bottom
+   to top: the image, a warm grade that pulls a studio frame into the palette,
+   the scrim that carries the type, and the same matte grain the page already
+   wears. All colour comes from tokens; nothing here is a literal. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* The master is 2:3 and the head sits high in it, so a landscape viewport crops
+   the top 40% of the photograph: hair, face, shoulders and the print across the
+   chest. `0%` is the only honest vertical answer — the hair starts 7% down, so
+   any position below it cuts through the head instead of framing it, and the
+   headroom the frame does have is what the rail sits on. The scale/shift moves
+   the subject clear of the headline column; `scale` must stay at or above
+   1 + 2×`translate` or the enlarged image stops covering the frame's left edge.
+   The filter lifts rather than dims: this frame is already dark. */
+.hero-img {
+  object-position: 50% 0%;
+  filter: saturate(0.7) contrast(1.05) brightness(1.06);
+}
+
+/* The opening wipe and the parallax both run on Framer's wrapper round the
+   picture, so this is the element worth promoting. The image itself never moves:
+   its `scale`/`translate` below are a static crop, decided once at this width. */
+.hero-media-inner {
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .hero-img {
+    scale: 1.1;
+    translate: 4% 0;
+  }
+}
+
+/* One pass of umber through `color` keeps the photograph's luminance and takes
+   its hue — the olive backdrop goes warm grey, the cream shirt stays cream, the
+   skin stays skin — so a stock photograph cannot introduce a colour the page
+   does not own. */
+.hero-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--color-umber);
+  mix-blend-mode: color;
+  opacity: 0.42;
+}
+
+/* Two crossing scrims. The horizontal one carries the headline column and dies
+   out before the centre; the vertical one is heaviest at the two rails and
+   almost absent across the face, so the portrait stays the loudest thing here. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to right,
+      var(--scrim-hero-side) 0%,
+      var(--scrim-hero-side-mid) 40%,
+      transparent 68%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--scrim-hero-top) 0%,
+      var(--scrim-hero-mid) 42%,
+      transparent 64%,
+      var(--scrim-hero-bottom) 100%
+    );
+}
+
 .hero-noise {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   background-size: 200px;
-}
-
-.hero-glow {
-  position: absolute;
-  top: -15%;
-  right: -10%;
-  width: min(600px, 100vw);
-  height: min(600px, 100vw);
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, rgba(213, 198, 185, 0.4) 0%, transparent 66%);
-}
-
-.hero-glow2 {
-  position: absolute;
-  bottom: -5%;
-  left: -8%;
-  width: min(420px, 90vw);
-  height: min(420px, 90vw);
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, rgba(169, 165, 163, 0.28) 0%, transparent 66%);
-}
-
-/* Soft warm bloom behind the portrait on hover */
-.hero-bloom::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  scale: 0.6;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: radial-gradient(circle,
-      rgba(213, 198, 185, 0.45) 0%,
-      rgba(169, 165, 163, 0.18) 42%,
-      transparent 70%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.7s var(--ease-editorial), scale 0.7s var(--ease-editorial);
-  z-index: 0;
-}
-
-.hero-bloom:hover::before {
-  opacity: 1;
-  scale: 1;
 }
 
 /* ── Marquee: a tonal band, not a neon ticker ──────────────────────────── */
@@ -202,21 +213,15 @@
   font-weight: 700;
 }
 
-/* ── Typewriter caret ──────────────────────────────────────────────────── */
-.type-line {
-  display: inline-block;
-  min-height: 1em;
-}
-
-.type-line[data-caret='true']::after {
-  content: '';
-  display: inline-block;
-  width: 0.06em;
-  height: 0.78em;
-  margin-left: 0.1em;
-  background: var(--color-accent);
-  vertical-align: -0.06em;
-  animation: var(--animate-caret);
+/* ── Framer Motion bakes its `initial` opacity into the server-rendered
+   markup, so a visitor with script disabled would be handed an invisible hero and
+   empty sections. Everything Framer animates on scroll carries `data-anim` (see
+   ui/Enter.jsx), which is what this rule releases. Inline style beats every
+   selector, so the lift has to be !important. ── */
+html:not([data-js='true']) [data-anim] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 /* ── Ambient: film grain over the whole page ──────────────────────────── */
@@ -228,19 +233,6 @@
   opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px 200px;
-}
-
-/* ── Scroll reveal ─────────────────────────────────────────────────────── */
-/* Gated on data-js so a page without script never hides its own content. */
-[data-js='true'] .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-editorial), transform 0.9s var(--ease-editorial);
-}
-
-[data-js='true'] .reveal.is-visible {
-  opacity: 1;
-  transform: none;
 }
 
 /* ── Overlays need the page to stop scrolling underneath ───────────────── */
@@ -256,35 +248,55 @@ body[data-locked='true'] [data-fixed-ui='true'] {
   pointer-events: none;
 }
 
-/* ── Reduced motion ────────────────────────────────────────────────────── */
+/* ── Reduced motion ──────────────────────────────────────────────────────
+   Framer's half of the system is switched off once, for the whole tree, by
+   `MotionConfig reducedMotion="user"` in App.jsx. This block is the CSS half, and
+   the rule is the same in both places: colour, opacity and the hairlines keep their
+   meaning; displacement stops. Nothing here hides content — a visitor who asked for
+   stillness still reads the same page. ─────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  /* The marquee is the loudest thing on the page, so it stops rather than slows. */
   .marquee-track {
     animation: none;
     transform: none;
   }
 
-  .type-line[data-caret='true']::after {
-    animation: none;
-  }
-
+  /* The ring trails the pointer because trailing is the effect. Without it, it
+     would simply sit under the cursor — and the nav no longer slides away. */
   .cursor-ring,
-  .hero-bloom::before,
-  .reveal {
+  .nav-shell {
     transition: none;
   }
 
-  [data-js='true'] .reveal {
-    opacity: 1;
+  /* Hover keeps its colour, its rule and its shadow; it loses the 2-3px lift,
+     which is the only part of a hover that is movement rather than feedback. The
+     pressed state loses it with it, so a tap answers on opacity alone — which is
+     exactly what Framer's `PRESS` does, for the same reason. */
+  .btn-base:hover,
+  .btn-base:active,
+  .lift:hover,
+  .shot-frame:hover img {
     transform: none;
+  }
+
+  /* The hero's drift is switched off in useParallax and the photograph arrives
+     without a wipe, so the wrapper no longer needs its own compositor layer. */
+  .hero-media-inner {
+    will-change: auto;
   }
 
   /* The off-canvas panel still opens and closes, it just no longer slides. */
   .nav-panel,
   .nav-backdrop {
     transition: none;
+  }
+
+  /* Standing down over the hero keeps the fade but drops the slide. */
+  .nav-shell[data-over-hero='true'] {
+    transform: none;
   }
 }

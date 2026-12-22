@@ -1,57 +1,39 @@
-/* ── ESH.MG — design tokens ──────────────────────────────────────────────
-   The single source of truth for the editorial system: palette, type ramps,
-   spacing rhythm, radius, shadow and easing. Components consume these through
-   the utilities Tailwind generates from them (`bg-page`, `text-display-3`,
-   `border-line`, `rounded-card`, `ease-editorial`) — a section should never
-   need a raw hex or rgba() literal.
-
-   Direction: warm-neutral studio portrait. Taupe ground, ivory type, deep-brown
-   ink, one high-contrast serif doing the talking, photography carrying all the
-   colour. Nothing rounded, nothing gradient-heavy, nothing neon.
-   -------------------------------------------------------------------------- */
 
 @theme {
-  /* ── Palette · raw swatches ──────────────────────────────────────────
-     The six brand colours first, then the derived steps the six cannot
-     express on their own (a mid-brown gradient partner, an AA-safe
-     secondary text tone, a scrim for overlays, brass for ratings).     */
-  --color-ivory: #f4f0e9; /* soft ivory — the page */
-  --color-paper: #ffffff; /* raised white — cards, logo tiles */
-  --color-band: #eae3d9; /* deeper ivory — tonal bands, nav panel */
-  --color-sand: #d5c6b9; /* muted beige — rules, tag fills */
-  --color-taupe: #a9a5a3; /* warm grey — decorative, hairlines on dark */
-  --color-umber: #6e5c4e; /* mid brown — the accent tone */
-  --color-cocoa: #39322f; /* deep brown — solid actions, dark bands */
-  --color-espresso: #221e1c; /* near-black brown — overlay scrim */
-  --color-ink: #292725; /* dark text */
-  --color-muted: #6b635c; /* secondary copy — 5.2:1 on ivory, 4.6:1 on band */
-  --color-faint: #857d75; /* placeholders, decorative marks — 3.6:1, never body */
-  --color-brass: #7f6440; /* ratings only — dark enough to pass AA at 0.72rem */
+  --color-ivory: #f4f0e9; 
+  --color-paper: #ffffff; 
+  --color-band: #eae3d9; 
+  --color-sand: #d5c6b9; 
+  --color-taupe: #a9a5a3; 
+  --color-umber: #6e5c4e; 
+  --color-cocoa: #39322f; 
+  --color-espresso: #221e1c; 
+  --color-ink: #292725;
+  --color-muted: #6b635c; 
+  --color-faint: #857d75; 
+  --color-brass: #7f6440;
 
-  /* ── Palette · semantic aliases ─────────────────────────────────────
-     Sections bind to these, so a future palette swap stays in this file.
-     Every alpha step is derived from its own swatch with `color-mix` — the
-     same thing Tailwind does for `/50` modifiers — so no colour in the system
-     exists twice.                                                            */
   --color-page: var(--color-ivory);
   --color-on-dark: var(--color-ivory);
-  --color-accent: var(--color-umber); /* emphasis text, links, active rules */
-  --color-solid: var(--color-cocoa); /* filled actions, dark bands */
-  --color-surface: color-mix(in srgb, var(--color-paper) 72%, transparent); /* card wash */
-  --color-surface-tint: color-mix(in srgb, var(--color-cocoa) 4.5%, transparent); /* hover fill */
-  --color-scrim: color-mix(in srgb, var(--color-espresso) 94%, transparent); /* gallery + lightbox backdrop */
-  --color-scrim-soft: color-mix(in srgb, var(--color-espresso) 62%, transparent); /* nav backdrop */
-  --color-control: color-mix(in srgb, var(--color-ivory) 8%, transparent); /* ghost control at rest */
+  --color-accent: var(--color-umber); 
+  --color-solid: var(--color-cocoa); 
+  --color-surface: color-mix(in srgb, var(--color-paper) 72%, transparent); 
+  --color-surface-tint: color-mix(in srgb, var(--color-cocoa) 4.5%, transparent); 
+  --color-scrim: color-mix(in srgb, var(--color-espresso) 94%, transparent); 
+  --color-scrim-soft: color-mix(in srgb, var(--color-espresso) 62%, transparent); 
+  --color-control: color-mix(in srgb, var(--color-ivory) 8%, transparent); 
   --color-control-hover: color-mix(in srgb, var(--color-sand) 22%, transparent);
-  /* The system's only gradient: the scrim a caption sits on. Two espresso stops
-     fading to nothing, never a colour wash. */
   --scrim-photo-strong: color-mix(in srgb, var(--color-espresso) 95%, transparent);
   --scrim-photo-mid: color-mix(in srgb, var(--color-espresso) 68%, transparent);
-  --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent); /* default hairline */
-  --color-line-strong: color-mix(in srgb, var(--color-ink) 20%, transparent); /* framed media, inputs at rest */
-  --color-line-hover: color-mix(in srgb, var(--color-ink) 36%, transparent); /* deliberate hover only */
-  --color-line-dark: color-mix(in srgb, var(--color-ivory) 18%, transparent); /* hairline over cocoa/espresso */
-
+  --scrim-hero-top: color-mix(in srgb, var(--color-espresso) 58%, transparent);
+  --scrim-hero-mid: color-mix(in srgb, var(--color-cocoa) 30%, transparent);
+  --scrim-hero-bottom: color-mix(in srgb, var(--color-espresso) 86%, transparent);
+  --scrim-hero-side: color-mix(in srgb, var(--color-cocoa) 88%, transparent);
+  --scrim-hero-side-mid: color-mix(in srgb, var(--color-cocoa) 46%, transparent);
+  --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent); 
+  --color-line-strong: color-mix(in srgb, var(--color-ink) 20%, transparent); 
+  --color-line-hover: color-mix(in srgb, var(--color-ink) 36%, transparent); 
+  --color-line-dark: color-mix(in srgb, var(--color-ivory) 18%, transparent); 
   /* ── Typography ─────────────────────────────────────────────────────
      Display: Playfair Display (high-contrast Didone reviver) for every
      headline and figure. Body/UI: DM Sans. Both self-hosted and variable,
@@ -63,7 +45,15 @@
   --font-sans: 'DM Sans Variable', 'Helvetica Neue', Arial, sans-serif;
 
   /* Editorial headlines. Each size carries its own leading and optical
-     tracking, so `text-display-2` alone is enough to set a headline. */
+     tracking, so `text-display-2` alone is enough to set a headline.
+     `text-hero` sits between display-1 and display-2 and is reserved for the
+     first screen. Its ceiling is set by the longest headline line
+     ("Drive Digital Growth.", ~9.15em) inside the hero's 46rem column. */
+  --text-hero: clamp(2.05rem, 5.4vw, 4.9rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.022em;
+  --text-hero--font-weight: 400;
+
   --text-display-1: clamp(3.25rem, 8.4vw, 7.25rem);
   --text-display-1--line-height: 0.94;
   --text-display-1--letter-spacing: -0.02em;
@@ -147,9 +137,10 @@
   --pad-block: clamp(4.5rem, 10vw, 9rem);
   --nav-h: 4.5rem;
   --measure: 64ch;
+  --measure-hero: 44ch; /* the hero lede — narrower than prose, it sits on a photo */
   --flow-section: clamp(2.5rem, 5vw, 4.25rem); /* heading → content, everywhere */
   --container-shell: 75rem; /* 1200px — every content section */
-  --container-wide: 80rem; /* 1280px — the hero */
+  --container-wide: 80rem; /* 1280px — the widest variant, unused for now */
   --container-mid: 60rem; /* 960px — the tool strip */
   --container-strip: 62.5rem; /* 1000px — same strip once it goes 4-up */
 
@@ -177,17 +168,13 @@
   --shadow-photo: 0 34px 80px -28px rgba(34, 30, 28, 0.55);
 
   /* ── Motion ────────────────────────────────────────────────────────
-     One signature curve: slow to leave, slower to arrive. `ease-in-out-soft`
-     is the only partner curve, used by the looping halo. */
+     One signature curve: slow to leave, slower to arrive. The hero mirrors it
+     in Framer Motion as [0.22, 1, 0.36, 1]. */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 
   --animate-marquee: marquee-scroll 34s linear infinite;
-  --animate-caret: caret-blink 0.85s steps(1) infinite;
-  --animate-halo: portrait-halo 6s var(--ease-in-out-soft) infinite;
 }
 
-/* The three media queries the layout actually branches on. */
 @custom-variant reduce (@media (prefers-reduced-motion: reduce));
 @custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
 @custom-variant landscape-short (@media (orientation: landscape) and (max-height: 540px));

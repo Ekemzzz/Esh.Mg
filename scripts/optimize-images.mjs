@@ -361,11 +361,17 @@ async function main() {
   for (const c of cards) c.zoomIndex = zoom++;
   for (const g of galleries) for (const item of g.items) item.zoomIndex = zoom++;
 
+  /* The hero is a full-bleed photograph rather than a small card, so it is the one
+     image served at the master's own resolution: the portrait is 1023px wide and
+     cannot be resampled upwards, so the encode spends quality instead of linear
+     size (q80, 76 kB) and a 1440px viewport upscales it about 1.4x — which the
+     grain, the grade and the scrim hide as surely as they hide a soft face. The
+     cap stays at 1500px so a larger master is downsampled the moment one lands. */
   const profileSrc = path.join(SRC, 'profile', 'profile-photo.jpg');
   await mkdir(path.join(OUT, 'profile'), { recursive: true });
   const profileMaster = await sharp(profileSrc).metadata();
   const profileOut = await sharp(profileSrc)
-    .resize(1024, 1400, { fit: 'inside', withoutEnlargement: true })
+    .resize({ width: 1500, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toFile(path.join(OUT, 'profile', 'profile-photo.webp'));
   await copyFile(profileSrc, path.join(OUT, 'profile', 'profile-photo.jpg'));

@@ -20,27 +20,47 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 ## Features
 
-- **Animated hero** with a two-line typewriter headline and scroll-triggered count-up metrics.
+- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with a three-element rail, an oversized serif headline, two actions and the count-up figures on the bottom edge.
+- **Interactive portfolio** — eleven projects filed under nine disciplines (Social Media
+  Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
+  Creation, Community Management, Brand Management, Growth Strategy). The chips filter the grid,
+  every tile opens a case-study spread with the role, responsibilities, deliverables, measured
+  results and the project's own files, and the spread steps through the current filter.
+- **Written case studies** — five engagements (LAOS Network, Chaindustry, LASkill, StaFi
+  Protocol, Dexari) set out as background, objectives, challenges, strategy, execution, tools,
+  results and lesson. Every figure is read back out of the portfolio record or counted out of the
+  image manifest, and every one carries a tag saying whether it is community-wide, reported at the
+  time, or output directly attributable to me.
 - **Portfolio galleries** for LAOS Designs (54), LAOS Memes (46) and other project designs (5). Each "view all" modal renders only when opened, and the **lightbox** walks one flat list of 111 images across every gallery boundary, wrapping at both ends (`←` / `→` / `Esc`).
-- **Contact form** that composes a `mailto:` — no backend, no third-party quota — alongside six direct channels.
-- **Skills marquee**, services grid, work case studies, content showcase, impact numbers, tools and client testimonials.
-- **Custom cursor, spotlight and film grain**, smooth in-page navigation, scroll-spy active-link highlighting, and staggered scroll-reveal animations.
-- **Download CV** button that opens the PDF résumé.
+- **Hire Me** section: a five-field brief (name, email, company or brand, service required, project
+  description) that validates as it is left, composes the whole thing into one readable email and then
+  *shows the draft it wrote* — no backend, no third-party quota. Four direct channels sit beside it:
+  Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
+- **Skills marquee**, a numbered services index, an experience timeline set against a
+  half-year ruler, the filterable work portfolio and creative archive, impact numbers,
+  a provenance-marked tools ledger and client testimonials tied back to their case files.
+- **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
+- **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
+  saves instead of opening in a tab, and is reproduced as text in its own section.
 - **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
 ## Sections
 
 | Section | Description |
 | --- | --- |
-| Hero | Headline, intro, CTAs (See My Work, Get in Touch, Download CV), key metrics, portrait card |
-| About | Background, skill pills, four info rows, platform-proficiency bars |
-| Services | Eight community-management services |
-| Work | Seven case studies with result metrics |
-| Content | Six captioned cards plus three gallery triggers |
+| Hero | Portrait, three-element rail (brand · Learn more · Social media & creative), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
+| About | Editorial two-column feature: portrait plate, ruled fact ledger, platform-proficiency bars, biography, numbered index of six disciplines |
+| Services | Eleven roles set as five numbered disciplines — a rail (numeral, statement, plate) beside ruled role rows listing the services and the projects each was done for |
+| Experience | The timeline: a half-year ruler built from the stated year ranges, seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a five-kind legend (contract · independent · membership — with formal employment and volunteer work named as absent), and a separate register for the four undated design commissions |
+| Work | The portfolio: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
+| Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
+| Case Studies | Five written dossiers behind an attribution legend (community-wide · reported at the time · directly mine): results set large, the situation, objectives, challenges, strategy, an execution spine, tools, a dated LAOS production timeline built from the filenames, then the three comparisons the data supports — community scale, counted output, reported growth indexed to 100 |
 | Numbers | Six animated impact statistics |
-| Tools | Seven platforms & tools |
-| Testimonials | Three client quotes |
-| Contact | Message form plus Email, LinkedIn, X/Twitter, Discord, WhatsApp and Website links |
+| Tools | Two tiers: seven platform tiles with inlined brand glyphs, then a ruled ledger of the instruments grouped by what they are for, every row tagged with how its claim can be checked (in the record · in the repository · stated only) |
+| Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each handing off to the case file for the engagement it describes |
+| CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
+| Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
+| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the six sections below the fold, the five disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
 
@@ -55,8 +75,8 @@ photography carrying the colour. Nothing neon, nothing bubbly, minimal chrome.
 | `src/styles/tokens.css` | every `@theme` value: palette, type ramps, rhythm, radius, shadow, easing |
 | `src/styles/base.css` | element defaults — reset, headline treatment, focus ring, dark-surface role remap |
 | `src/styles/utilities.css` | composite `@utility` patterns (`panel`, `lift`, `eyebrow`, `btn-solid`, `field`…) |
-| `src/styles/chrome.css` | fixed nav, mobile panel, backdrop |
-| `src/styles/motion.css` | reveals, marquee, cursor, spotlight, grain |
+| `src/styles/chrome.css` | fixed nav, hero rail, mobile panel, backdrop |
+| `src/styles/motion.css` | the hero photograph stack, marquee, cursor, spotlight, grain, and the no-JS / reduced-motion gates |
 
 **Palette** — six reference swatches plus the derived steps they cannot express. Only
 the first block is ever hand-picked; every alpha step is `color-mix()` from its own swatch.
@@ -72,35 +92,120 @@ the first block is ever hand-picked; every alpha step is `color-mix()` from its 
 | `cocoa` | `#39322f` | solid actions, dark bands |
 | `espresso` | `#221e1c` | overlay scrim |
 | `ink` | `#292725` | body copy |
+| `muted` | `#6b635c` | secondary copy — 5.2:1 on ivory, 4.6:1 on a band |
+| `faint` | `#857d75` | `input::placeholder` only — 3.6:1, never rendered copy |
 
 Components never name a swatch. They bind to **roles** — `bg-page`, `text-ink`,
 `text-muted`, `border-line`, `text-accent`, `bg-solid`, `text-on-dark`, `bg-scrim` — so a
 palette swap stays inside `tokens.css`. A subtree that opts into `data-surface="dark"`
-gets every role remapped at once (base.css), which is why the impact band and both
-overlays need no colour classes of their own.
+gets every role remapped at once (base.css), which is why the hero, the impact band and
+the three overlays need no colour classes of their own.
 
 **Type** — `Playfair Display` (variable, self-hosted) for every headline, figure and
 italic accent; `DM Sans` for body, navigation and labels. Sizes carry their own optical
-leading, tracking and weight, so one class is enough: `text-display-1` … `text-display-5`,
-`text-title`, `text-lede`, `text-body*`, `text-metric`, `text-eyebrow`, `text-nav`,
-`text-label`. `smoke.mjs` recomputes WCAG contrast from the compiled tokens — body copy
+leading, tracking and weight, so one class is enough: `text-hero` (the first screen only),
+`text-display-1` … `text-display-5`, `text-title`, `text-lede`, `text-body*`, `text-metric`,
+`text-eyebrow`, `text-nav`, `text-label`. `smoke.mjs` recomputes WCAG contrast from the
+compiled tokens — body copy
 measures 13.1:1, secondary copy 5.2:1 on ivory and 4.6:1 on a band, the dark band 11.1:1.
 
 **Primitives** — repeated markup became a system instead of a copy-paste: `<Container>`
 (`shell` / `wide` / `mid`), `panel` + `lift` for cards, `eyebrow` / `label-caps` /
-`hairline` for labels and rules, `btn-base` + `btn-solid` / `btn-outline`, `icon-btn` for
-overlay controls, `field` for inputs, `photo-scrim` for the one gradient the system allows.
+`hairline` for labels and rules, `btn-base` + `btn-solid` / `btn-outline` on the page and
+`btn-invert` / `btn-ghost` over photography, `measure` / `measure-hero` + `lede` /
+`lede-hero` for text columns, `icon-btn` for overlay controls, `field` for inputs,
+`photo-scrim` for captions, `index-numeral` / `plate` / `tick-item` for the numbered
+About and Services indices (tabular lining figures, a print matted in a second offset
+hairline, a dash instead of a disc bullet), `chip` / `shot-frame` for the portfolio
+(a filter toggle whose pressed state is the ARIA state, and an image field that clips,
+paper-grounds and lifts its own print on hover), and the hero's `hero-media` /
+`hero-grade` / `hero-scrim` / `hero-noise` layers for the one place a photograph carries
+type. `ui/Enter.jsx` is the matching markup primitive — `<Enter>`, `<EnterGroup>` and
+`<EnterItem>`, any tag, one curve.
 
-**Motion** — a single curve, `--ease-editorial` (`cubic-bezier(.22, 1, .36, 1)`), mirrored
-in Framer Motion as `[0.22, 1, 0.36, 1]`, and elevation that reads as paper (`--shadow-veil`,
-`--shadow-lift`, `--shadow-photo`) rather than glow.
+**Motion** — one animation system, defined in one file: `src/utils/motion.js` holds a
+single curve (`EASE`, the JavaScript spelling of `--ease-editorial`), five durations
+(`press` 0.18s · `swap` 0.26s · `enter` 0.55s · `rise` 0.85s · `hero` 1.6s), four
+variants (`RISE`, `NUDGE`, `FADE`, `WIPE`), a `group()` helper that staggers children
+rather than numbering them, and the `PRESS` gesture. Every component reaches for those
+and nothing else — no file in `src/` writes its own bezier or its own number, and
+`smoke.mjs` fails the build if one does. Elevation still reads as paper
+(`--shadow-veil`, `--shadow-lift`, `--shadow-photo`) rather than glow.
+
+**Who owns what** — CSS owns the states an element answers on its own: hover, focus,
+pressed, and anything that runs forever (the marquee, the film grain, the cursor spring).
+Framer owns arrival, departure and re-flow: the scroll reveals, the mobile panel, the
+portfolio filter, the three overlays, the case-study spread and the nav's active
+underline. That split is a requirement rather than a taste — the CSS half has to keep
+working with script switched off, and a stylesheet cannot say *leave in the order you
+arrived*.
+
+**Reveals** — `ui/Enter.jsx` is the whole API: `<Enter>` for a single block, and
+`<EnterGroup>` / `<EnterItem>` where a set of children belongs together and fits on one
+screen (the impact strip, the platform tiles, the three archive galleries, the hero's
+rail and headline). Anything taller than a viewport observes itself instead — the
+six-plate mosaic and the eleven project tiles arrive as they are reached, because a
+group that long would animate its last rows off-screen. Every reveal is `once: true`:
+scrolling back never replays a section, and nothing on the page bounces, loops or
+follows the cursor except the three ambient layers that already did on the old site.
+
+**What does not move** — nothing animates width, height, margin or offset, so no
+animation here can cause a layout shift; the filtered grid re-flows through Framer's
+`layout` projection, which measures without touching document flow. An image moves at
+most twice in its life: a clip-path wipe as it arrives, and 4.5% of scale on hover.
+One scroll listener serves the entire page (the scroll shortcuts', passive, re-rendering
+only when a flag actually changes); one `useScroll` value drives the hero's parallax and
+everything else is IntersectionObserver.
+
+**Reduced motion** — answered in three places and never a fourth.
+`<MotionConfig reducedMotion="user">` stops every Framer transform, including gestures
+and the `layoutId` underline, which motion-dom drops to an instant change; `useParallax`
+pins its readout to zero on touch and under reduced motion, because a MotionValue is a
+readout rather than a transition and the config cannot reach it; and the
+`prefers-reduced-motion` block in `motion.css` handles the CSS half — the marquee stops,
+hovers lose their lift, the panel stops sliding, the hero's compositor layer is released.
+Opacity and colour keep their meaning, displacement stops, and nothing is hidden: a
+visitor who asked for stillness reads exactly the same page.
+
+**Without script** — Framer writes an animated element's `initial` opacity into the
+server-rendered markup, so every animated node carries `data-anim` and `motion.css`
+lifts it back to visible under `html:not([data-js='true'])`. The two scroll shortcuts are
+the one deliberate exception, since without script a press on them does nothing at all.
+`smoke.mjs` audits both rules: every baked start must be gated, and the nav must arrive
+with no baked style whatsoever.
+
+**The first screen** — the hero is the one place the system lets a photograph do the work.
+Four stacked layers in `motion.css`: `.hero-img` (a top-anchored crop of the 2:3 portrait —
+the head sits high in the frame, so `object-position: 50% 0%` is the only position that
+frames it instead of cutting through it — plus a desktop scale/shift that lifts the subject
+clear of the headline column, and a filter that brightens rather than dims a studio frame),
+`.hero-grade` (umber at 42% through `mix-blend-mode: color`, so the frame keeps its luminance
+and takes the studio hue), `.hero-scrim` (two crossing gradients that carry the type and die
+out before the face) and `.hero-noise`. The five `--scrim-hero-*` stops live in `tokens.css`,
+so the whole treatment is still one palette decision — and they are measured, not guessed:
+the portrait runs from L 0.026 above the head to L 0.48 across the shirt, and each stop is
+the lightest one that keeps the ivory and sand type at 5:1 or better over it. The entrance
+is one sequence rather than five
+separate delays: the rail arrives on `NUDGE`, the headline a line at a time on `RISE`, the
+photograph on `WIPE`, all of it timed by three `group()` parents — and the only bespoke
+timing on the page lives here, because nothing above the fold is waiting for a scroll.
+As the screen leaves, the photograph trails and the type leads by 12% of the distance;
+that parallax is the site's only scroll-driven transform and it is switched off wholesale
+on touch and reduced-motion screens (`.hero-media-inner` carries the `will-change`, the
+image itself never does).
 
 ## Tech Stack
 
 - **React 19** + **Vite 8** (JavaScript, no TypeScript layer).
 - **Tailwind CSS v4**, CSS-first: design tokens live in `@theme` inside `src/styles/tokens.css`,
   so there is no `tailwind.config.js` and no PostCSS file. See [Design System](#design-system).
-- **Framer Motion 15** for the overlays, reveals, hero entrance, scroll buttons and cursor springs. The infinite marquee and hover states stay plain CSS keyframes.
+- **Framer Motion 15** for everything with a beginning and an end: the `Enter` / `EnterGroup`
+  reveals every section uses, the hero's staggered entrance and parallax, the mobile nav panel
+  and its `layoutId` active underline, the overlays, the scroll buttons, and in the portfolio the
+  `layout` reflow of the filtered grid and the staggered arrival of a case-study spread. Hover,
+  focus, press, the infinite marquee, the film grain and the cursor spring stay plain CSS and one
+  small rAF loop — a state an element answers by itself does not need a runtime.
+  Nothing else animates: there is no second animation library and no hand-rolled reveal observer.
 - **Lucide** for UI glyphs and inline **Simple Icons** paths for the nine brand marks (`ui/BrandIcon.jsx`) — the Font Awesome CDN is gone, so no render-blocking third-party CSS.
 - **Playfair Display Variable** (display) and **DM Sans Variable** (body/UI), self-hosted
   through `@fontsource-variable/*` and subset by `unicode-range` — no font request leaves
@@ -130,16 +235,22 @@ in Framer Motion as `[0.22, 1, 0.36, 1]`, and elevation that reads as paper (`--
     ├── main.jsx / App.jsx         # mount, overlay state, Escape chain
     ├── styles/                    # tokens.css (@theme), base.css, utilities.css,
     │                              # chrome.css, motion.css — imported by tailwind.css
-    ├── data/                      # site copy, links, services, projects, stats, tools,
-    │                              # testimonials, galleries (generated)
-    ├── hooks/                     # scroll-spy, reveal, count-up, typewriter, focus trap,
+    ├── data/                      # site copy, links, contact (form rules + copy), services,
+    │                              # projects, caseStudies, experience,
+    │                              # stats, tools, testimonials, cv, galleries (generated)
+    ├── hooks/                     # scroll-spy, parallax, count-up, focus trap,
     │                              # body-scroll lock, media queries
+    ├── utils/                     # richText (inline **bold**), motion (the whole animation
+    │                              # vocabulary), contact (validation + mailto composition, pure)
     └── components/
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
         ├── sections/              # one file per page section
+        ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs
+        ├── experience/            # Experience, Engagement (the ruler, the bars, the rows)
+        ├── portfolio/             # FilterBar, ProjectTile, ProjectDetail (the case-study spread)
         ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
-        ├── ui/                    # Button, Container, Divider, Pill, SectionHeading,
-        │                          # Reveal, CountUp, Typewriter, BrandIcon…
+        ├── ui/                    # Button, Container, Divider, Enter, SectionHeading,
+        │                          # CountUp, BrandIcon, AttributionMark…
         └── fx/                    # CursorLayer, Spotlight, FilmGrain
 ```
 
@@ -149,7 +260,7 @@ Requires **Node 20.19+**.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5178 (pinned in vite.config.js)
 ```
 
 `npm run dev` and `npm run build` both run `npm run images:build` first, so the
@@ -172,7 +283,7 @@ generated manifest `src/data/galleries.js`, which carries intrinsic dimensions s
 `<img>` shifts layout. The animated meme GIF passes through untouched so its loop
 survives in the lightbox.
 
-Totals: **96.5 MB of masters → 10.0 MB served**, and `public/media/` is gitignored
+Totals: **96.4 MB of masters → 9.8 MB served**, and `public/media/` is gitignored
 because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 `media-originals/<gallery>/`, add the matching entry to
 `scripts/gallery-source.json`, and run `npm run images:build`.
@@ -183,13 +294,67 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 233 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 506 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
 presence of each design token and breakpoint in the compiled CSS — including the
 palette, the role aliases, WCAG contrast ratios recomputed from the built tokens, the
 type ramps, the shipped woff2 subsets and every compiled `@utility`.
+
+The animation system is asserted as a system rather than reviewed as a style: exactly one
+bezier and no duration literals anywhere in `src/`, one reveal API with the retired
+`Reveal`/`useReveal`/`.reveal` mechanism gone for good, every `whileInView` paired with a
+`once: true` viewport policy, no animation naming a layout property, one scroll listener,
+`MotionConfig reducedMotion="user"` with its default transition, the eleven entries the
+reduced-motion block must still cover, and that every `initial` opacity the server baked
+carries `data-anim` — except the two scroll shortcuts, which are counted as the exception.
+
+The portfolio is held to its brief as well as its layout: the nine categories must appear
+in the order given, every project must be filed under at least one of them and must state a
+role, responsibilities and deliverables, every plate must resolve to a file in the generated
+manifest, and every result figure must be one of the sixteen the pre-migration site already
+carried — a new number means editing that allow-list on purpose. The suite then renders `Work`
+at all ten filter values to prove the chips actually filter (including the two disciplines
+that return an explanation instead of an empty grid), renders every project spread, and checks
+that the 2.4 MB animated master is never requested on page load.
+(The old three-column work grid was the last user of the 1280px stage, so the breakpoint list
+now stops at 1200px.)
+The case studies are checked the same way they are written: each must carry all eleven fields, its
+result figures must match `projects.js` byte for byte, no figure may render without one of the
+three attribution tags, community-wide numbers may never be tagged as directly mine, and a chart
+may only exist where its data does — so a growth comparison appears for the four engagements that
+reported growth and not for Dexari, and the dated timeline appears only for LAOS, whose filenames
+carry the day each file was made. Every tool named has to appear in the project's own record or in
+the platform grid, and the two monthly file counts have to add up to the stamped total.
+Experience, Tools, Testimonials and the CV are held to the same rule — the section may not say
+anything the record does not. No timeline row may restate a role, period or duty differently from
+`projects.js`; every bar must be derived from the years written in the period rather than positioned
+by hand; every achievement figure must reach the page with its attribution tag; a case-study hand-off
+is only offered where a dossier exists, and must land on it. Because the record evidences only three
+of the five kinds of engagement, the suite asserts that the other two print as an em dash with a line
+explaining the absence, rather than disappearing. Every tool ledger row must carry an evidence tier
+that the legend defines, and the legend may not explain a tier nothing claims — so a platform can be
+added but cannot be quietly asserted. The three testimonials are compared against the data word for
+word, and the CV section is checked against the file on disk: the same byte count, an intact
+`%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename,
+and every role and date agreeing with the portfolio record except the one difference the page states
+out loud (the CV merges Dinari and Dexari into a single 2025 line, and does not list Syntetika).
+Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
+everything a visitor has to actually read — including the Tools ledger's *Stated only* tier — carries
+an AA-passing tone and is distinguished typographically instead.
+The Hire Me section is checked against the brief word for word — the headline, the sentence under it,
+the five field labels in the order given, and all five disciplines present in the service select under
+their real names. Because there is no server to interrogate, the form's rules are tested as the
+component runs them: an empty brief fails on all five fields and points at the first one, spaces do not
+count as an answer, `ada at brand` fails on format rather than presence, a one-line description is
+refused, and a service value the page never offered is not accepted. A complete brief is then
+*composed* and asserted on — subject, signature block, and a `mailto:` in which an `&`, a `"` or a line
+break typed by the visitor can neither end the query early nor break out of the attribute. Nothing in
+the section's copy may claim a message was sent, and a `<noscript>` route has to survive without the
+form. The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
+every one of its in-page anchors — including the five discipline deep links — resolving to an `id` that
+is actually rendered.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.
 
@@ -203,11 +368,16 @@ instead of gitignoring it.
 
 ## Accessibility & Performance
 
-- Every animation respects `prefers-reduced-motion`: typewriter, count-up, marquee, caret,
-  portrait halo, panel slide and all Framer Motion transforms (`MotionConfig reducedMotion="user"`).
+- Every animation respects `prefers-reduced-motion`: count-up, marquee, hero entrance,
+  panel slide and all Framer Motion transforms (`MotionConfig reducedMotion="user"`).
+  The hero's scroll-linked drift is a parallax of a few percent, so it stays subtle.
 - Named landmarks (`aria-labelledby` on each section), `aria-modal` dialogs with a real
   focus trap and focus return, and a skip link that targets a focusable `<main>`.
-- `Esc` closes in order: mobile nav → lightbox → gallery; `←` / `→` step the lightbox.
+- `Esc` closes in order: mobile nav → lightbox → project spread → gallery; `←` / `→` step the
+  lightbox, and the spread's own arrows step through the projects the current filter returned.
+- The filter chips are toggle buttons (`aria-pressed`) inside a labelled group, not fake nav
+  links; the page keeps its four real actions (`btn-base` — two in the hero, the CV download and the
+  brief form's submit) and nothing else. The footer's columns and the Hire Me channels are links.
 - One `<h1>`, no skipped heading levels, no heading nested in a button.
 - Images are `loading="lazy"` except the LCP portrait, which is preloaded with
   `fetchpriority="high"`; all of them ship intrinsic dimensions.
