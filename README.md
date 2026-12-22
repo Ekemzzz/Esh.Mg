@@ -48,7 +48,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 | Section | Description |
 | --- | --- |
-| Hero | Portrait, three-element rail (brand · Learn more · Social media & creative), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
+| Hero | Portrait, rail (wordmark · Learn more · Social media & creative — only the two labels are links), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Editorial two-column feature: portrait plate, ruled fact ledger, platform-proficiency bars, biography, numbered index of six disciplines |
 | Services | Eleven roles set as five numbered disciplines — a rail (numeral, statement, plate) beside ruled role rows listing the services and the projects each was done for |
 | Experience | The timeline: a half-year ruler built from the stated year ranges, seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a five-kind legend (contract · independent · membership — with formal employment and volunteer work named as absent), and a separate register for the four undated design commissions |
@@ -294,7 +294,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 506 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 507 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the

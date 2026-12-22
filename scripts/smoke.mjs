@@ -15,14 +15,69 @@ import { createServer } from 'vite';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { services } from '../src/data/services.js';
-import { projects, workStatus } from '../src/data/projects.js';
+import { serviceGroups, serviceRoles } from '../src/data/services.js';
+import {
+  archives,
+  categories,
+  countFor,
+  portfolioLabels,
+  portfolioSection,
+  projectMedia,
+  projects,
+  projectsIn,
+  uncatalogued,
+} from '../src/data/projects.js';
 import { impactStats } from '../src/data/stats.js';
-import { tools } from '../src/data/tools.js';
-import { testimonials } from '../src/data/testimonials.js';
-import { channels, footerSocials, cvUrl, whatsappUrl } from '../src/data/links.js';
-import { navLinks } from '../src/data/site.js';
+import { evidenceLegend, toolGroups, toolNames, tools } from '../src/data/tools.js';
+import { testimonials, testimonialsNote } from '../src/data/testimonials.js';
+import {
+  cvExperience,
+  cvFile,
+  cvHeader,
+  cvLanguage,
+  cvPlatforms,
+  cvSection,
+  cvSkills,
+  cvSummary,
+  cvWebsite,
+} from '../src/data/cv.js';
+import {
+  commissions,
+  countOfType,
+  dated,
+  engagementTypes,
+  engagements,
+  experienceSection,
+  rulerSlots,
+  rulerTicks,
+} from '../src/data/experience.js';
+import {
+  contactChannels,
+  email,
+  phone,
+  footerSocials,
+  cvUrl,
+  whatsappHref,
+} from '../src/data/links.js';
+import { about, contentSection, footer, hero, navLinks, pageSections, site } from '../src/data/site.js';
+import { contactSection, formFields, initialValues, hireFacts, serviceOptions } from '../src/data/contact.js';
+import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
+import {
+  attributions,
+  caseIds,
+  cases,
+  casesSection,
+  growthChart,
+  laosMilestones,
+  laosOutput,
+  laosSpan,
+  laosTotal,
+  scaleChart,
+  shipped,
+  shippedTotal,
+  untaggedResults,
+} from '../src/data/caseStudies.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -45,6 +100,15 @@ function expectCount(html, label, needle, want) {
   check(`${label}: expected ${want}, got ${got}`, got === want, `marker ${JSON.stringify(needle)}`);
 }
 
+/** Text as it appears in rendered markup, which is where the assertions look for it. */
+const esc = (text) => text.replace(/&/g, '&amp;');
+
+/**
+ * …plus the quotes, which React escapes in text as well. Only needed for copy that
+ * carries an apostrophe — the client testimonials, which must match word for word.
+ */
+const escText = (text) => esc(text).replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+
 const shimmed = new Set();
 
 const server = await createServer({
@@ -61,7 +125,7 @@ const server = await createServer({
       name: 'ssr-portal-shim',
       enforce: 'pre',
       transform(code, id) {
-        if (!/[\\/](GalleryModal|Lightbox)\.jsx$/.test(id)) return null;
+        if (!/[\\/](GalleryModal|Lightbox|ProjectDetail)\.jsx$/.test(id)) return null;
         const next = code.replace(
           /import\s*\{\s*createPortal\s*\}\s*from\s*['"]react-dom['"];?/,
           'const createPortal = (children) => children;\n',
@@ -91,29 +155,152 @@ if (!html) {
 ['hero', 'about', 'services', 'work', 'contact'].forEach((id) => {
   check(`nav section id #${id}`, html.includes(`id="${id}"`));
 });
-['content', 'tools'].forEach((id) => {
+['content', 'cases', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
   check(`unlisted section id #${id}`, html.includes(`id="${id}"`));
 });
 check('<main id="main">', html.includes('id="main"'));
 expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
 
+/* ── What the server is allowed to bake ─────────────────────────────────
+   Framer writes a variant's `initial` into the markup it renders, which is the right
+   thing above the fold (the hero) and the wrong thing in the site nav, whose links
+   have to be visible in the static page and on desktop, where the staggered panel is
+   not used at all. Navbar gates that on `armed`, so the delivered HTML carries a
+   plain list; the hero bakes its hidden starts and motion.css lifts them again
+   through `data-anim`. */
+const siteNav = /<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+check(`the static nav is marked (${siteNav.length} chars)`, siteNav.length > 0);
+check('the static nav bakes no hidden link', !siteNav.includes('style="opacity') && !siteNav.includes('nav-active-line'));
+check(
+  'the hero does bake its starts, and marks them',
+  /data-anim=""[^>]*style="opacity:0/.test(html) || /style="opacity:0[^>]*data-anim=""/.test(html),
+);
+// Every hidden start must be reachable by the CSS gate, whatever order the two
+// attributes are serialised in — one unguarded element is a blank block forever.
+// The scroll shortcuts are the one deliberate exception: they animate a scroll that
+// only script can perform, so a visitor without it should not be offered them at all.
+const bakedTags = [...html.matchAll(/<[a-z]+[^>]*style="opacity:0[^>]*>/g)].map((m) => m[0]);
+const inertWithoutScript = (tag) => /aria-label="(Back to top|Go to footer)"/.test(tag);
+const unguarded = bakedTags.filter((tag) => !tag.includes('data-anim') && !inertWithoutScript(tag)).map((tag) => tag.slice(0, 60));
+const exceptions = bakedTags.filter(inertWithoutScript).length;
+check(
+  `${bakedTags.length} baked starts, every one lifted without script${unguarded.length ? ` — ${unguarded.join(' | ')}` : ''}`,
+  bakedTags.length > 0 && unguarded.length === 0 && exceptions === 2,
+);
+
 /* ── Component counts from audit §1.2 ──────────────────────────────── */
-expectCount(html, 'service cards', 'list-disc break-words pl-5', services.length);
-expectCount(html, 'work cards', 'break-words text-title text-ink', projects.length);
-expectCount(html, 'content cards', '<figure', contentCards.length);
+expectCount(html, 'service disciplines', 'service-group', serviceGroups.length);
+expectCount(html, 'service roles', 'service-role', serviceRoles.length);
+expectCount(html, 'portfolio tiles', 'data-project="', projects.length);
+expectCount(html, 'archive plates', 'data-plate="', contentCards.length);
 expectCount(html, 'gallery triggers', ' open gallery of ', galleries.length);
 expectCount(html, 'impact stats', 'display text-metric mb-[0.3rem]', impactStats.length);
 expectCount(html, 'tool tiles', 'basis-[calc(50%_-_0.7rem)]', tools.length);
 expectCount(html, 'testimonial cards', 'Rated 5 out of 5 stars', testimonials.length);
-expectCount(html, 'contact channels', 'hover:translate-x-[4px]', channels.length);
-// Three hero CTAs plus the contact form's submit button.
+expectCount(html, 'contact channels', 'data-channel="', contactChannels.length);
+// The hero keeps to two actions — the brief says avoid excessive buttons — plus the
+// contact form's submit button and the CV section's download.
 expectCount(html, 'btn-base actions', 'btn-base', 4);
 expectCount(html, 'footer social links', 'transition-colors hover:text-accent', footerSocials.length);
 expectCount(html, 'skill marquee groups', 'marquee-group', 2);
 expectCount(html, 'one contact form', '<form', 1);
 
-/* ── Work status pill (all seven are "past") ───────────────────────── */
-check('work status label', count(html, workStatus.label) === projects.length);
+/* ── The portfolio: nine disciplines, eleven documented projects ─────────
+   The brief is explicit that nothing may be invented, so the suite holds the
+   line on provenance as well as on layout. */
+check(
+  'the nine categories read in the order the brief gave',
+  categories.length === 9 &&
+    categories.map((category) => category.name).join('|') ===
+      [
+        'Social Media Management',
+        'Social Media Campaigns',
+        'Content Creation',
+        'UGC Content',
+        'Video Editing',
+        'AI Content Creation',
+        'Community Management',
+        'Brand Management',
+        'Growth Strategy',
+      ].join('|'),
+);
+check(
+  'every category is reachable and every one carries a line of copy',
+  categories.every(
+    (category) => category.id && category.name && category.line && html.includes(esc(category.name)),
+  ),
+);
+expectCount(html, 'filter chips (nine plus All)', 'aria-pressed=', categories.length + 1);
+check(
+  'every project is assigned to at least one category, and only to real ones',
+  projects.every(
+    (project) =>
+      project.categories.length > 0 &&
+      project.categories.every((id) => categories.some((category) => category.id === id)),
+  ),
+);
+check(
+  'every project states a role, responsibilities and deliverables',
+  projects.every(
+    (project) =>
+      Boolean(project.role) &&
+      project.responsibilities?.length > 0 &&
+      project.deliverables?.length > 0,
+  ),
+);
+check(
+  'every project name renders in the index',
+  projects.every((project) => html.includes(esc(project.name))),
+);
+check(
+  `the ${uncatalogued.map((c) => c.name).join(' and ')} disciplines are offered without a case study`,
+  uncatalogued.length === 2 &&
+    uncatalogued.every((category) => countFor(category.id) === 0) &&
+    html.includes(esc(portfolioSection.capabilityLead)),
+);
+check(
+  'no filter yields an empty grid without saying so',
+  categories.every((category) => projectsIn(category.id).length > 0 || category.id === 'ugc' || category.id === 'ai'),
+);
+// Portfolio imagery comes only from the generated manifest — never an invented file.
+check(
+  `every project plate resolves to a manifest file (${projectMedia.length} items)`,
+  projectMedia.length > 0 &&
+    projectMedia.every((item) => item.src.startsWith('/media/') && item.full.startsWith('/media/') && Boolean(item.alt)),
+);
+check(
+  'every project with files shows at least one, and every file belongs to one project',
+  projects.every((project) => project.media.length === 0 || project.media.every(Boolean)) &&
+    projects.filter((project) => project.media.length > 0).length === 5,
+);
+check(
+  'exactly one moving asset exists in the archive, and it is filed as motion',
+  projectMedia.filter((item) => item.kind === 'motion').length === 1,
+);
+check(
+  'the three archives are the three galleries, unchanged',
+  archives.length === galleries.length &&
+    archives.every((archive) => {
+      const gallery = galleries.find((item) => item.id === archive.id);
+      return gallery && archive.count === gallery.count && archive.trigger === gallery.trigger;
+    }),
+);
+// Rule 1: a result figure has to be one the pre-migration site already carried.
+const LEGACY_METRICS = new Set([
+  '30K', '17K', '10k', '5K', '2K', '500', '600K', '20K',
+  '90%', '92%', '85%', '80%',
+  'OG', 'Day-1', 'Active', 'Contributor',
+]);
+const claimed = projects.flatMap((project) => project.results.map((result) => result.num));
+check(
+  `no campaign statistic was invented (${claimed.filter((num) => !LEGACY_METRICS.has(num)).join(', ')})`,
+  claimed.length === projects.filter((project) => project.results.length).length * 3 &&
+    claimed.every((num) => LEGACY_METRICS.has(num)),
+);
+check(
+  'the projects without metrics claim none',
+  projects.filter((project) => project.results.length === 0).length === 4,
+);
 
 /* ── Gallery manifest ──────────────────────────────────────────────── */
 const galleryItems = galleries.reduce((sum, g) => sum + g.items.length, 0);
@@ -159,10 +346,16 @@ check(`${decorative} images are marked decorative`, decorative === 12, `expected
 
 /* ── Links from audit §1.2 / §1.5 ─────────────────────────────────── */
 const hrefs = [...new Set([...html.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]))];
-[whatsappUrl, cvUrl, ...channels.map((c) => c.href), ...footerSocials.map((s) => s.href)].forEach((href) => {
+[whatsappHref, cvUrl, ...contactChannels.map((c) => c.href), ...footerSocials.map((s) => s.href)].forEach((href) => {
   check(`href present: ${href}`, html.includes(`href="${href}"`));
 });
-check('no relative %20 media URLs leak into markup', !html.includes('%20'));
+// Media paths come out of the manifest already spelled; a percent-encoded *relative* href
+// means one was hand-written. The WhatsApp channel is absolute and legitimately encodes an
+// opening line, so it is checked by scheme rather than by absence.
+check(
+  'no relative %20 media URLs leak into markup',
+  !hrefs.some((href) => href.includes('%20') && !/^(https?|mailto):/.test(href)),
+);
 check('no Font Awesome reference', !/fa-|font-awesome|fontawesome/i.test(html));
 check('no legacy <template> gallery blocks', !html.includes('gallery-template'));
 hrefs
@@ -192,9 +385,810 @@ check(
   buttonsWithHeadings.length === 0,
 );
 
+/* ── The hero: one portrait, three nav elements, two actions ────────
+   The first screen is the piece the whole page is judged on, so its
+   composition is asserted rather than eyeballed. */
+const heroSection = /<section id="hero"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the hero renders (${heroSection.length} chars)`, heroSection.length > 0);
+check(
+  'the hero opens <main>',
+  /<main[^>]*>[\s\S]{0,600}?<section id="hero"/.test(html),
+);
+check(
+  'the hero is a full-bleed dark surface',
+  heroSection.includes('hero-shell') && heroSection.includes('data-surface="dark"'),
+);
+// The photograph, then the grade, the scrim and the grain on top of it.
+['hero-media', 'hero-grade', 'hero-scrim', 'hero-noise'].forEach((layer) =>
+  check(`hero layer .${layer} renders`, heroSection.includes(layer)),
+);
+check(
+  'the portrait comes from the manifest, webp first',
+  heroSection.includes('<picture>') &&
+    heroSection.includes(profile.webp) &&
+    heroSection.includes(profile.jpg),
+);
+check(
+  'the hero image asks for high priority',
+  /<img[^>]*hero-img[^>]*>/i.test(heroSection) && /fetchpriority="high"/i.test(heroSection),
+);
+const heroRail = /<nav[^>]*hero-rail[\s\S]*?<\/nav>/.exec(heroSection)?.[0] ?? '';
+expectCount(heroRail, 'rail links', '<a ', 2);
+check(
+  'the rail carries the wordmark and the two routes',
+  [site.brand, hero.rail.learn, hero.rail.social].every((text) => heroRail.includes(esc(text))),
+);
+// Neither wordmark is a route — a brand that links home only scrolls the reader
+// back to the screen they are standing on. The nav's own "Home" link is separate
+// and stays; the tagline left with the anchor.
+check(
+  'the wordmark is a label, not a link, in either header',
+  !heroRail.includes('href="#hero"') &&
+    /<span[^>]*class="hero-rail-brand/.test(heroRail) &&
+    /<nav[^>]*aria-label="Main"[^>]*><span class="display/.test(html) &&
+    !html.includes('Digital Portfolio'),
+);
+check(
+  'the headline reads in full, in order',
+  [...hero.lines, hero.accent].every((line) => heroSection.includes(esc(line))),
+);
+check('the supporting sentence is verbatim', heroSection.includes(hero.desc));
+expectCount(heroSection, 'hero actions', 'btn-base', 2);
+check(
+  'the two actions go to the work and to contact',
+  heroSection.includes('href="#work"') && heroSection.includes('href="#contact"'),
+);
+// Framer bakes its `initial` opacity into this markup; motion.css lifts it again
+// for visitors without script, but only for elements that opt in.
+check(
+  `animated hero elements opt into the no-JS override (${count(heroSection, 'data-anim')})`,
+  count(heroSection, 'data-anim') >= 6,
+);
+// Two navs on one screen is noise, so the site nav stands down over the hero.
+check('the site nav stands down over the hero', html.includes('data-over-hero="true"'));
+
+/* ── About: a feature, not a bio beside a column of cards ─────────
+   The section has to introduce the person by name and discipline, carry a
+   portrait, and account for six areas of experience — all asserted here. */
+const aboutSection = /<section id="about"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the About section renders (${aboutSection.length} chars)`, aboutSection.length > 0);
+check(
+  'the headline is the name',
+  aboutSection.includes(esc(about.titleLead)) && aboutSection.includes(esc(about.titleAccent)),
+);
+check('the discipline is stated verbatim', aboutSection.includes(esc(about.role)));
+check(
+  'the biography renders in full',
+  about.paragraphs.every((paragraph) =>
+    paragraph.split('**').every((frag) => frag.trim() === '' || aboutSection.includes(esc(frag))),
+  ),
+);
+check('no markdown markers leak into markup', !aboutSection.includes('**'));
+check(
+  'the portrait plate comes from the manifest',
+  aboutSection.includes(profile.webp) &&
+    /<img[^>]*alt="[^"]*"[^>]*>/.test(aboutSection) &&
+    aboutSection.includes('plate'),
+);
+expectCount(aboutSection, 'numbered experience rows', 'experience-row', about.experience.length);
+check(
+  'every experience area is named',
+  about.experience.every((item) => aboutSection.includes(esc(item.title))),
+);
+check(
+  `the numerals run 01–${String(about.experience.length).padStart(2, '0')}`,
+  about.experience.every((_, i) => aboutSection.includes(String(i + 1).padStart(2, '0'))),
+);
+check('the facts are a description list', aboutSection.includes('<dl') && aboutSection.includes('<dt'));
+// The redesign replaces panels with rules — no card may survive in here.
+expectCount(aboutSection, 'card panels in About', 'panel', 0);
+check(`${count(aboutSection, 'data-anim')} About elements opt into the no-JS override`, count(aboutSection, 'data-anim') >= 8);
+
+/* ── Services: five numbered disciplines, eleven roles ──────────── */
+const servicesSection = /<section id="services"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Services section renders (${servicesSection.length} chars)`, servicesSection.length > 0);
+expectCount(servicesSection, 'disciplines', 'service-group', serviceGroups.length);
+expectCount(servicesSection, 'roles', 'service-role', serviceRoles.length);
+check(
+  'the eleven roles sit in five categories',
+  serviceGroups.length === 5 && serviceRoles.length === 11,
+);
+check(
+  'every discipline has a plate resolved from the gallery manifest',
+  serviceGroups.every((group) => Boolean(group.plate) && servicesSection.includes(group.plate.src)),
+);
+check(
+  'every discipline and role title renders',
+  [
+    ...serviceGroups.map((group) => group.title),
+    ...serviceRoles.map((role) => role.name),
+  ].every((title) => servicesSection.includes(esc(title))),
+);
+check(
+  'every role lists the services it covers',
+  serviceRoles.every((role) => role.services.every((service) => servicesSection.includes(esc(service)))),
+);
+const withExamples = serviceRoles.filter((role) => role.examples?.length);
+check(`${withExamples.length} roles cite project examples`, withExamples.length >= 7);
+expectCount(servicesSection, 'project-example lines', 'Done for', withExamples.length);
+check(
+  'cited examples are real projects or designs',
+  withExamples
+    .flatMap((role) => role.examples)
+    .every((name) => projects.some((project) => project.name.includes(name)) || name === 'Cere'),
+);
+// Editorial index, not SaaS cards: no panels, no disc bullets, no icon tiles.
+expectCount(servicesSection, 'card panels in Services', 'panel', 0);
+check('no disc bullets in the index', !servicesSection.includes('list-disc'));
+check(`${count(servicesSection, 'data-anim')} Services elements opt into the no-JS override`, count(servicesSection, 'data-anim') >= 20);
+
+/* ── The work index: filters, rhythm, no cards left standing ─────── */
+const workSectionMarkup = /<section id="work"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Work section renders (${workSectionMarkup.length} chars)`, workSectionMarkup.length > 0);
+check('the filter bar is a labelled group of toggles', workSectionMarkup.includes('role="group"'));
+expectCount(workSectionMarkup, 'twelve-column rhythm classes', 'min-[992px]:col-span-', projects.length);
+expectCount(workSectionMarkup, 'the wide frames repeat on the cycle', 'min-[992px]:col-span-8', 2);
+expectCount(workSectionMarkup, 'mark-led tiles (projects with no exported files)', 'max-w-[62%]', projects.filter((p) => p.media.length === 0).length);
+expectCount(workSectionMarkup, 'image-led tiles', 'h-full w-full object-cover', projects.filter((p) => p.media.length > 0).length);
+expectCount(workSectionMarkup, 'the motion badge on the animated tile', 'Motion', 1);
+check('the portfolio opens with the largest plate', workSectionMarkup.includes('min-[992px]:col-span-7'));
+check('the archive is linked, not duplicated', workSectionMarkup.includes('href="#content"'));
+// Editorial gallery: the old card panel must not survive in the index.
+expectCount(workSectionMarkup, 'card panels in Work', 'panel', 0);
+
+/* ── The content grid keeps its six captioned figures ────────────── */
+const contentSectionMarkup = /<section id="content"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+expectCount(contentSectionMarkup, 'content cards', '<figure', contentCards.length);
+check(
+  'the six plates are six different sizes',
+  new Set(
+    [...contentSectionMarkup.matchAll(/min-\[992px\]:(?:col-span-\d+|aspect-\[[^\]]+\])/g)].map((m) => m[0]),
+  ).size >= 9,
+);
+check(
+  'every plate is traced back to the project it was made for',
+  contentCards.every((card) => {
+    const owner = projects.find((project) => project.media.some((item) => item?.slug === card.slug));
+    return Boolean(owner) && contentSectionMarkup.includes(esc(owner.name));
+  }),
+);
+check(
+  'the 2.4 MB animated master is never loaded on the page',
+  !contentSectionMarkup.includes('/media/laos-memes/full/'),
+);
+check(
+  'the three archive galleries are still offered',
+  contentSectionMarkup.includes(' open gallery of '),
+);
+check(
+  'the plates are linked to the archives beneath them',
+  contentSectionMarkup.includes(esc(contentSection.archiveLead)),
+);
+check(
+  'the archive hands on to the written cases',
+  contentSectionMarkup.includes(esc(contentSection.casesLead)) &&
+    contentSectionMarkup.includes('href="#cases"'),
+);
+check(
+  'no section renders a missing copy key as "undefined"',
+  !html.includes('undefined'),
+  'a data key the components read does not exist',
+);
+expectCount(contentSectionMarkup, 'the motion badge on the animated plate', 'Motion', 1);
+
+/* ── The case studies: five dossiers, every figure traceable ──────────
+   The brief forbids invented results, so the suite checks provenance rather than
+   appearance: a case may not carry a number the portfolio record does not, a figure
+   may not appear without its attribution tag, and a chart may not exist unless the
+   underlying data does. */
+const casesMarkup = /<section id="cases"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Cases section renders (${casesMarkup.length} chars)`, casesMarkup.length > 0);
+expectCount(casesMarkup, 'case dossiers', 'data-case="', cases.length);
+check(
+  'the two engagements the brief named are written up, and written up first',
+  cases.length === 5 && caseIds[0] === 'laos-network' && caseIds[1] === 'chaindustry',
+  caseIds.join(', '),
+);
+check(
+  'the section heading is the case-study promise, not a generic label',
+  casesMarkup.includes(esc(casesSection.titleLead)) && casesMarkup.includes(esc(casesSection.titleAccent)),
+);
+check(
+  'the five dossiers are jumpable from the index rail',
+  cases.every((item) => casesMarkup.includes(`href="#case-${item.id}"`) && casesMarkup.includes(`id="case-${item.id}"`)),
+);
+// Every one of the eleven required fields, per case, and each one on the page.
+const REQUIRED_LISTS = ['objectives', 'challenges', 'strategy', 'execution', 'tools'];
+check(
+  'every case carries all eleven fields',
+  cases.every(
+    (item) =>
+      Boolean(item.name) &&
+      Boolean(item.industry) &&
+      Boolean(item.role) &&
+      item.background.length > 80 &&
+      REQUIRED_LISTS.every((key) => Array.isArray(item[key]) && item[key].length > 0) &&
+      item.results.length > 0 &&
+      Boolean(item.lesson) &&
+      Boolean(item.evidence),
+  ),
+);
+[
+  casesSection.labels.results,
+  casesSection.labels.background,
+  casesSection.labels.objectives,
+  casesSection.labels.challenges,
+  casesSection.labels.strategy,
+  casesSection.labels.execution,
+  casesSection.labels.tools,
+  casesSection.labels.lesson,
+].forEach((field) => {
+  check(`the “${field}” block prints in every case`, count(casesMarkup, esc(field)) === cases.length);
+});
+check(
+  'no case study disagrees with the portfolio record it came from',
+  cases.every((item) => {
+    const project = projects.find((entry) => entry.id === item.id);
+    return (
+      Boolean(project) &&
+      item.name === project.name &&
+      item.role === project.role &&
+      item.period === project.period &&
+      item.results.length === project.results.length &&
+      item.results.every((result) =>
+        project.results.some((entry) => entry.label === result.label && entry.num === result.num),
+      )
+    );
+  }),
+);
+check(
+  'no case study carries a statistic the pre-migration site did not',
+  cases.every((item) => item.results.every((result) => LEGACY_METRICS.has(result.num))),
+  cases.flatMap((item) => item.results.map((result) => result.num)).join(' '),
+);
+check(
+  'every result carries one of the three attribution tags',
+  untaggedResults.length === 0 &&
+    cases.every((item) =>
+      item.results.every((result) => attributions.some((tag) => tag.id === result.attribution)),
+    ),
+);
+check(
+  'community-wide figures are never tagged as mine',
+  cases.every((item) =>
+    item.results
+      .filter((result) => /Members|Followers|Trades|Onboards/.test(result.label))
+      .every((result) => result.attribution === 'community'),
+  ),
+);
+check(
+  'the three tags are defined once, at the top of the section',
+  attributions.length === 3 &&
+    attributions.every((tag) => count(casesMarkup, esc(tag.name)) >= 1) &&
+    casesMarkup.includes(esc(casesSection.legendLead)),
+);
+// Charts only where the data supports them.
+check(
+  'a growth comparison exists only where a growth figure was reported',
+  growthChart.length === cases.filter((item) => item.results.some((r) => r.label === 'Growth')).length &&
+    growthChart.every((item) => item.from === 100 && item.to > 100 && item.to === 100 + Number.parseInt(item.as, 10)),
+  growthChart.map((item) => `${item.id}:${item.as}`).join(' '),
+);
+check(
+  'only the four communities with a size are charted, largest first',
+  scaleChart.length === 4 && scaleChart.every((item, i, all) => i === 0 || all[i - 1].value >= item.value),
+  scaleChart.map((item) => item.num).join('/'),
+);
+check(
+  'output is counted from the manifest, not remembered',
+  shipped.map((item) => item.count).join('/') === '54/46/5' &&
+    shippedTotal === galleries.reduce((sum, gallery) => sum + gallery.count, 0) &&
+    casesMarkup.includes(String(shippedTotal)),
+);
+check(
+  'the monthly chart is a file count whose parts add up',
+  laosOutput.reduce((sum, month) => sum + month.count, 0) === laosSpan.stamped &&
+    laosSpan.stamped < laosTotal &&
+    laosOutput.length <= laosSpan.calendar,
+  `${laosSpan.stamped}/${laosTotal} across ${laosSpan.months}/${laosSpan.calendar}`,
+);
+check(
+  'only LAOS gets a dated timeline, because only its files carry dates',
+  count(casesMarkup, esc(casesSection.labels.timeline)) === 1 &&
+    count(casesMarkup, esc(casesSection.labels.milestones)) === 1 &&
+    cases.filter((item) => item.dated).length === 1,
+);
+check(
+  'every milestone falls inside the period the archive actually spans',
+  laosMilestones.length === 5 &&
+    laosMilestones.every(
+      (moment) => moment.key >= laosOutput[0].key && moment.key <= laosOutput.at(-1).key,
+    ) &&
+    laosMilestones.every((moment) => moment.key >= '2024-12' && moment.key <= '2026-01'),
+  laosMilestones.map((moment) => `${moment.key} ${moment.label}`).join(' | '),
+);
+// Tools: documented in the record itself or in the platform grid, never assumed.
+const TOOL_NAMES = new Set(tools.map((tool) => tool.name));
+check(
+  'every tool named is one the record or the platform grid already carries',
+  cases.every(
+    (item) =>
+      item.tools.length > 0 &&
+      item.tools.every(
+        (tool) => TOOL_NAMES.has(tool) || JSON.stringify(projects.find((p) => p.id === item.id)).includes(tool),
+      ),
+  ),
+  cases.map((item) => item.tools.join('+')).join(' '),
+);
+check(
+  'the engagement that left no files says so instead of showing an archive',
+  cases.filter((item) => item.archives.length === 0).length === 4 &&
+    count(casesMarkup, 'No exported files from this one') === 4 &&
+    cases[0].archives.length === 2,
+);
+check(
+  'what is missing is stated: no reach or conversion trend is invented',
+  casesMarkup.includes(esc(casesSection.methodology.gapLead)) &&
+    casesMarkup.includes(esc(casesSection.methodology.body)),
+);
+// The section stays light and adds no new chrome to the page.
+expectCount(casesMarkup, 'card panels in Cases', 'panel', 0);
+expectCount(casesMarkup, 'primary buttons in Cases', 'btn-base', 0);
+expectCount(casesMarkup, 'dialogs in Cases', 'aria-modal', 0);
+expectCount(casesMarkup, 'images in Cases (text and rules only)', '<img', 0);
+// Five dossiers (heading, results, lesson each) plus every chart row and the
+// measurement heading: a drop here means a reveal was lost, not just a class.
+check(`${count(casesMarkup, 'data-anim')} Cases elements opt into the no-JS override`, count(casesMarkup, 'data-anim') >= 35);
+
+/* ── The experience timeline: five fields, five kinds, no invention ────────
+   The brief asks the section to distinguish formal employment, contract work,
+   independent projects, volunteering and community membership. Only three of those are
+   evidenced by the record, so the suite checks that the other two are declared absent
+   rather than left silent — and that no row says something the portfolio record does not. */
+const experienceMarkup = /<section id="experience"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Experience section renders (${experienceMarkup.length} chars)`, experienceMarkup.length > 0);
+expectCount(experienceMarkup, 'dated engagement rows', 'data-engagement="', dated.length);
+expectCount(
+  experienceMarkup,
+  'undated commission rows',
+  esc(experienceSection.labels.commissionsUndated),
+  commissions.length,
+);
+check(
+  'the timeline is the whole record, and nothing outside it',
+  engagements.length === projects.length &&
+    engagements.every((row) => projects.some((project) => project.id === row.id)),
+  `${engagements.length} rows against ${projects.length} projects`,
+);
+check(
+  'no row restates the portfolio record — name, role, period and duties are the same object',
+  dated.every((row) => {
+    const project = projects.find((entry) => entry.id === row.id);
+    return (
+      Boolean(project) &&
+      row.name === project.name &&
+      row.role === project.role &&
+      row.period === project.period &&
+      row.responsibilities === project.responsibilities &&
+      row.achievements.length === project.results.length
+    );
+  }),
+);
+check(
+  'every dated row carries all five fields the brief asks for',
+  dated.every(
+    (row) =>
+      Boolean(row.name) &&
+      Boolean(row.role) &&
+      Boolean(row.period) &&
+      row.responsibilities.length > 0 &&
+      row.achievements.length > 0 &&
+      row.achievements.every((item) => Boolean(item.label) && Boolean(item.num)),
+  ) &&
+    [experienceSection.labels.responsibilities, experienceSection.labels.achievements].every(
+      (field) => count(experienceMarkup, esc(field)) === dated.length,
+    ),
+);
+check(
+  'every commission states what was made, since it cannot state how long it ran',
+  commissions.every(
+    (row) =>
+      Boolean(row.name) &&
+      Boolean(row.role) &&
+      !row.period &&
+      row.deliverables.length > 0 &&
+      row.deliverables.every((item) => experienceMarkup.includes(esc(item))),
+  ),
+);
+check(
+  'all five kinds of engagement are named, including the two with no rows',
+  engagementTypes.length === 5 &&
+    engagementTypes.every(
+      (type) => experienceMarkup.includes(esc(type.name)) && experienceMarkup.includes(esc(type.line)),
+    ),
+);
+check(
+  'the counts against the legend add up to the whole record',
+  engagementTypes.reduce((sum, type) => sum + countOfType(type.id), 0) === engagements.length,
+  engagementTypes.map((type) => `${type.id}:${countOfType(type.id)}`).join(' '),
+);
+check(
+  'nothing is claimed as employment or volunteering, and the legend says so with a dash',
+  countOfType('employment') === 0 &&
+    countOfType('volunteer') === 0 &&
+    count(experienceMarkup, '—') >= 2 &&
+    engagementTypes
+      .filter((type) => type.mark === 'absent')
+      .every((type) => type.line.toLowerCase().includes('nothing')),
+);
+check(
+  'every achievement figure is tagged for attribution, none bare',
+  dated.every((row) => row.achievements.every((item) => Boolean(item.attribution))) &&
+    dated.every((row) => row.achievements.every((item) => experienceMarkup.includes(esc(item.label)))),
+);
+check(
+  'every bar is derived from the stated years and fits the ruler',
+  dated.every(
+    (row) =>
+      row.span.start >= 1 &&
+      row.span.start + row.span.span - 1 <= rulerSlots &&
+      row.period.includes(String(row.span.from)) &&
+      row.period.includes(String(row.span.to)),
+  ),
+);
+// The bars are placed by an inline grid line against a track built from the data, so
+// check the placement reached the markup rather than only the numbers behind it.
+expectCount(
+  experienceMarkup,
+  `the ${rulerSlots}-slot track is emitted once per bar layer plus the scale`,
+  'grid-template-columns:repeat(',
+  dated.length * 2 + 1,
+);
+expectCount(
+  experienceMarkup,
+  'every bar and every year label is placed against that track',
+  'grid-column:',
+  dated.length + rulerTicks.length,
+);
+check(
+  'a case-file hand-off is offered only where a dossier exists, and lands on it',
+  dated.every(
+    (row) =>
+      row.caseFile ===
+      (experienceMarkup.includes(`href="#case-${row.id}"`) && html.includes(`id="case-${row.id}"`)),
+  ) &&
+    count(experienceMarkup, esc(experienceSection.labels.caseFile)) ===
+      dated.filter((row) => row.caseFile).length,
+);
+check(
+  'the row the CV does not carry says so instead of quoting a line that is not there',
+  dated.every((row) => (row.cvLine ? true : row.id === 'syntetika')) &&
+    experienceMarkup.includes(esc(experienceSection.labels.cvLabel)) &&
+    experienceMarkup.includes(esc(experienceSection.labels.cvAbsent)),
+);
+expectCount(experienceMarkup, 'card panels in Experience', 'panel', 0);
+expectCount(experienceMarkup, 'images in Experience (type and rules only)', '<img', 0);
+expectCount(experienceMarkup, 'dialogs in Experience', 'aria-modal', 0);
+check(
+  `${count(experienceMarkup, 'data-anim')} Experience elements opt into the no-JS override`,
+  count(experienceMarkup, 'data-anim') >= 6,
+);
+
+/* ── The CV: the download works, and the page prints the same document ─────
+   "Ensure the download works correctly" is checked against the bytes on disk rather
+   than trusted: the link, the saved filename and the file itself all have to agree. */
+const cvMarkup = /<section id="cv"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the CV section renders (${cvMarkup.length} chars)`, cvMarkup.length > 0);
+const cvDisk = path.join(root, 'public', ...cvFile.url.split('/').filter(Boolean));
+const cvBytes = existsSync(cvDisk) ? readFileSync(cvDisk) : null;
+check(`the linked CV exists at ${cvFile.url}`, Boolean(cvBytes));
+check(`it is the ${cvFile.bytes} bytes the page states`, cvBytes?.length === cvFile.bytes);
+check(
+  'it is a well-formed PDF, header and trailer intact',
+  cvBytes?.subarray(0, 8).toString('latin1') === '%PDF-1.4' &&
+    cvBytes?.toString('latin1').trimEnd().endsWith('%%EOF'),
+);
+check(
+  `it is the ${cvFile.pages} page the page states`,
+  (cvBytes?.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === cvFile.pages,
+);
+check(
+  'both links save rather than navigate, under a readable filename',
+  html.includes(`download="${cvFile.filename}"`) && heroSection.includes(`download="${cvFile.filename}"`),
+);
+expectCount(html, 'download attributes (hero and CV section)', 'download="', 2);
+check(
+  'the whole document is printed on the page, not just offered',
+  [cvHeader.name, cvHeader.title, cvSummary, ...cvSkills, ...cvPlatforms, cvLanguage, cvWebsite].every(
+    (text) => typeof text === 'string' && cvMarkup.includes(esc(text)),
+  ) &&
+    cvExperience.every(
+      (entry) =>
+        cvMarkup.includes(esc(entry.org)) &&
+        cvMarkup.includes(esc(entry.role)) &&
+        cvMarkup.includes(esc(entry.period)) &&
+        entry.points.every((point) => cvMarkup.includes(esc(point))),
+    ),
+);
+// Dates are spelled with an en dash on the CV and a hyphen in the record; compare the digits.
+const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
+check(
+  'the CV and the portfolio record agree on every role and every date they both state',
+  cvExperience
+    .filter((entry) => !entry.grouped)
+    .every((entry) => {
+      const row = dated.find((item) => item.id === entry.id);
+      return Boolean(row) && row.role === entry.role && flatten(row.period) === flatten(entry.period);
+    }),
+);
+check(
+  'the timeline quotes the CV with the CV’s own words',
+  cvExperience.every((entry) => {
+    const rows = (entry.grouped ?? [entry]).map((item) => dated.find((row) => row.id === item.id));
+    return rows.every((row) => row?.cvLine?.includes(entry.role) && row?.cvLine?.includes(entry.period));
+  }) &&
+    dated.filter((row) => !row.cvLine).map((row) => row.id).join() === 'syntetika',
+);
+check(
+  'the one deliberate disagreement with the CV is disclosed and linked back to both rows',
+  cvMarkup.includes(esc(cvSection.labels.grouped)) &&
+    cvExperience
+      .flatMap((entry) => entry.grouped ?? [])
+      .every((item) => cvMarkup.includes(`href="#engagement-${item.id}"`) && html.includes(`id="engagement-${item.id}"`)),
+);
+expectCount(cvMarkup, 'card panels in the CV section', 'panel', 0);
+expectCount(cvMarkup, 'images in the CV sheet', '<img', 0);
+check(
+  `${count(cvMarkup, 'data-anim')} CV elements opt into the no-JS override`,
+  count(cvMarkup, 'data-anim') >= 2,
+);
+
+/* ── Tools: the ledger says how each claim can be checked ───────────────── */
+const toolsMarkup = /<section id="tools"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Tools section renders (${toolsMarkup.length} chars)`, toolsMarkup.length > 0);
+const ledgerItems = toolGroups.flatMap((group) => group.items);
+check(
+  'every tool on the page prints with what it is used for',
+  toolGroups.every(
+    (group) =>
+      toolsMarkup.includes(esc(group.name)) &&
+      group.items.every((item) => toolsMarkup.includes(esc(item.name)) && toolsMarkup.includes(esc(item.note))),
+  ),
+);
+check(
+  'the platform tiles are all in the ledger’s name set, so nothing is listed twice under two spellings',
+  tools.every((tool) => toolNames.includes(tool.name)) && ledgerItems.every((item) => toolNames.includes(item.name)),
+);
+check(
+  'the evidence legend and the ledger rows cover exactly the same tiers',
+  evidenceLegend.every((tier) => ledgerItems.some((item) => item.evidence === tier.id)) &&
+    ledgerItems.every((item) => evidenceLegend.some((tier) => tier.id === item.evidence)) &&
+    evidenceLegend.every(
+      (tier) => count(toolsMarkup, esc(tier.name)) === ledgerItems.filter((i) => i.evidence === tier.id).length + 1,
+    ),
+  evidenceLegend.map((tier) => `${tier.id}:${count(toolsMarkup, esc(tier.name)) - 1}`).join(' '),
+);
+check(
+  'the unproven rows are marked, and the mark is defined',
+  ledgerItems.filter((item) => item.evidence === 'stated').length > 0 &&
+    toolsMarkup.includes(esc(evidenceLegend.find((tier) => tier.id === 'stated').line)),
+);
+expectCount(toolsMarkup, 'card panels outside the platform tiles', 'panel', tools.length);
+
+/* ── Testimonials: preserved verbatim, and tied back to their evidence ──── */
+const testimonialsMarkup = /<section id="testimonials"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Testimonials section renders (${testimonialsMarkup.length} chars)`, testimonialsMarkup.length > 0);
+expectCount(testimonialsMarkup, 'quotes set as blockquotes', '<blockquote', testimonials.length);
+check(
+  'not one word of any testimonial was changed',
+  testimonials.every(
+    (item) =>
+      testimonialsMarkup.includes(escText(item.quote)) &&
+      testimonialsMarkup.includes(esc(item.name)) &&
+      testimonialsMarkup.includes(esc(item.role)),
+  ),
+  testimonials
+    .filter((item) => !testimonialsMarkup.includes(escText(item.quote)))
+    .map((item) => item.name)
+    .join(', '),
+);
+check(
+  'every quote hands off to a case file that is actually on the page',
+  testimonials.every(
+    (item) =>
+      !item.project ||
+      (caseIds.includes(item.project) &&
+        testimonialsMarkup.includes(`href="#case-${item.project}"`) &&
+        html.includes(`id="case-${item.project}"`)),
+  ),
+);
+check('the section states whose words these are', testimonialsMarkup.includes(esc(testimonialsNote)));
+expectCount(testimonialsMarkup, 'card panels in Testimonials', 'panel', 0);
+expectCount(testimonialsMarkup, 'images in Testimonials', '<img', 0);
+check(
+  `${count(testimonialsMarkup, 'data-anim')} Testimonial elements opt into the no-JS override`,
+  count(testimonialsMarkup, 'data-anim') >= testimonials.length,
+);
+
+/* ── Hire Me: the brief's own words, five real fields, one honest transport ──────
+   This is the page's only form and the only place a visitor spends real time, so the copy is
+   held to the brief word for word and the field set to the data. There is no server to
+   interrogate — a mailto-only form is tested by calling the same functions the component calls,
+   on every branch, below. */
+const contactMarkup = /<section id="contact"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+check(`the Hire Me section renders (${contactMarkup.length} chars)`, contactMarkup.length > 0);
+check(
+  'the headline and the sentence under it are the brief\'s, verbatim',
+  contactMarkup.includes(escText(contactSection.titleLead)) &&
+    contactMarkup.includes(escText(contactSection.titleAccent)) &&
+    contactMarkup.includes(escText(contactSection.sub)),
+  `${contactSection.titleLead} ${contactSection.titleAccent}${contactSection.titleTail}`,
+);
+check(
+  'the five field labels are the five the brief listed',
+  formFields.map((field) => field.label).join('|') ===
+    'Name|Email|Company or brand|Service required|Project description',
+  formFields.map((field) => field.label).join('|'),
+);
+expectCount(contactMarkup, 'channel rows', 'data-channel="', contactChannels.length);
+check(
+  'email, WhatsApp, LinkedIn and X are all offered',
+  ['email', 'whatsapp', 'linkedin', 'x'].every((id) => contactMarkup.includes(`data-channel="${id}"`)),
+);
+check(
+  'a channel prints the address, not just a brand name',
+  contactMarkup.includes(email) && contactMarkup.includes(phone),
+);
+check(
+  'the section answers the two questions a client asks first',
+  hireFacts.every((fact) => contactMarkup.includes(esc(fact.label)) && contactMarkup.includes(esc(fact.value))),
+);
+check(
+  'the section says what happens after the brief is written',
+  contactSection.whatNext.every((line) => contactMarkup.includes(escText(line))),
+);
+
+/* The form as rendered, before anyone has typed. */
+expectCount(contactMarkup, 'field controls', 'class="field', formFields.length);
+expectCount(contactMarkup, 'field labels', '<label', formFields.length);
+expectCount(contactMarkup, 'service options', '<option', serviceOptions.length + 1);
+expectCount(contactMarkup, 'primary action in the section', 'btn-base', 1);
+check(
+  'the select offers all five disciplines, by their real names',
+  serviceOptions.every((option) => contactMarkup.includes(`>${esc(option.label)}</option>`)),
+  serviceOptions.filter((option) => !contactMarkup.includes(`>${esc(option.label)}</option>`)).map((o) => o.label).join(', '),
+);
+check(
+  'the form states what pressing the button does',
+  contactMarkup.includes(escText(contactSection.form.intro)),
+);
+check(
+  'the form never claims a message was sent',
+  !/message (has been |was )?sent|thanks for your|submission received/i.test(contactMarkup),
+);
+check(
+  'the form still offers a way through without script',
+  contactMarkup.includes('<noscript>') && contactMarkup.includes(`href="mailto:${email}"`),
+);
+
+/* The rules themselves — the component renders them, so they must hold on their own. */
+const EMPTY = validateAll(initialValues);
+check(
+  'an empty brief fails on all five fields',
+  EMPTY.count === formFields.length && !EMPTY.ok,
+  `${EMPTY.count}: ${EMPTY.failed.join(', ')}`,
+);
+check('focus goes to the first field rather than the summary', EMPTY.first === formFields[0].name);
+check(
+  'the failure summary counts what actually failed',
+  failedSummary(EMPTY.count, contactSection.form.failed) === '5 fields need attention',
+  failedSummary(EMPTY.count, contactSection.form.failed),
+);
+check(
+  'one failure is worded as one',
+  failedSummary(1, contactSection.form.failed) === '1 field needs attention',
+);
+check(
+  'spaces are not an answer',
+  validateAll({ ...initialValues, name: '   ' }).errors.name === formFields[0].errors.required,
+);
+check(
+  'a half-written address is caught by format, not by presence',
+  validateAll({ ...initialValues, email: 'ada at brand' }).errors.email === formFields[1].errors.format,
+);
+check(
+  'a one-line brief is refused before anything is composed',
+  validateAll({ ...initialValues, message: 'Need help with Discord.' }).errors.message ===
+    formFields[4].errors.short,
+);
+check(
+  'a service the page does not offer is not accepted',
+  Boolean(validateAll({ ...initialValues, service: 'community-management' }).errors.service),
+);
+
+const COMPLETE = {
+  name: 'Ada Owner',
+  email: 'ada@brand.com',
+  company: 'Brand',
+  service: 'community-comms',
+  message: 'We run a Discord of about four thousand and need a weekly programme plus moderation cover.',
+};
+check('a complete brief passes', validateAll(COMPLETE).ok, JSON.stringify(validateAll(COMPLETE).errors));
+
+const draft = draftFor(COMPLETE);
+check('the draft is addressed to the inbox the page prints', draft.to === email);
+check(
+  'the subject names the discipline and the brand',
+  draft.subject === 'Community & Communications — Brand',
+  draft.subject,
+);
+check('the description leads, because that is what gets read', draft.body.startsWith(COMPLETE.message));
+check(
+  'the four short answers travel as a signature block',
+  ['Name:', 'Email:', 'Company or brand:', 'Service required:'].every((line) => draft.body.includes(line)),
+);
+const draftHref = mailtoFor(COMPLETE);
+check(
+  'the mailto carries the subject and the whole body',
+  draftHref.startsWith(`mailto:${email}?subject=`) && draftHref.includes('&body='),
+  draftHref.slice(0, 90),
+);
+
+/* Copy that would otherwise break out of the attribute or end the query early. */
+const TRICKY = {
+  ...COMPLETE,
+  company: 'Salt & Light',
+  message: 'We need A & B — 40% more reach, two threads a week, and moderation that holds up across Discord "and" X.',
+};
+const trickyHref = mailtoFor(TRICKY);
+check(
+  'an ampersand in the brief is escaped, never passed as a separator',
+  (trickyHref.match(/&/g) ?? []).length === 1,
+  trickyHref,
+);
+check('no quote or line break survives raw in the href', /^[^"'\r\n]*$/.test(trickyHref), trickyHref.slice(0, 90));
+
+/* ── The footer: an index back into the page, not a second nav ──────────────── */
+const footerMarkup = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+check(`the footer renders (${footerMarkup.length} chars)`, footerMarkup.length > 0);
+check('the footer does not clone the header nav', !footerMarkup.includes('class="nav-link'));
+check('the footer adds no primary action', !footerMarkup.includes('btn-base'));
+expectCount(footerMarkup, 'social marks', 'transition-colors hover:text-accent', footerSocials.length);
+expectCount(footerMarkup, 'link columns', '<nav aria-label=', 4);
+check(
+  'the colophon carries its own line, four titled columns and one route to the form',
+  footerMarkup.includes(escText(footer.standfirst)) &&
+    Object.values(footer.columns).every((title) => footerMarkup.includes(`>${title}</h3>`)) &&
+    footerMarkup.includes(escText(footer.cta)) &&
+    footerMarkup.includes(escText(footer.backToTop)),
+);
+check(
+  'the footer reaches every section the nav and the page list carry',
+  [...navLinks, ...pageSections].every(
+    (link) => footerMarkup.includes(`href="${link.href}"`) && html.includes(`id="${link.id}"`),
+  ),
+);
+check(
+  'the five disciplines deep-link into the Services index',
+  serviceGroups.every(
+    (group) =>
+      footerMarkup.includes(`href="#service-${group.id}"`) && html.includes(`id="service-${group.id}"`),
+  ),
+);
+check(
+  'the four channels are repeated where the page ends',
+  contactChannels.every((channel) => footerMarkup.includes(`href="${channel.href}"`)),
+);
+const footerAnchors = [...new Set([...footerMarkup.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]))];
+const missingTargets = footerAnchors.filter((id) => !html.includes(`id="${id}"`));
+check(
+  `every footer anchor resolves to a real id (${missingTargets.join(', ')})`,
+  missingTargets.length === 0,
+);
+
 /* ── Landmarks, ARIA and SEO files (Phase 6) ────────────────────── */
 const sections = [...html.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
-check(`${sections.length} page sections rendered`, sections.length === 9, `got ${sections.length}`);
+check(`${sections.length} page sections rendered`, sections.length === 12, `got ${sections.length}`);
 // Hero is left unnamed on purpose: its <h1> already names the top of the document.
 check(
   'every other section is a named landmark',
@@ -282,10 +1276,160 @@ check(
 );
 check('lightbox is a modal dialog with a caption', lb(0).includes('aria-modal="true"'));
 check(
-  `portal shim applied to both overlays (${[...shimmed].join(', ')})`,
-  shimmed.size === 2,
+  `portal shim applied to all three overlays (${[...shimmed].join(', ')})`,
+  shimmed.size === 3,
 );
 check('lightbox caption comes from alt text', lb(0).includes(lightboxItems[0].alt));
+
+/* ── The project spread (Work detail view) ────────────────────── */
+const { default: ProjectDetail } = await server.ssrLoadModule('/src/components/portfolio/ProjectDetail.jsx');
+const detail = (project) =>
+  renderToStaticMarkup(
+    React.createElement(ProjectDetail, {
+      project,
+      position: 0,
+      total: projects.length,
+      onClose: noop,
+      onStep: noop,
+      onZoom: noop,
+      onOpenArchive: noop,
+    }),
+  );
+
+check(
+  'every project opens a spread',
+  projects.every((project) => detail(project).includes('aria-modal="true"')),
+);
+
+const laos = projects.find((project) => project.id === 'laos-network');
+const laosSpread = detail(laos);
+check('the spread is a dark surface, not a restyled card', laosSpread.includes('data-surface="dark"'));
+check(
+  'the spread is named by the heading it owns',
+  laosSpread.includes(`aria-labelledby="project-${laos.id}-title"`) &&
+    laosSpread.includes(`<h3 id="project-${laos.id}-title"`),
+);
+check(
+  'the dossier states role, period and platforms',
+  [
+    portfolioLabels.role,
+    portfolioLabels.period,
+    portfolioLabels.platforms,
+    laos.role,
+    laos.period,
+    laos.platforms,
+  ].every((text) => laosSpread.includes(esc(text))),
+);
+check(
+  'responsibilities and deliverables print in full',
+  [...laos.responsibilities, ...laos.deliverables].every((line) => laosSpread.includes(esc(line))) &&
+    laosSpread.includes(esc(portfolioLabels.responsibilities)) &&
+    laosSpread.includes(esc(portfolioLabels.deliverables)),
+);
+check(
+  'results print as numerals with their labels',
+  laos.results.every((result) => laosSpread.includes(esc(result.num)) && laosSpread.includes(esc(result.label))),
+);
+check(
+  'the lead plate is the full derivative and the strip points at the shared lightbox',
+  laosSpread.includes(laos.media[0].full) && laosSpread.includes('View full size:'),
+);
+check(
+  'the animated piece is labelled as motion inside the spread',
+  laosSpread.includes(portfolioLabels.motion) &&
+    laosSpread.includes(laos.media.find((item) => item.kind === 'motion').src),
+);
+check(
+  'a case study hands off to the galleries it belongs to',
+  laos.archives.every((id) => laosSpread.includes(esc(galleries.find((g) => g.id === id).trigger))) &&
+    laosSpread.includes(portfolioLabels.archive),
+);
+check('the client who praised the work is quoted once', count(laosSpread, '<blockquote') === 1);
+check(
+  'stepping and closing are offered as labelled controls',
+  ['aria-label="Previous project"', 'aria-label="Next project"', `aria-label="${portfolioLabels.close}"`].every(
+    (label) => laosSpread.includes(label),
+  ),
+);
+const spreadImgs = [...laosSpread.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+check(
+  `${spreadImgs.length} images in the spread, every one described and sized`,
+  spreadImgs.length > 1 &&
+    spreadImgs.every(
+      (tag) => /\balt="[^"]*"/.test(tag) && /\bwidth="\d+"/.test(tag) && /\bheight="\d+"/.test(tag),
+    ),
+);
+check(
+  'a spread mounts no gallery thumbs of its own',
+  !laosSpread.includes('Enlarge:'),
+);
+check(
+  'nothing unresolved reaches a spread',
+  ['undefined', 'NaN', '[object Object]'].every((bad) => !laosSpread.includes(bad)),
+);
+
+const dinari = projects.find((project) => project.id === 'dinari');
+const dinariSpread = detail(dinari);
+check(
+  'a project with no exported files shows its own mark, not another client\'s design',
+  dinariSpread.includes(dinari.logo) && !dinariSpread.includes('/media/'),
+);
+check(
+  'the unmeasured projects say so instead of showing a figure',
+  projects
+    .filter((project) => project.results.length === 0)
+    .every((project) => detail(project).includes('no number is claimed here')),
+);
+check(
+  'three case studies carry a testimonial, and no others invent one',
+  projects.filter((project) => detail(project).includes('<blockquote')).length === testimonials.length,
+);
+
+/* ── The filters really filter ─────────────────────────────────────
+   `Work` is rendered at several filter values, because a portfolio whose chips
+   only change their own colour would pass every markup assertion above. */
+const { default: WorkSection } = await server.ssrLoadModule('/src/components/sections/Work.jsx');
+const filtered = (filter) =>
+  renderToStaticMarkup(
+    React.createElement(WorkSection, { filter, onFilterChange: noop, onOpen: noop }),
+  );
+
+check(
+  'unfiltered shows every project, filtered shows only its own',
+  categories.every((category) => {
+    const markup = filtered(category.id);
+    const tiles = count(markup, 'data-project="');
+    const shown = projects.filter((project) => !project.categories.includes(category.id));
+    return (
+      tiles === countFor(category.id) &&
+      projectsIn(category.id).every((project) => markup.includes(`data-project="${project.id}"`)) &&
+      (tiles === projects.length || shown.every((project) => !markup.includes(`data-project="${project.id}"`)))
+    );
+  }) && count(filtered(null), 'data-project="') === projects.length,
+);
+check(
+  'exactly one chip reads as pressed at a time',
+  [null, ...categories.map((category) => category.id)].every(
+    (filter) => count(filtered(filter), 'aria-pressed="true"') === 1,
+  ),
+);
+check(
+  'a discipline with no case study explains itself instead of showing an empty grid',
+  uncatalogued.every((category) => {
+    const markup = filtered(category.id);
+    return (
+      count(markup, 'data-project="') === 0 &&
+      markup.includes(esc(portfolioSection.uncataloguedBody)) &&
+      markup.includes(esc(portfolioLabels.uncatalogued)) &&
+      markup.includes(esc(category.name)) &&
+      markup.includes('href="#contact"')
+    );
+  }),
+);
+check(
+  'the video discipline has exactly one real motion piece',
+  countFor('video') === 1 && count(filtered('video'), 'Motion') === 1,
+);
 
 await server.close();
 if (!hadDocument) delete globalThis.document;
@@ -409,7 +1553,7 @@ if (existsSync(dist)) {
     const ratio = contrast(f, b);
     check(`${label} ≥ ${min}:1 (${ratio.toFixed(2)}:1)`, ratio >= min);
   });
-  // `faint` is documented as placeholder/decoration only — the large-text floor.
+  // `faint` is documented as placeholder text only — the large-text floor.
   const faintHex = hexOf('faint');
   const pageHex = hexOf('page');
   check('--color-faint and --color-page resolve to hex', Boolean(faintHex && pageHex), `${faintHex} / ${pageHex}`);
@@ -421,9 +1565,9 @@ if (existsSync(dist)) {
   check('--font-sans is DM Sans', /--font-sans:[^;]*DM Sans Variable/.test(css));
   check('--font-display keeps a serif fallback', /--font-display:[^;]*Georgia/.test(css));
   [
-    '--text-display-1', '--text-display-2', '--text-display-3', '--text-display-4', '--text-display-5',
-    '--text-title', '--text-lede', '--text-body', '--text-small', '--text-metric', '--text-eyebrow',
-    '--text-nav', '--text-label', '--text-label-xs',
+    '--text-hero', '--text-display-1', '--text-display-2', '--text-display-3', '--text-display-4',
+    '--text-display-5', '--text-title', '--text-lede', '--text-body', '--text-small',
+    '--text-metric', '--text-eyebrow', '--text-nav', '--text-label', '--text-label-xs',
   ].forEach((name) => check(`type ramp ${name} survives`, css.includes(`${name}:`)));
   check('the eyebrow ramp carries editorial tracking', /--text-eyebrow--letter-spacing:\.3em/.test(css));
   const fonts = readdirSync(path.join(dist, 'assets')).filter((name) => name.endsWith('.woff2'));
@@ -433,7 +1577,7 @@ if (existsSync(dist)) {
   check('no webfont CDN request in the CSS', !css.includes('fonts.googleapis'));
 
   /* ── Rhythm, radius, elevation ───────────────────────────────────── */
-  ['--gutter', '--pad-block', '--nav-h', '--measure', '--flow-section', '--container-shell', '--container-wide', '--container-mid', '--si-top', '--si-bottom', '--si-left', '--si-right'].forEach(
+  ['--gutter', '--pad-block', '--nav-h', '--measure', '--measure-hero', '--flow-section', '--container-shell', '--container-wide', '--container-mid', '--si-top', '--si-bottom', '--si-left', '--si-right'].forEach(
     (name) => check(`layout var ${name} is defined`, css.includes(`${name}:`)),
   );
   // Rule 5: barely a corner. Only pills are round, because they are circles.
@@ -446,9 +1590,10 @@ if (existsSync(dist)) {
 
   /* ── Compiled primitives ─────────────────────────────────────────── */
   [
-    'section-pad', 'section-flow', 'measure', 'panel', 'lift', 'frame', 'photo-scrim', 'display',
-    'eyebrow', 'label-caps', 'lede', 'body-copy', 'hairline', 'btn-base', 'btn-solid', 'btn-outline',
-    'icon-btn', 'field', 'hero-shell', 'lb-frame',
+    'section-pad', 'section-flow', 'measure', 'measure-hero', 'panel', 'lift', 'frame', 'photo-scrim',
+    'display', 'eyebrow', 'label-caps', 'lede', 'lede-hero', 'body-copy', 'hairline', 'btn-base',
+    'btn-solid', 'btn-outline', 'btn-invert', 'btn-ghost', 'icon-btn', 'field', 'hero-shell', 'lb-frame',
+    'index-numeral', 'plate', 'tick-item', 'chip', 'shot-frame', 'field-invalid',
   ].forEach((name) => check(`utility .${name} compiles`, new RegExp(`\\.${name}\\{`).test(css)));
   // Dark surfaces remap the roles once, instead of every component restyling itself.
   check(
@@ -457,7 +1602,8 @@ if (existsSync(dist)) {
   );
 
   // The dark-surface remap replaces what would otherwise be a colour class on every
-  // child of a dark section: three surfaces opt in, and nothing else may.
+  // child of a dark section: five surfaces opt in (the hero and the impact band,
+  // plus the three overlays), and nothing else may.
   const srcFiles = [];
   const walkSrc = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -470,7 +1616,7 @@ if (existsSync(dist)) {
   const darkFiles = srcFiles.filter((file) => readFileSync(file, 'utf8').includes('data-surface="dark"'));
   check(
     `dark surfaces declared (${darkFiles.map((f) => path.basename(f)).join(', ')})`,
-    darkFiles.length === 3,
+    darkFiles.length === 5,
   );
   // Rule 8 + the token contract: components reference roles, never raw colour.
   const offenders = srcFiles
@@ -480,11 +1626,131 @@ if (existsSync(dist)) {
     `no colour literals in components${offenders.length ? ` — ${offenders.map((f) => path.basename(f)).join(', ')}` : ''}`,
     offenders.length === 0,
   );
+  // `--color-faint` is 3.6:1 and belongs to `input::placeholder` alone, so no rendered
+  // copy may be set in it. Anything a reader has to decode gets a tone that passes AA.
+  const faintUsers = srcFiles
+    .filter((file) => readFileSync(file, 'utf8').includes('text-faint'))
+    .map((file) => path.basename(file));
+  check(
+    `no component sets copy in --color-faint${faintUsers.length ? ` — ${faintUsers.join(', ')}` : ''}`,
+    faintUsers.length === 0,
+  );
+
+  /* ── The animation system ────────────────────────────────────────────────
+     One vocabulary (src/utils/motion.js), one reveal component (ui/Enter), one
+     reduced-motion answer for each half of the system. These hold the line that the
+     rebuild drew: before it the page carried three parallel mechanisms — a CSS
+     `.reveal` on a shared observer, a Framer `Enter`, and a hero that timed itself —
+     and a fourth mechanism is still one too many.
+     -------------------------------------------------------------------- */
+  const readSrc = (rel) => readFileSync(path.join(root, 'src', ...rel.split('/')), 'utf8');
+  const motionSrc = readSrc('utils/motion.js');
+  const enterSrc = readSrc('components/ui/Enter.jsx');
+  const heroSrc = readSrc('components/sections/Hero.jsx');
+  const navSrc = readSrc('components/layout/Navbar.jsx');
+  const buttonSrc = readSrc('components/ui/Button.jsx');
+  const appSrc = readSrc('App.jsx');
+  const parallaxSrc = readSrc('hooks/useParallax.js');
+  const styleSrc = {
+    motion: readSrc('styles/motion.css'),
+    chrome: readSrc('styles/chrome.css'),
+    utilities: readSrc('styles/utilities.css'),
+  };
+  const bodies = srcFiles.map((file) => [file, readFileSync(file, 'utf8')]);
+  const namedBy = (test) => bodies.filter(test).map(([file]) => path.basename(file));
+  const mentions = (needle) => namedBy(([, text]) => text.includes(needle));
+
+  // The old mechanism is deleted, not merely unused.
+  check(
+    `no second reveal system survives${mentions('useReveal').length ? ` — ${mentions('useReveal').join(', ')}` : ''}`,
+    mentions('useReveal').length === 0 && mentions('ui/Reveal').length === 0,
+  );
+  check('the CSS .reveal rules are gone', !/\.reveal\b/.test(styleSrc.motion));
+  check(
+    'Enter, EnterGroup and EnterItem are the whole reveal API',
+    ['export function Enter(', 'export function EnterGroup(', 'export function EnterItem('].every((needle) => enterSrc.includes(needle)),
+  );
+
+  // One curve, one duration set, spelled nowhere else in the tree.
+  check('EASE is declared once, in utils/motion', (motionSrc.match(/export const EASE = /g) || []).length === 1);
+  check(
+    `no file spells its own bezier${mentions('ease: [').length ? ` — ${mentions('ease: [').join(', ')}` : ''}`,
+    mentions('ease: [').length === 0,
+  );
+  const literalDuration = namedBy(([, text]) => /duration:\s*[\d.]/.test(text));
+  check(
+    `no transition names a duration literal${literalDuration.length ? ` — ${literalDuration.join(', ')}` : ''}`,
+    literalDuration.length === 0,
+  );
+  const uncurved = namedBy(([, text]) =>
+    text.split('\n').some((line) => line.includes('duration: DUR.') && !line.includes('ease: EASE')),
+  );
+  check(
+    `every DUR transition carries EASE${uncurved.length ? ` — ${uncurved.join(', ')}` : ''}`,
+    uncurved.length === 0,
+  );
+
+  // A reveal fires once. Anything that replays on every scroll is noise, not design.
+  check('view() is once-and-done', /export const view = [\s\S]{0,120}once: true/.test(motionSrc));
+  const reveals = bodies.reduce((n, [, text]) => n + count(text, 'whileInView'), 0);
+  const policies = bodies.reduce((n, [, text]) => n + count(text, 'viewport={view('), 0);
+  check(
+    `every reveal declares its viewport policy (${reveals} reveals, ${policies} policies)`,
+    reveals === policies && reveals >= 3,
+  );
+
+  // Opacity, transform and clip-path only: nothing here can shift layout.
+  const displacing = namedBy(([, text]) =>
+    /(initial|animate|exit|whileInView|whileHover|whileTap)=\{\{[^}]*\b(width|height|margin|padding|top|left|right|bottom):/.test(text),
+  );
+  check(
+    `no animation touches a layout property${displacing.length ? ` — ${displacing.join(', ')}` : ''}`,
+    displacing.length === 0,
+  );
+
+  // One scroll listener for the whole page; the rest observes, and one value drifts.
+  const scrollers = mentions("addEventListener('scroll'");
+  check(
+    `one scroll listener serves the page${scrollers.length ? ` — ${scrollers.join(', ')}` : ''}`,
+    scrollers.length === 1,
+  );
+  check('the parallax rides Framer\u2019s shared scroll value', parallaxSrc.includes('useScroll(') && parallaxSrc.includes('useMotionValue(0)'));
+  check('the parallax is gated on reduced motion and on touch', parallaxSrc.includes('usePrefersReducedMotion') && parallaxSrc.includes('useFinePointer'));
+  check('the hero separates on two transforms only', heroSrc.includes('useParallax(') && count(heroSrc, 'useTransform(') === 2);
+
+  // Reduced motion: Framer once for the tree, this block for the CSS half.
+  check(
+    'MotionConfig still answers for the whole tree',
+    appSrc.includes('reducedMotion="user"') && /transition=\{\{ duration: DUR\.enter, ease: EASE \}\}/.test(appSrc),
+  );
+  const reduceBlock = styleSrc.motion.slice(styleSrc.motion.indexOf('@media (prefers-reduced-motion: reduce)'));
+  [
+    'scroll-behavior', '.marquee-track', '.cursor-ring', '.nav-shell', '.btn-base:hover',
+    '.btn-base:active', '.lift:hover', '.shot-frame:hover img', '.hero-media-inner',
+    '.nav-panel', '.nav-backdrop',
+  ].forEach((needle) => check(`reduced motion still stills ${needle}`, reduceBlock.includes(needle)));
+  check('nothing hidden by reduced motion stays hidden', !/\bdisplay:\s*none|visibility:\s*hidden/.test(reduceBlock));
+  check(
+    'the no-JS gate lifts every baked start',
+    /html:not\(\[data-js='true'\]\)\s*\[data-anim\]/.test(styleSrc.motion) && enterSrc.includes('data-anim=""'),
+  );
+
+  // Nav, hero and controls.
+  check('the current section is marked by a travelling line', navSrc.includes('layoutId="nav-active-line"') && css.includes('.nav-active-line{'));
+  check('the CSS hairline steps down for it', /\.nav-link\.is-active::after\s*\{\s*content:\s*none/.test(styleSrc.chrome));
+  check('the mobile panel staggers behind the door', navSrc.includes('staggerChildren') && navSrc.includes('armed && !desktop'));
+  check('the hero staggers rather than delays', heroSrc.includes('group({') && heroSrc.includes('staggerChildren'));
+  check('the photograph opens on a wipe', heroSrc.includes('variants={WIPE}'));
+  const pressed = count(styleSrc.utilities, '&:active');
+  check(`three controls answer a press in CSS (${pressed})`, pressed === 3);
+  check('the real actions answer a tap in Framer', buttonSrc.includes('{...PRESS}'));
 
   // Tailwind v4 writes `max-[Npx]` as `not all and (min-width:Npx)`, so the widths are
-  // matched against every @media condition instead of a single spelling.
+  // matched against every @media condition instead of a single spelling. The 1280 stage
+  // left the stylesheet with the old three-column work grid: the portfolio now breaks at
+  // 620 and 992, which is every width the page actually needs.
   const mediaQueries = [...css.matchAll(/@media[^{]*/g)].map((m) => m[0].trim());
-  [480, 560, 600, 620, 767, 768, 960, 992, 1180, 1200, 1280].forEach((width) => {
+  [480, 560, 600, 620, 767, 768, 960, 992, 1180, 1200].forEach((width) => {
     const atMedia = (query) => query.indexOf('@media') === 0 && query.includes(`${width}px)`);
     check(`breakpoint ${width}px`, mediaQueries.some(atMedia));
   });
@@ -511,11 +1777,23 @@ if (existsSync(dist)) {
   check('dist/robots.txt still points at the sitemap', readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes('Sitemap: '));
   check('gallery webp masters are copied', existsSync(path.join(dist, 'media/laos-designs/full/laos-roadmap.webp')));
   check('the CV is reachable at its ASCII path', existsSync(path.join(dist, 'cv/eshiet-ekemini-cv.pdf')));
+  check(
+    'the built CV is the same file the section describes',
+    existsSync(path.join(dist, ...cvFile.url.split('/').filter(Boolean))) &&
+      readFileSync(path.join(dist, ...cvFile.url.split('/').filter(Boolean))).length === cvFile.bytes,
+  );
   const built = readFileSync(path.join(dist, 'index.html'), 'utf8');
   // The pre-boot paint has to agree with the tokens, or the shell flashes the wrong colour.
   check('theme-color is the page token', built.includes('content="#f4f0e9"'));
   const paint = (built.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1].replace(/\s+/g, '');
-  check(`inline paint matches the tokens (${paint})`, /html\{.*background:#f4f0e9.*\}/.test(paint) && paint.includes('color:#292725'));
+  // Ivory page, ink first screen: the pre-boot band has to agree with the tokens.
+  check(
+    `inline paint matches the tokens (${paint})`,
+    paint.includes('background-color:#f4f0e9') &&
+      paint.includes('background-image:linear-gradient(#292725,#292725)') &&
+      paint.includes('background-size:100%100vh') &&
+      paint.includes('color:#292725'),
+  );
   check('the favicon uses the palette, not neon', built.includes("fill='%2339322f'") && built.includes("fill='%23d5c6b9'"));
   check('no webfont CDN request in the shell', !built.includes('fonts.googleapis'));
   check('no %20 media URL in the built shell', !built.includes('%20'));

@@ -1,72 +1,188 @@
+import { useRef } from 'react';
 import { ArrowRight, Download } from 'lucide-react';
-import Reveal from '../ui/Reveal';
+import { motion, useTransform } from 'framer-motion';
 import Button from '../ui/Button';
-import BrandIcon from '../ui/BrandIcon';
 import Container from '../ui/Container';
-import Typewriter from '../ui/Typewriter';
 import HeroMetrics from './HeroMetrics';
-import ProfileCard from './ProfileCard';
-import { hero } from '../../data/site';
-import { cvUrl, whatsappUrl } from '../../data/links';
+import { useParallax } from '../../hooks/useParallax';
+import { NUDGE, RISE, WIPE, group, mountRise } from '../../utils/motion';
+import { hero, site } from '../../data/site';
+import { cvUrl } from '../../data/links';
+import { cvFile } from '../../data/cv';
+import { profile } from '../../data/galleries';
+
+/* ── The first screen, in one sequence ────────────────────────────────────
+   Three groups, three start times, and no movement the rest of the page has not
+   already used: the rail arrives on `NUDGE`, the type and the actions on `RISE`, the
+   photograph on `WIPE` — the same three variants every section reveals with. What is
+   peculiar to the first screen is only the cadence, because nothing here is waiting
+   for a scroll to tell it when to start.
+
+   The rail comes first because it is how you leave, the photograph opens underneath
+   everything, and the column of type follows at its own pace. Every number below is
+   a stagger, so adding a fifth line to the headline costs no new delay anywhere.
+   ------------------------------------------------------------------------- */
+
+/** Rail, then the type column. The résumé waits for both. */
+const RAIL = group({ step: 0.1, delay: 0.2 });
+const STORY = group({ step: 0.11, delay: 0.44 });
+
+/** The headline reveals a line at a time — it reads as typesetting, not as a wipe. */
+const HEADLINE = {
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.11 } },
+};
 
 /**
- * Full-height opener: ambient noise + glow layers, the two-line typewriter
- * headline, three CTAs, the count-up metrics and the portrait card.
+ * The first screen is the portrait, not a layout that contains a portrait.
  *
- * The entrance uses the same staggered `Reveal` cascade as every other block:
- * it keeps the server-rendered markup fully readable (a Framer Motion `initial`
- * would bake `opacity: 0` into the HTML) and inherits the reduced-motion opt-out.
+ * One full-viewport photograph, graded and scrimmed in motion.css, with the
+ * wordmark and two routes above it and the figures below it. Type is set in the
+ * serif, in ivory, and overlaps the photograph's quiet left third — the face
+ * stays uncovered because the horizontal scrim dies out before the centre.
+ *
+ * Colour comes from `data-surface="dark"` alone: the roles flip for the whole
+ * subtree, so nothing in here names a swatch. Motion is Framer-driven, and
+ * `data-anim` lets motion.css lift the baked `initial` opacity for
+ * visitors without script (see the note in motion.css).
  */
 export function Hero() {
+  const ref = useRef(null);
+  // The photograph trails, the copy leads: the screen separates as it leaves.
+  // Pinned to 0 on touch and under reduced motion (see hooks/useParallax).
+  const drift = useParallax(ref);
+  const mediaY = useTransform(drift, [0, 1], ['0%', '7%']);
+  const copyY = useTransform(drift, [0, 1], ['0%', '-5%']);
+
   return (
     <section
       id="hero"
-      className="hero-shell shell-pad relative flex items-center overflow-hidden pt-[calc(var(--nav-h)_+_1.8rem_+_var(--si-top))] pb-[calc(var(--pad-block)_*_0.55)] max-[767px]:min-h-0 max-[767px]:pt-[calc(var(--nav-h)_+_2.2rem_+_var(--si-top))] max-[767px]:pb-14 landscape-short:min-h-0 landscape-short:pt-[calc(var(--nav-h)_+_1.6rem_+_var(--si-top))] landscape-short:pb-10"
+      ref={ref}
+      data-surface="dark"
+      className="hero-shell shell-pad relative isolate grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden pt-[calc(1.6rem_+_var(--si-top))] pb-[calc(2rem_+_var(--si-bottom))] max-[767px]:pt-[calc(1.15rem_+_var(--si-top))] max-[767px]:pb-[calc(1.5rem_+_var(--si-bottom))] landscape-short:min-h-0"
     >
+      <div className="hero-media">
+        <motion.div
+          data-anim=""
+          className="hero-media-inner absolute inset-0"
+          variants={WIPE}
+          initial="hidden"
+          animate="shown"
+          style={{ y: mediaY }}
+        >
+          <picture>
+            <source srcSet={profile.webp} type="image/webp" />
+            <img
+              src={profile.jpg}
+              alt={profile.alt}
+              width={profile.width}
+              height={profile.height}
+              fetchPriority="high"
+              decoding="async"
+              className="hero-img block h-full w-full object-cover"
+            />
+          </picture>
+        </motion.div>
+      </div>
+      <div className="hero-grade" aria-hidden="true" />
+      <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-noise" aria-hidden="true" />
-      <div className="hero-glow" aria-hidden="true" />
-      <div className="hero-glow2" aria-hidden="true" />
 
+      {/* 1 — the rail. Three elements, nothing else, arriving in order. */}
       <Container
-        width="wide"
-        className="relative flex items-center gap-[clamp(2rem,4.5vw,4.5rem)] max-[960px]:flex-col max-[960px]:text-center"
+        as={motion.nav}
+        aria-label="Portfolio"
+        variants={RAIL}
+        initial="hidden"
+        animate="shown"
+        className="hero-rail"
       >
-        <div className="min-w-0 flex-1">
-          <Reveal
-            as="h1"
-            className="text-display-1 mb-[1.6rem] max-[480px]:text-display-2 landscape-short:text-[clamp(2rem,9vh,3.2rem)]"
-          >
-            <Typewriter line1={hero.line1} line2={hero.line2} />
-          </Reveal>
+        {/* The wordmark is a label, not a route: it would only scroll back to the
+           screen the reader is already standing on. */}
+        <motion.span
+          variants={NUDGE}
+          data-anim=""
+          className="hero-rail-brand display text-[1.5rem] leading-none tracking-[0.01em] text-on-dark"
+        >
+          {site.brand}
+        </motion.span>
+        <motion.a
+          variants={NUDGE}
+          data-anim=""
+          className="hero-rail-link justify-self-center max-[767px]:hidden"
+          href="#about"
+        >
+          {hero.rail.learn}
+        </motion.a>
+        <motion.a
+          variants={NUDGE}
+          data-anim=""
+          className="hero-rail-link justify-self-end"
+          href="#content"
+        >
+          {hero.rail.social}
+        </motion.a>
+      </Container>
 
-          <Reveal
-            as="p"
-            className="lede mb-[2.6rem] max-w-[520px] font-medium max-[960px]:mx-auto max-[480px]:mb-[1.8rem] max-[480px]:text-body max-[480px]:leading-[1.7] landscape-short:mb-6 landscape-short:leading-[1.65]"
-          >
+      {/* 2 — headline, intro, the two actions. One group, three movements. */}
+      <Container
+        as={motion.div}
+        width="shell"
+        style={{ y: copyY }}
+        className="relative z-[3] flex items-start pt-[clamp(1.75rem,11vh,7.5rem)] max-[767px]:items-end max-[767px]:pt-[clamp(1.5rem,7vh,3rem)]"
+      >
+        <motion.div variants={STORY} initial="hidden" animate="shown" className="min-w-0">
+          <motion.h1 variants={HEADLINE} className="display text-hero max-w-[min(100%,46rem)] text-on-dark">
+            {hero.lines.map((line) => (
+              <motion.span key={line} variants={RISE} data-anim="" className="block">
+                {line}
+              </motion.span>
+            ))}
+            {/* base.css sets `h1 em` — italic serif, never a colour swap. */}
+            <motion.span variants={RISE} data-anim="" className="block">
+              <em>{hero.accent}</em>
+              {hero.tail}
+            </motion.span>
+          </motion.h1>
+
+          <motion.p data-anim="" variants={RISE} className="lede-hero measure-hero mt-[clamp(1.15rem,3vh,1.9rem)]">
             {hero.desc}
-          </Reveal>
+          </motion.p>
 
-          <Reveal className="flex flex-wrap gap-4 max-[960px]:justify-center max-[480px]:w-full max-[480px]:flex-col max-[480px]:gap-[0.8rem]">
-            <Button href="#work">
+          <motion.div
+            data-anim=""
+            variants={RISE}
+            className="mt-[clamp(1.6rem,4.5vh,2.9rem)] flex flex-wrap items-center gap-x-4 gap-y-3 max-[480px]:flex-col max-[480px]:items-stretch"
+          >
+            <Button variant="invert" href="#work">
               {hero.workLabel}
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
-            <Button variant="outline" href={whatsappUrl} external>
-              <BrandIcon name="whatsapp" size={16} />
+            <Button variant="ghost" href="#contact">
               {hero.contactLabel}
             </Button>
-            <Button variant="outline" href={cvUrl} external>
-              <Download size={16} aria-hidden="true" />
-              {hero.cvLabel}
-            </Button>
-          </Reveal>
+          </motion.div>
+        </motion.div>
+      </Container>
 
-          <HeroMetrics />
-        </div>
-
-        <div className="hero-bloom relative min-w-0 max-[960px]:w-full max-[960px]:basis-auto basis-[clamp(260px,32vw,400px)] grow-0">
-          <ProfileCard />
-        </div>
+      {/* 3 — the figures and the résumé, behind one hairline. */}
+      <Container
+        width="shell"
+        className="relative z-[3] flex flex-wrap items-end justify-between gap-x-[clamp(1.25rem,3vw,3rem)] gap-y-4 border-t border-line pt-[1.35rem]"
+      >
+        <HeroMetrics />
+        <motion.a
+          data-anim=""
+          {...mountRise(1.05, 12)}
+          href={cvUrl}
+          /* `download` makes it save instead of opening in the tab, and renames the
+             underscored file on disk to something a recruiter will recognise. */
+          download={cvFile.filename}
+          className="label-caps inline-flex items-center gap-[0.5rem] text-sand no-underline transition-colors duration-300 ease-editorial hover:text-on-dark"
+        >
+          {hero.cvLabel}
+          <Download size={13} aria-hidden="true" />
+        </motion.a>
       </Container>
     </section>
   );

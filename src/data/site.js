@@ -22,13 +22,29 @@ export const navLinks = [
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
+/**
+ * The first screen. Copy is sentence case throughout: `label-caps` and
+ * `.hero-rail-link` uppercase it visually, which keeps the accessible names a
+ * screen reader hears from being spelled out letter by letter.
+ */
 export const hero = {
-  line1: 'Community',
-  line2: 'Manager',
-  desc: 'I help brands build loyal, engaged communities from strategy and launch to daily management and growth. Turning audiences into advocates is what i do best.',
+  /** The rail's three elements: the wordmark, one way down, one way across. */
+  rail: {
+    learn: 'Learn more',
+    social: 'Social media & creative',
+  },
+  /**
+   * Set as three editorial lines. The break falls after the ampersand so the
+   * closing line is the longest and carries the italic — see `--text-hero`,
+   * which is sized so this measure cannot overflow its column.
+   */
+  lines: ['I Build Brands,', 'Create Content &'],
+  accent: 'Drive Digital Growth',
+  tail: '.',
+  desc: 'Helping businesses and digital brands build strong online identities, create engaging content, grow communities and execute impactful digital strategies.',
+  workLabel: 'Explore My Work',
+  contactLabel: 'Get In Touch',
   cvLabel: 'Download CV',
-  contactLabel: 'Get in Touch',
-  workLabel: 'See My Work',
 };
 
 export const heroMetrics = [
@@ -37,16 +53,54 @@ export const heroMetrics = [
   { target: 8, suffix: '+', label: 'Communities Managed' },
 ];
 
+/**
+ * The About feature. The heading is the name — a magazine opener — and the
+ * professional identity lives in `role`, the standfirst directly beneath it,
+ * because "About Me" says nothing a reader cannot guess from the URL.
+ */
 export const about = {
-  titleLead: 'About',
-  titleAccent: 'Me',
-  titleTail: '...',
+  titleLead: 'Ekemini',
+  titleAccent: 'Eshiet',
+  titleTail: '',
+  /** Set in the serif at display size; this is the introduction the section owes. */
+  role: 'Digital Marketing, Content & Growth Specialist',
+  since: 'Four years · SaaS, consumer apps, gaming and Web3',
+  /** The plate carries a caption rather than a repeated name-and-role block. */
+  caption: 'Eshiet Ekemini · Africa',
   /** `**bold**` spans are rendered as <strong> by ui/richText. */
   paragraphs: [
-    'Hi, I\'m **Eshiet Ekemini,** a community manager and growth strategist with **4 years of experience** building passionate, loyal communities for SaaS brands, consumer apps, gaming studios, and Web3 projects.',
-    'I believe community is the most powerful growth channel a brand can have. My approach centers on authentic engagement, structured programming, and data-backed decision-making, transforming passive audiences into vocal brand advocates.',
-    'From community platform selection and launch, to ambassador programs and cross-platform content calendars, I own the full community lifecycle and work as a true partner to the brands I serve.',
-    'Beyond community management, I also have experience building and maintaining websites and web applications. I help brands keep their websites updated, functional, and aligned with their goals while supporting their overall digital presence.',
+    'I build the parts of a brand that people actually touch: the strategy behind it, the content that carries it, the community that repeats it and the reporting that proves it worked.',
+    'Four years in, that has meant running daily social presence for tech and Web3 projects, designing campaign visuals and memes that travel on their own, moderating communities of up to **30,000 members**, and turning all of it into numbers a founder can read. My approach is authentic engagement, structured programming and data-backed decisions — audiences that passively follow become people who advocate.',
+    'I also build and maintain the websites around a community, so the campaign, the conversation and the landing page all say the same thing.',
+  ],
+  /** The biography's proof: six disciplines, set as a numbered index. */
+  factsTitle: 'The details',
+  experienceTitle: 'Where I work',
+  experience: [
+    {
+      title: 'Social Media Management',
+      note: 'Calendar, copy, design and publishing — plus the replies after it.',
+    },
+    {
+      title: 'Content Creation',
+      note: 'Explainers, infographics, memes and threads written for each platform.',
+    },
+    {
+      title: 'Community Management',
+      note: 'Onboarding, moderation, programming and conflict resolution at scale.',
+    },
+    {
+      title: 'Digital Marketing',
+      note: 'Campaigns measured against signups, onboards and retention — not likes.',
+    },
+    {
+      title: 'Brand Communications',
+      note: 'Voice, positioning and announcements kept consistent across channels.',
+    },
+    {
+      title: 'Growth Strategy',
+      note: 'Referral, ambassador and partnership programmes that compound.',
+    },
   ],
   facts: [
     { label: 'Location', value: 'Africa', icon: 'MapPin' },
@@ -72,16 +126,6 @@ export const skills = [
   'Crisis Management',
 ];
 
-export const aboutPills = [
-  'Community Management',
-  'Social Media Management',
-  'Content Creation',
-  'Ambassador Programs',
-  'Partnerships & Collaborations',
-  'Analytics & Reporting',
-  'Website & Community Platform Management Development',
-];
-
 export const platforms = [
   { name: 'Discord', level: 100 },
   { name: 'Telegram', level: 92 },
@@ -95,6 +139,11 @@ export const contentSection = {
   titleAccent: 'created',
   titleTail: '.',
   sub: 'A selection of 50+ explainers, infographics, and campaign visuals designed for LAOS Network and other projects.',
+  /** Bridges the six plates to the three archive triggers below them. */
+  archiveLead: 'Each plate above is a single file from one of those three archives — open a gallery to see the set it came from.',
+  /** Points the archive at the written cases, the way Work points at this archive. */
+  casesLead: 'The plan behind these — the objectives, how the work was run, what was reported afterwards — is written up in',
+  casesCta: 'five case studies',
 };
 
 export const impactSection = {
@@ -107,31 +156,47 @@ export const toolsSection = {
   titleLead: 'Platforms &',
   titleAccent: 'tools',
   titleTail: 'I use.',
+  sub: 'Where I work, and what I make the work with — each line saying how it can be checked.',
 };
 
 export const testimonialsSection = {
   titleLead: 'What clients',
   titleAccent: 'say',
   titleTail: '.',
+  sub: 'Unedited, and attached to the engagement each one is about.',
 };
 
-export const contactSection = {
-  titleLead: 'Let\'s build something',
-  titleAccent: 'together',
-  titleTail: '.',
-  paragraphs: [
-    'Whether you need a fractional community manager, want to launch a new community from scratch, or need help scaling an existing one, I\'d love to hear about your project.',
-    'I typically respond within 24 hours. Let\'s find out if we\'re a good fit.',
-  ],
-  form: {
-    heading: 'Send a message',
-    name: 'Your name',
-    email: 'Email address',
-    subject: 'Subject',
-    message: 'Tell me about your community',
-    submit: 'Open in Mail App',
-    note: 'This opens your mail app with the message ready to send — nothing is stored or sent automatically.',
+/**
+ * The sections below the fold that the top nav does not carry, in document order. The footer
+ * links these as "On this page"; every entry has to be a real `id` in the rendered markup,
+ * which is why the impact band is absent — it is a <section> with an `aria-labelledby` but no
+ * anchor target of its own.
+ */
+export const pageSections = [
+  { label: 'Experience', href: '#experience', id: 'experience' },
+  { label: 'Creative archive', href: '#content', id: 'content' },
+  { label: 'Case studies', href: '#cases', id: 'cases' },
+  { label: 'Tools', href: '#tools', id: 'tools' },
+  { label: 'Testimonials', href: '#testimonials', id: 'testimonials' },
+  { label: 'CV', href: '#cv', id: 'cv' },
+];
+
+/**
+ * The colophon. Four columns of the same weight, so it reads as an index back into the page
+ * rather than as a second nav; the social marks stay at the bottom with the copyright.
+ */
+export const footer = {
+  standfirst: 'Community, content and growth work for Web3 and consumer brands — planned, posted, moderated and reported back on.',
+  columns: {
+    navigate: 'Navigate',
+    page: 'On this page',
+    services: 'Services',
+    direct: 'Direct',
   },
+  social: 'Elsewhere',
+  backToTop: 'Back to top',
+  /** One text link, not a fourth button — the page already has four. */
+  cta: 'Have a project in mind? Start a brief',
 };
 
 export const lightboxAria = {
