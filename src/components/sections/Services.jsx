@@ -7,10 +7,14 @@ import { serviceGroups, servicesSection } from '../../data/services';
  * "Services I Offer." Set as a numbered index rather than a grid of
  * capability cards: four sections, each with a rule, a numeral, the discipline
  * stated in type alone and the roles it contains laid out as rows.
+ *
+ * It ends without the usual bottom padding: the experience timeline follows straight on
+ * and reads as further entries in the same ruled list, so the index hands over at its
+ * closing rule instead of leaving a section's worth of air above it.
  */
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-heading" className="section-pad">
+    <section id="services" aria-labelledby="services-heading" className="section-pad pb-0">
       <Container>
         <SectionHeading
           headingId="services-heading"

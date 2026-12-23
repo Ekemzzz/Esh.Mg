@@ -56,7 +56,11 @@ function CommissionRow({ row }) {
  */
 export function Experience({ onOpenProject, onOpenGallery }) {
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="section-pad">
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="section-pad pt-[clamp(1.9rem,3.5vw,3rem)]"
+    >
       <Container>
         {/* Nothing is printed here: the region still has to be named for a screen
             reader, and the rows below are h3s, so the outline still needs an h2. */}
@@ -64,7 +68,10 @@ export function Experience({ onOpenProject, onOpenGallery }) {
           Experience
         </h2>
 
-        <div className="section-flow">
+        {/* No `section-flow`: that gap belongs between a heading and its content, and
+            this section prints no heading. Services also ends flush, so the rows arrive
+            as one more entry in that index rather than as a new block below it. */}
+        <div>
           <p>
             <span className="eyebrow font-sans">{labels.datedLead}</span>
           </p>
