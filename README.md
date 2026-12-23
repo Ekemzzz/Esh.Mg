@@ -36,8 +36,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   description) that validates as it is left, composes the whole thing into one readable email and then
   *shows the draft it wrote* — no backend, no third-party quota. Four direct channels sit beside it:
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
-- **Skills marquee**, a numbered services index, an experience timeline set against a
-  half-year ruler, the filterable work portfolio and creative archive, impact numbers,
+- **Skills marquee**, a numbered services index, an experience timeline whose bars are
+  measured on a half-year grid, the filterable work portfolio and creative archive, impact numbers,
   a provenance-marked tools ledger and client testimonials tied back to their case files.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
@@ -50,8 +50,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | --- | --- |
 | Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
-| Services | Eleven roles set as five numbered disciplines — a type-only rail (numeral, title, one-line statement, sized to lead the group) beside ruled role rows listing the services and the projects each was done for |
-| Experience | The timeline: a half-year ruler built from the stated year ranges, seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a five-kind legend (contract · independent · membership — with formal employment and volunteer work named as absent), and a separate register for the four undated design commissions |
+| Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
+| Experience | The timeline, printed with no framing of its own: seven dated engagements each carrying organisation, role, duration, responsibilities and achievements, a bar derived from the stated years and the kind of engagement named in the gutter, then a separate register for the four undated design commissions |
 | Work | The portfolio: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
 | Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
 | Case Studies | Five written dossiers behind an attribution legend (community-wide · reported at the time · directly mine): results set large, the situation, objectives, challenges, strategy, an execution spine, tools, a dated LAOS production timeline built from the filenames, then the three comparisons the data supports — community scale, counted output, reported growth indexed to 100 |
@@ -60,7 +60,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each handing off to the case file for the engagement it describes |
 | CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
-| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the six sections below the fold, the five disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
+| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the six sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
 
@@ -257,7 +257,7 @@ section's `overflow: hidden`.
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
         ├── sections/              # one file per page section
         ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs
-        ├── experience/            # Experience, Engagement (the ruler, the bars, the rows)
+        ├── experience/            # Experience, Engagement (the bars, the rows)
         ├── portfolio/             # FilterBar, ProjectTile, ProjectDetail (the case-study spread)
         ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
         ├── ui/                    # Button, Container, Divider, Enter, SectionHeading,
@@ -342,9 +342,10 @@ Experience, Tools, Testimonials and the CV are held to the same rule — the sec
 anything the record does not. No timeline row may restate a role, period or duty differently from
 `projects.js`; every bar must be derived from the years written in the period rather than positioned
 by hand; every achievement figure must reach the page with its attribution tag; a case-study hand-off
-is only offered where a dossier exists, and must land on it. Because the record evidences only three
-of the five kinds of engagement, the suite asserts that the other two print as an em dash with a line
-explaining the absence, rather than disappearing. Every tool ledger row must carry an evidence tier
+is only offered where a dossier exists, and must land on it. The section no longer prints its own
+explanation of what a portfolio could contain, so the suite keeps that part in the data: the five
+kinds of engagement still total the whole record, every dated row names its kind, and nothing is
+claimed as employment or volunteering. Every tool ledger row must carry an evidence tier
 that the legend defines, and the legend may not explain a tier nothing claims — so a platform can be
 added but cannot be quietly asserted. The three testimonials are compared against the data word for
 word, and the CV section is checked against the file on disk: the same byte count, an intact
@@ -355,7 +356,7 @@ Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to pla
 everything a visitor has to actually read — including the Tools ledger's *Stated only* tier — carries
 an AA-passing tone and is distinguished typographically instead.
 The Hire Me section is checked against the brief word for word — the headline, the sentence under it,
-the five field labels in the order given, and all five disciplines present in the service select under
+the five field labels in the order given, and all four disciplines present in the service select under
 their real names. Because there is no server to interrogate, the form's rules are tested as the
 component runs them: an empty brief fails on all five fields and points at the first one, spaces do not
 count as an answer, `ada at brand` fails on format rather than presence, a one-line description is
@@ -364,7 +365,7 @@ refused, and a service value the page never offered is not accepted. A complete 
 break typed by the visitor can neither end the query early nor break out of the attribute. Nothing in
 the section's copy may claim a message was sent, and a `<noscript>` route has to survive without the
 form. The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
-every one of its in-page anchors — including the five discipline deep links — resolving to an `id` that
+every one of its in-page anchors — including the four discipline deep links — resolving to an `id` that
 is actually rendered.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.

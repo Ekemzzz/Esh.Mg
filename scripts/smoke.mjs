@@ -49,7 +49,6 @@ import {
   engagements,
   experienceSection,
   rulerSlots,
-  rulerTicks,
 } from '../src/data/experience.js';
 import {
   contactChannels,
@@ -501,21 +500,25 @@ check('the facts are a description list', aboutSection.includes('<dl') && aboutS
 expectCount(aboutSection, 'card panels in About', 'panel', 0);
 check(`${count(aboutSection, 'data-anim')} About elements opt into the no-JS override`, count(aboutSection, 'data-anim') >= 8);
 
-/* ── Services: five numbered disciplines, eleven roles ──────────── */
+/* ── Services: four numbered disciplines, nine roles ────────────── */
 const servicesSection = /<section id="services"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the Services section renders (${servicesSection.length} chars)`, servicesSection.length > 0);
 expectCount(servicesSection, 'disciplines', 'service-group', serviceGroups.length);
 expectCount(servicesSection, 'roles', 'service-role', serviceRoles.length);
 check(
-  'the eleven roles sit in five categories',
-  serviceGroups.length === 5 && serviceRoles.length === 11,
+  'the nine roles sit in four categories',
+  serviceGroups.length === 4 && serviceRoles.length === 9,
 );
-// The rail is type only: numeral, title, statement. Nothing may sit beside it.
+// The rail is type only: numeral and title, no plate and no statement. The count below
+// is what stops a removed statement from coming back as an empty paragraph.
 expectCount(servicesSection, 'images in the Services index', '<img', 0);
+const statedGroups = serviceGroups.filter((group) => group.statement);
 check(
-  'every discipline states its position',
-  serviceGroups.every((group) => servicesSection.includes(esc(group.statement))),
+  'every discipline that states a position renders it',
+  statedGroups.every((group) => servicesSection.includes(esc(group.statement))),
 );
+// A discipline without a statement must render no paragraph at all, not an empty one.
+expectCount(servicesSection, 'discipline statement paragraphs', 'max-w-[38ch]', statedGroups.length);
 check(
   'every discipline and role title renders',
   [
@@ -530,16 +533,30 @@ check(
 const withExamples = serviceRoles.filter((role) => role.examples?.length);
 check(`${withExamples.length} roles cite project examples`, withExamples.length >= 7);
 expectCount(servicesSection, 'project-example lines', 'Done for', withExamples.length);
+// Every citation has to resolve to a project the reader can click through to, except
+// the two that never were projects: `Cere` is the short form the index has always
+// used, and `Myself` is the UGC role's own channel — a body of work, not a client.
+const NON_PROJECT_CITATIONS = new Set(['Cere', 'Myself']);
 check(
   'cited examples are real projects or designs',
   withExamples
     .flatMap((role) => role.examples)
-    .every((name) => projects.some((project) => project.name.includes(name)) || name === 'Cere'),
+    .every(
+      (name) =>
+        NON_PROJECT_CITATIONS.has(name) || projects.some((project) => project.name.includes(name)),
+    ),
 );
 // Editorial index, not SaaS cards: no panels, no disc bullets, no icon tiles.
 expectCount(servicesSection, 'card panels in Services', 'panel', 0);
 check('no disc bullets in the index', !servicesSection.includes('list-disc'));
-check(`${count(servicesSection, 'data-anim')} Services elements opt into the no-JS override`, count(servicesSection, 'data-anim') >= 20);
+// One reveal per rail line (numeral, title, statement where a discipline has one), one
+// per role row, plus the heading and its rule. The sentence and link that closed the
+// index are gone, which is what took this total from 20 to 19.
+check(
+  `${count(servicesSection, 'data-anim')} Services elements opt into the no-JS override`,
+  count(servicesSection, 'data-anim') ===
+    serviceGroups.length * 2 + statedGroups.length + serviceRoles.length + 2,
+);
 
 /* ── The work index: filters, rhythm, no cards left standing ─────── */
 const workSectionMarkup = /<section id="work"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
@@ -759,11 +776,11 @@ expectCount(casesMarkup, 'images in Cases (text and rules only)', '<img', 0);
 // measurement heading: a drop here means a reveal was lost, not just a class.
 check(`${count(casesMarkup, 'data-anim')} Cases elements opt into the no-JS override`, count(casesMarkup, 'data-anim') >= 35);
 
-/* ── The experience timeline: five fields, five kinds, no invention ────────
-   The brief asks the section to distinguish formal employment, contract work,
-   independent projects, volunteering and community membership. Only three of those are
-   evidenced by the record, so the suite checks that the other two are declared absent
-   rather than left silent — and that no row says something the portfolio record does not. */
+/* ── The experience timeline: five fields, no invention ──────────────
+   The section prints rows and nothing else: the scale, the legend and the
+   explanatory copy were taken out, so the suite holds the remaining claims — every row
+   carries the five fields, every bar is measured from the stated years, and the record
+   still totals against the five kinds of engagement it declines to claim. */
 const experienceMarkup = /<section id="experience"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the Experience section renders (${experienceMarkup.length} chars)`, experienceMarkup.length > 0);
 expectCount(experienceMarkup, 'dated engagement rows', 'data-engagement="', dated.length);
@@ -819,23 +836,34 @@ check(
       row.deliverables.every((item) => experienceMarkup.includes(esc(item))),
   ),
 );
+// The legend is gone, so a kind now prints only in the gutter of the rows that carry it.
+// The commissions are counted separately below because no row prints their label.
+const datedTypeCounts = dated.reduce((tally, row) => {
+  tally[row.type] = (tally[row.type] ?? 0) + 1;
+  return tally;
+}, {});
 check(
-  'all five kinds of engagement are named, including the two with no rows',
-  engagementTypes.length === 5 &&
-    engagementTypes.every(
-      (type) => experienceMarkup.includes(esc(type.name)) && experienceMarkup.includes(esc(type.line)),
-    ),
+  'every dated row still names its kind of engagement',
+  Object.entries(datedTypeCounts).every(
+    ([typeId, rows]) => {
+      const type = engagementTypes.find((entry) => entry.id === typeId);
+      return Boolean(type) && count(experienceMarkup, esc(type.name)) === rows;
+    },
+  ),
+  Object.entries(datedTypeCounts)
+    .map(([typeId, rows]) => `${typeId}:${rows}`)
+    .join(' '),
 );
 check(
-  'the counts against the legend add up to the whole record',
-  engagementTypes.reduce((sum, type) => sum + countOfType(type.id), 0) === engagements.length,
+  'the five kinds of engagement add up to the whole record',
+  engagementTypes.length === 5 &&
+    engagementTypes.reduce((sum, type) => sum + countOfType(type.id), 0) === engagements.length,
   engagementTypes.map((type) => `${type.id}:${countOfType(type.id)}`).join(' '),
 );
 check(
-  'nothing is claimed as employment or volunteering, and the legend says so with a dash',
+  'nothing is claimed as employment or volunteering, and the record says so',
   countOfType('employment') === 0 &&
     countOfType('volunteer') === 0 &&
-    count(experienceMarkup, '—') >= 2 &&
     engagementTypes
       .filter((type) => type.mark === 'absent')
       .every((type) => type.line.toLowerCase().includes('nothing')),
@@ -856,18 +884,19 @@ check(
   ),
 );
 // The bars are placed by an inline grid line against a track built from the data, so
-// check the placement reached the markup rather than only the numbers behind it.
+// check the placement reached the markup rather than only the numbers behind it. The
+// scale that used to carry the same track is gone, so one track per row bar layer only.
 expectCount(
   experienceMarkup,
-  `the ${rulerSlots}-slot track is emitted once per bar layer plus the scale`,
+  `the ${rulerSlots}-slot track is emitted twice per bar layer`,
   'grid-template-columns:repeat(',
-  dated.length * 2 + 1,
+  dated.length * 2,
 );
 expectCount(
   experienceMarkup,
-  'every bar and every year label is placed against that track',
+  'every bar is placed against that track',
   'grid-column:',
-  dated.length + rulerTicks.length,
+  dated.length,
 );
 check(
   'a case-file hand-off is offered only where a dossier exists, and lands on it',
@@ -1073,7 +1102,7 @@ expectCount(contactMarkup, 'field labels', '<label', formFields.length);
 expectCount(contactMarkup, 'service options', '<option', serviceOptions.length + 1);
 expectCount(contactMarkup, 'primary action in the section', 'btn-base', 1);
 check(
-  'the select offers all five disciplines, by their real names',
+  'the select offers all four disciplines, by their real names',
   serviceOptions.every((option) => contactMarkup.includes(`>${esc(option.label)}</option>`)),
   serviceOptions.filter((option) => !contactMarkup.includes(`>${esc(option.label)}</option>`)).map((o) => o.label).join(', '),
 );
@@ -1188,7 +1217,7 @@ check(
   ),
 );
 check(
-  'the five disciplines deep-link into the Services index',
+  'the four disciplines deep-link into the Services index',
   serviceGroups.every(
     (group) =>
       footerMarkup.includes(`href="#service-${group.id}"`) && html.includes(`id="service-${group.id}"`),
