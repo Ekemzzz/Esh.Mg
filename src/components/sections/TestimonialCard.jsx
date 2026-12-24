@@ -15,9 +15,16 @@ const AVATAR = {
 
 /**
  * One quote, set as editorial text rather than a card: a rule above, the quotation
- * in the display serif at reading size, the author below it. `variant="lead"` is the
- * only one given a bigger ramp and a full measure, so the grid can put one quote on
- * its own line without a second visual system.
+ * in the display serif at reading size, the author below it. Both quotes in the band
+ * come through this single treatment. There used to be a `variant="lead"` — a wider
+ * ramp, a mark column and a full measure for the quote given its own line — and it
+ * went when the band became two columns of equal width, so neither quote outranks
+ * the other and no second visual system is left to drift.
+ *
+ * The article stretches to its grid row and pins the attribution to the foot of the
+ * column (`flex-col` → `flex-1` → `mt-auto`), the way the paired Experience rows do.
+ * The two quotes differ by 57 characters, roughly a line and a half at this measure,
+ * so unpinned the two authors would sit at different depths across the gutter.
  *
  * The star row keeps its `role="img"` label — the marks are decoration, the rating is
  * the thing a screen reader is told.
@@ -34,18 +41,15 @@ export function TestimonialCard({
   avatar,
   caseHref,
   caseLabel,
-  variant = 'side',
   delay = 0,
 }) {
-  const lead = variant === 'lead';
-
   return (
     <Enter
       as="article"
       delay={delay}
-      className={`min-w-0 border-t border-line pt-[1.5rem]${lead ? ' min-[768px]:col-span-2' : ''}`}
+      className="flex min-w-0 flex-col border-t border-line pt-[1.5rem]"
     >
-      <div className={`grid gap-x-[clamp(1.4rem,3vw,2.6rem)] gap-y-[1.1rem] ${lead ? 'min-[768px]:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)]' : ''}`.trim()}>
+      <div className="flex flex-1 flex-col gap-y-[1.1rem]">
         <div className="min-w-0">
           <p
             className="text-brass mb-[0.85rem] text-[0.72rem] tracking-[2px]"
@@ -56,24 +60,18 @@ export function TestimonialCard({
           </p>
           <span
             aria-hidden="true"
-            className={`display block leading-none text-accent ${lead ? 'text-[3.4rem]' : 'text-[2.4rem]'}`}
+            className="display block text-[2.4rem] leading-none text-accent"
           >
             {testimonialMark}
           </span>
         </div>
 
-        <figure className="min-w-0">
-          <blockquote
-            className={`display break-words italic text-ink ${
-              lead
-                ? 'max-w-[46ch] text-display-4 leading-[1.42]'
-                : 'text-display-5 leading-[1.5]'
-            }`}
-          >
+        <figure className="flex min-w-0 flex-1 flex-col">
+          <blockquote className="display break-words text-display-5 italic leading-[1.5] text-ink">
             {quote}
           </blockquote>
 
-          <figcaption className="mt-[1.2rem] flex min-w-0 flex-wrap items-center gap-x-[0.85rem] gap-y-[0.6rem]">
+          <figcaption className="mt-auto flex min-w-0 flex-wrap items-center gap-x-[0.85rem] gap-y-[0.6rem] pt-[1.2rem]">
             <span
               aria-hidden="true"
               className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-pill text-small font-semibold ${AVATAR[avatar] || AVATAR.a}`}

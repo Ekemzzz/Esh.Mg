@@ -1297,6 +1297,29 @@ check('two quotes remain in the band', testimonials.length === 2, `${testimonial
 expectCount(testimonialsMarkup, 'quotes the section prints', '<blockquote', 2);
 expectCount(testimonialsMarkup, 'the Dexari quote taken off the page', 'Dexari', 0);
 expectCount(testimonialsMarkup, 'the retired line under the cards', 'in their own words', 0);
+// The band is two equal columns now, one quote each, at one ramp. These pin the pair rather
+// than the quote count: the old lead treatment (a card spanning the row, a wider ramp, a mark
+// column) and a caption left drifting at its natural depth would both pass every check above.
+expectCount(testimonialsMarkup, 'a quote spanning both columns', 'col-span', 0);
+expectCount(testimonialsMarkup, 'the retired lead ramp inside the band', 'text-display-4', 0);
+expectCount(
+  testimonialsMarkup,
+  'equal columns the pair sits on',
+  'min-[768px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]',
+  1,
+);
+expectCount(testimonialsMarkup, 'cards that stretch to their row', 'flex min-w-0 flex-col border-t', 2);
+expectCount(
+  testimonialsMarkup,
+  'attributions pinned to the foot of their column',
+  'mt-auto flex min-w-0 flex-wrap',
+  2,
+);
+check(
+  'the LAOS quote sits left of the Chaindustry one',
+  testimonialsMarkup.indexOf('Alun Evans') < testimonialsMarkup.indexOf('Emmanuel Patrick') &&
+    testimonialsMarkup.indexOf('Alun Evans') > 0,
+);
 expectCount(testimonialsMarkup, 'card panels in Testimonials', 'panel', 0);
 expectCount(testimonialsMarkup, 'images in Testimonials', '<img', 0);
 check(

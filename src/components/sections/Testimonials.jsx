@@ -7,12 +7,15 @@ import { testimonials } from '../../data/testimonials';
 /**
  * Two client quotes, worded exactly as they were sent.
  *
- * The layout is editorial rather than two equal panels: the longest and most specific
- * quote leads on its own line at the display ramp and the other sits beneath it, in the
- * left column. Each is keyed to the engagement it describes by its attribution line; the
- * hand-off chip that used to point at a written case file went with that section, and
- * `TestimonialCard` still accepts the props if a dossier ever returns. The line that used
- * to close the band — naming whose words these were — was deleted with the third quote.
+ * The pair is one quote to the left of the gutter and one to the right, both at the same
+ * size on the same two-column track from 768px up, and they stack in reading order below
+ * it. A quote used to lead on its own line at a wider ramp; that went with the third
+ * quote, and equal columns are what the remaining two ask for — neither is a follow-up
+ * to the other. Each is keyed to the engagement it describes by its attribution line;
+ * the hand-off chip that used to point at a written case file went with that section,
+ * and `TestimonialCard` still accepts the props if a dossier ever returns. The line that
+ * used to close the band — naming whose words these were — was deleted with the third
+ * quote.
  */
 export function Testimonials() {
   return (
@@ -31,7 +34,6 @@ export function Testimonials() {
             <TestimonialCard
               key={testimonial.name}
               {...testimonial}
-              variant={index === 0 ? 'lead' : 'side'}
               delay={index * 0.06}
             />
           ))}

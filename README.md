@@ -58,7 +58,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Content | The archive itself: the three "view all" triggers over all 105 files, each opening a modal that mounts only when it is asked for. The six captioned plates that used to head the section are retired — their files are still gallery items, and their captions still print in the spreads that file them |
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
-| Testimonials | Two client quotes, verbatim, set editorially — the longer one leading on its own line at the display ramp, each attributed to the person and the engagement it describes. The Dexari quote, and the line that used to close the band naming whose words these were, are gone |
+| Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, and the wider treatment the leading quote used to get are all gone |
 | CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
@@ -310,7 +310,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 590 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 596 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -362,7 +362,9 @@ may print in the section — and holds the retained rows to their own record ins
 carry an evidence tier the legend defines, and the legend may not define a tier nothing claims. A
 platform can be added to the tiles but cannot be quietly asserted. The two testimonials are held to
 the data word for word, and the suite pins that the deleted quote and the band's retired framing line
-stay off the page. The CV section is checked against the file on disk: the same byte count, an intact
+stay off the page, and that the pair is a pair — no card spanning the row, no wider ramp, both
+attributions pinned to the foot of their column, the LAOS quote left of the Chaindustry one. The CV
+section is checked against the file on disk: the same byte count, an intact
 `%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename,
 and every role and date agreeing with the portfolio record except the differences the CV section's
 own note states out loud (it merges Dinari and Dexari into a single 2025 line, and does not list
