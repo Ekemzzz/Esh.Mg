@@ -20,16 +20,16 @@ export const site = {
  * after it (components/layout/Navbar.jsx).
  *
  * `href` is where the item takes you, `id` is the section it is named for, and `spy` is the
- * list of ids that keep it lit. Work opens on the experience timeline rather than the
- * portfolio mosaic, because the engagements come before the artefacts and the two run
- * together — so it carries both, and the underline holds across the chapter instead of
- * dropping out between its halves.
+ * list of ids that keep it lit — an item whose chapter runs across two sections names both.
+ * Work is labelled for the portfolio but lands on the experience timeline, because the
+ * portfolio index is no longer mounted; its `id` and `href` are the same section now, so it
+ * needs no `spy` list and the underline simply holds across the engagement rows.
  */
 export const navLinks = [
   { label: 'Home', href: '#hero', id: 'hero' },
   { label: 'About', href: '#about', id: 'about' },
   { label: 'Services', href: '#services', id: 'services' },
-  { label: 'Work', href: '#experience', id: 'work', spy: ['experience', 'work'] },
+  { label: 'Work', href: '#experience', id: 'experience' },
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 

@@ -8,17 +8,18 @@ const { labels } = experienceSection;
 /**
  * The experience timeline.
  *
- * This is where the nav's Work item lands (`navLinks` routes it here rather than to the
- * portfolio, and keeps both sections lit), so the `experience` id carries a nav dependency.
+ * This is where the nav's Work item lands and where the hero's first button sends you — the
+ * portfolio index it used to share that chapter with is no longer mounted — so the
+ * `experience` id carries a nav dependency.
  *
  * Five engagements, stated in `experience.js`, set two across on a wide screen. Each row links
  * back to the record it belongs to; the scale, the bars, the legend, the undated design register
  * and the explanatory copy are no longer printed, so all that frames the rows is the section's
  * own heading above them and the running foot below.
  *
- * The rows are not the CV's wording. Where a title here is wider than the one the
- * portfolio tile and the downloadable CV use, that is stated in the data, and the CV
- * section below still prints the document's own lines.
+ * The rows are not the CV's wording. Where a title here is wider than the one the project
+ * record and the downloadable CV use, that is stated in the data, and the CV section below
+ * still prints the document's own lines.
  */
 export function Experience({ onOpenProject }) {
   return (

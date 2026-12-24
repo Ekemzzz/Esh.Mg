@@ -6,7 +6,7 @@ import Container from '../ui/Container';
 import HeroMetrics from './HeroMetrics';
 import { useParallax } from '../../hooks/useParallax';
 import { NUDGE, RISE, WIPE, group, mountRise } from '../../utils/motion';
-import { hero, site } from '../../data/site';
+import { hero, navLinks, site } from '../../data/site';
 import { cvUrl } from '../../data/links';
 import { cvFile } from '../../data/cv';
 import { profile } from '../../data/galleries';
@@ -37,7 +37,7 @@ const HEADLINE = {
  * The first screen is the portrait, not a layout that contains a portrait.
  *
  * One full-viewport photograph, graded and scrimmed in motion.css, with the
- * wordmark and two routes above it and the figures below it. Type is set in the
+ * wordmark and the five routes above it and the figures below it. Type is set in the
  * serif, in ivory, and overlaps the photograph's quiet left third — the face
  * stays uncovered because the horizontal scrim dies out before the centre.
  *
@@ -88,12 +88,10 @@ export function Hero() {
       <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-noise" aria-hidden="true" />
 
-      {/* 1 — the rail: wordmark, one way down, one way across, arriving in order.
-          Below 768px chrome.css retires the middle label, because three nowrap
-          labels are wider than a phone. */}
+      {/* 1 — the rail: the wordmark, then the five routes the header carries too. */}
       <Container
         as={motion.nav}
-        aria-label="Portfolio"
+        aria-label="Primary"
         variants={RAIL}
         initial="hidden"
         animate="shown"
@@ -108,22 +106,18 @@ export function Hero() {
         >
           {site.brand}
         </motion.span>
-        <motion.a
-          variants={NUDGE}
-          data-anim=""
-          className="hero-rail-link hero-rail-learn justify-self-center"
-          href="#about"
-        >
-          {hero.rail.learn}
-        </motion.a>
-        <motion.a
-          variants={NUDGE}
-          data-anim=""
-          className="hero-rail-link hero-rail-social justify-self-end"
-          href="#content"
-        >
-          {hero.rail.social}
-        </motion.a>
+        {/* One `NUDGE` for the whole row: the rail arrives as two movements — the name,
+            then the way out — rather than six. While this screen fills the viewport the
+            fixed header is `visibility: hidden` and leaves the accessibility tree, so
+            this is the page's only navigation; "Primary" keeps the two landmarks apart
+            once the reader is further down, where both are in the tree. */}
+        <motion.div variants={NUDGE} data-anim="" className="hero-rail-links">
+          {navLinks.map((link) => (
+            <a key={link.id} href={link.href} className="hero-rail-link">
+              {link.label}
+            </a>
+          ))}
+        </motion.div>
       </Container>
 
       {/* 2 — headline, intro, the two actions. One group, three movements. */}
@@ -134,7 +128,10 @@ export function Hero() {
         className="relative z-[3] flex items-start pt-[clamp(1.75rem,11vh,7.5rem)] max-[767px]:items-end max-[767px]:pt-[clamp(1.5rem,7vh,3rem)]"
       >
         <motion.div variants={STORY} initial="hidden" animate="shown" className="min-w-0">
-          <motion.h1 variants={HEADLINE} className="display text-hero max-w-[min(100%,46rem)] text-on-dark">
+          {/* 50rem is the measure `--text-hero` is sized against: the widest line of
+              the headline, "Platforms, Create Content,", holds one line inside it at
+              that size, so the four lines break where they are written. */}
+          <motion.h1 variants={HEADLINE} className="display text-hero max-w-[min(100%,50rem)] text-on-dark">
             {hero.lines.map((line) => (
               <motion.span key={line} variants={RISE} data-anim="" className="block">
                 {line}
@@ -156,7 +153,7 @@ export function Hero() {
             variants={RISE}
             className="mt-[clamp(1.6rem,4.5vh,2.9rem)] flex flex-wrap items-center gap-x-4 gap-y-3 max-[480px]:flex-col max-[480px]:items-stretch"
           >
-            <Button variant="invert" href="#work">
+            <Button variant="invert" href="#experience">
               {hero.workLabel}
               <ArrowRight size={16} aria-hidden="true" />
             </Button>

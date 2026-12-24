@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 
 import SkipLink from './components/layout/SkipLink';
@@ -15,7 +15,6 @@ import SkillsMarquee from './components/sections/SkillsMarquee';
 import About from './components/sections/About';
 import Services from './components/sections/Services';
 import Experience from './components/experience/Experience';
-import Work from './components/sections/Work';
 import ContentShowcase from './components/sections/ContentShowcase';
 import ImpactNumbers from './components/sections/ImpactNumbers';
 import Tools from './components/sections/Tools';
@@ -28,13 +27,12 @@ import Lightbox from './components/gallery/Lightbox';
 import ProjectDetail from './components/portfolio/ProjectDetail';
 
 import { galleries, lightboxItems } from './data/galleries';
-import { projects, projectsIn } from './data/projects';
+import { projects } from './data/projects';
 import { navLinks } from './data/site';
 import { DUR, EASE } from './utils/motion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 
-/** Stable identity for the spy so its observer is not rebuilt every render. One item can
- *  cover more than one section — Work spans the experience timeline and the portfolio. */
+/** Stable identity for the spy so its observer is not rebuilt every render. */
 const SPY_IDS = navLinks.flatMap((link) => link.spy ?? [link.id]);
 
 /**
@@ -51,9 +49,9 @@ const isOverHero = (activeId) => activeId == null || activeId === 'hero';
  * project spread, then whichever gallery modal is open. Only one gallery modal can be
  * open at a time, which is also how the legacy `.laos-modal` ids behaved in practice.
  *
- * The portfolio filter lives here rather than in `Work` for the same reason: the
- * spread opened from a tile steps through *the filtered result set*, so the overlay
- * and the grid have to agree on one piece of state.
+ * The portfolio index is no longer mounted, so nothing here holds a filter: a spread
+ * opened from an experience row steps through the eleven records in index order — the only
+ * way a visitor still reaches the five dossiers that no experience row opens.
  *
  * `MotionConfig reducedMotion="user"` extends the legacy opt-out to every Framer
  * Motion transition: opacity still fades, transforms stop — including gestures and
@@ -69,18 +67,12 @@ export function App() {
   const [navOpen, setNavOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [galleryId, setGalleryId] = useState(null);
-  const [filter, setFilter] = useState(null);
   const [projectId, setProjectId] = useState(null);
   const activeId = useScrollSpy(SPY_IDS);
   const overHero = isOverHero(activeId);
 
   const gallery = galleries.find((item) => item.id === galleryId) || null;
-
-  /* The spread steps through the current filter, falling back to the full index if a
-     project is somehow open while the filter no longer contains it. */
-  const scope = useMemo(() => (filter ? projectsIn(filter) : projects), [filter]);
   const project = projectId ? projects.find((item) => item.id === projectId) ?? null : null;
-  const detailScope = project && scope.some((item) => item.id === project.id) ? scope : projects;
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
   const stepLightbox = useCallback(
@@ -99,12 +91,11 @@ export function App() {
     (delta) =>
       setProjectId((current) => {
         if (current == null) return current;
-        const list = detailScope.some((item) => item.id === current) ? detailScope : projects;
-        const at = list.findIndex((item) => item.id === current);
+        const at = projects.findIndex((item) => item.id === current);
         if (at < 0) return current;
-        return list[(at + delta + list.length) % list.length].id;
+        return projects[(at + delta + projects.length) % projects.length].id;
       }),
-    [detailScope],
+    [],
   );
   /** A case study hands off to its archive: one overlay at a time, never stacked. */
   const openArchive = useCallback((id) => {
@@ -166,7 +157,8 @@ export function App() {
         <Services />
         {/* Services says what I do; Experience says where it was done. */}
         <Experience onOpenProject={openProject} />
-        <Work filter={filter} onFilterChange={setFilter} onOpen={openProject} />
+        {/* The portfolio index was taken out: the engagement rows are the route into a
+            project file, and the archive below them is the route into the files. */}
         <ContentShowcase onOpenGallery={openGallery} />
         {/* The written cases were taken out: the archive hands straight on to the numbers. */}
         <ImpactNumbers />

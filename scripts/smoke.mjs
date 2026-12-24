@@ -105,6 +105,9 @@ const esc = (text) => text.replace(/&/g, '&amp;');
  */
 const escText = (text) => esc(text).replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
+/** Stand-in handler for every component rendered outside the app tree. */
+const noop = () => {};
+
 const shimmed = new Set();
 
 const server = await createServer({
@@ -148,9 +151,10 @@ if (!html) {
 }
 
 /* ── Section landmarks ─────────────────────────────────────────────── */
-// A nav item's own id and the place it routes to are separate things — Work is named for the
-// portfolio and opens on the experience timeline — so every half is resolved against the
-// rendered markup rather than assumed to be the same string.
+// A nav item's label, the section it is lit for and the anchor it jumps to are three separate
+// strings, so each half is resolved against the rendered markup instead of being assumed equal.
+// The Work item is the one that needs it: it is still labelled for the portfolio, and since the
+// index came off the page it is lit for and links to the experience timeline.
 navLinks.forEach((link) => {
   check(`nav section id #${link.id}`, html.includes(`id="${link.id}"`));
   check(`nav route #${link.href.slice(1)}`, html.includes(`id="${link.href.slice(1)}"`));
@@ -158,11 +162,11 @@ navLinks.forEach((link) => {
     check(`nav spy #${id}`, html.includes(`id="${id}"`));
   });
 });
-const workLink = navLinks.find((link) => link.id === 'work');
+const workLink = navLinks.find((link) => link.label === 'Work');
 check(
-  'Work in the nav opens the experience timeline and stays lit through the portfolio',
-  workLink.href === '#experience' && workLink.spy.join() === 'experience,work',
-  `${workLink.href} · ${workLink.spy.join(' ')}`,
+  'Work in the nav is labelled for the portfolio and lands on the experience timeline',
+  workLink.href === '#experience' && workLink.id === 'experience' && workLink.spy === undefined,
+  `${workLink.href} · ${workLink.id} · spy ${workLink.spy ?? 'none'}`,
 );
 ['content', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
   check(`unlisted section id #${id}`, html.includes(`id="${id}"`));
@@ -172,6 +176,12 @@ check(
 // that no longer mounts.
 check('the case-study section is not mounted on the page', !html.includes('<section id="cases"'));
 expectCount(html, 'links into the deleted case section', 'href="#case', 0);
+// The portfolio index went the same way, one section later: `Work.jsx`, `FilterBar`, `ProjectTile`
+// and the index copy all stay in the repo and the section is rendered on its own below, but the page
+// neither mounts it nor points at it — which is what the three pins here are for.
+check('the portfolio index is not mounted on the page', !html.includes('<section id="work"'));
+expectCount(html, 'links into the unmounted index', 'href="#work"', 0);
+expectCount(html, 'portfolio tiles on the page', 'data-project="', 0);
 check('<main id="main">', html.includes('id="main"'));
 expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
 
@@ -205,8 +215,11 @@ check(
 /* ── Component counts from audit §1.2 ──────────────────────────────── */
 expectCount(html, 'service disciplines', 'service-group', serviceGroups.length);
 expectCount(html, 'service roles', 'service-role', serviceRoles.length);
-expectCount(html, 'portfolio tiles', 'data-project="', projects.length);
-expectCount(html, 'archive plates', 'data-plate="', contentCards.length);
+// No portfolio tiles here: the eleven are counted in the index's own render further down, and the
+// zero-pin that keeps them off the page sits with the section landmarks above.
+// The six archive plates were retired from the section: the marker is kept at zero so a
+// re-mounted mosaic cannot come back through a data edit unnoticed.
+expectCount(html, 'archive plates', 'data-plate="', 0);
 expectCount(html, 'gallery triggers', ' open gallery of ', galleries.length);
 expectCount(html, 'impact stats', 'display text-metric mb-[0.3rem]', impactStats.length);
 expectCount(html, 'tool tiles', 'basis-[calc(50%_-_0.7rem)]', tools.length);
@@ -221,6 +234,18 @@ expectCount(html, 'skill marquee groups', 'marquee-group', 2);
 // it is the count the doc comment on `skills` claims.
 expectCount(html, 'marquee items', 'marquee-item', skills.length * 2);
 expectCount(html, 'one contact form', '<form', 1);
+
+/* ── The index, rendered by the suite ──────────────────────────────
+   `App.jsx` no longer mounts `Work` — the experience rows are the route into a project file and
+   the archive is the route into the files. The section keeps its components and its copy, so
+   everything asserted about its markup runs against this render, and the page is pinned only by
+   what must be absent from it (see the section landmarks above). */
+const { default: WorkSection } = await server.ssrLoadModule('/src/components/sections/Work.jsx');
+const filtered = (filter) =>
+  renderToStaticMarkup(
+    React.createElement(WorkSection, { filter, onFilterChange: noop, onOpen: noop }),
+  );
+const workMarkup = filtered(null);
 
 /* ── The portfolio: nine disciplines, eleven documented projects ─────────
    The brief is explicit that nothing may be invented, so the suite holds the
@@ -242,12 +267,27 @@ check(
       ].join('|'),
 );
 check(
-  'every category is reachable and every one carries a line of copy',
-  categories.every(
-    (category) => category.id && category.name && category.line && html.includes(esc(category.name)),
-  ),
+  'every category is named and carries a line of copy of its own',
+  categories.every((category) => category.id && category.name && category.line),
 );
-expectCount(html, 'filter chips (nine plus All)', 'aria-pressed=', categories.length + 1);
+check(
+  'every category name renders in the index the suite renders on its own',
+  categories.every((category) => workMarkup.includes(esc(category.name))),
+);
+// Seven of the nine discipline names are still spelled out somewhere on the page — Services, About,
+// the engagement rows. "Social Media Campaigns" and "UGC Content" were only ever filter chips, so
+// with the index unmounted they read nowhere. Pinned as a count, because the next name to fall off
+// the page should cost a line in this suite rather than pass unnoticed.
+const namedOnPage = categories.filter((category) => html.includes(esc(category.name)));
+check(
+  `${namedOnPage.length} of the nine discipline names still read on the page (missing: ${categories
+    .filter((category) => !namedOnPage.includes(category))
+    .map((category) => category.name)
+    .join(', ')})`,
+  namedOnPage.length === 7,
+);
+expectCount(workMarkup, 'filter chips (nine plus All)', 'aria-pressed=', categories.length + 1);
+expectCount(html, 'filter chips left on the page', 'aria-pressed=', 0);
 check(
   'every project is assigned to at least one category, and only to real ones',
   projects.every(
@@ -266,14 +306,43 @@ check(
   ),
 );
 check(
-  'every project name renders in the index',
-  projects.every((project) => html.includes(esc(project.name))),
+  'every project name renders in the index, which the suite renders on its own',
+  projects.every((project) => workMarkup.includes(esc(project.name))),
+);
+// What the page keeps of the eleven, pinned as two lists rather than derived from `dated`: losing a
+// route into a record is a decision somebody has to notice, not a consequence of an array edit. Six
+// engagements are opened by an experience row; the five design records are not, and reach a dossier
+// only by stepping the spread cycle past the record that was opened.
+const OPENED = ['laos-network', 'chaindustry', 'laskill', 'stafi', 'dinari', 'dexari'];
+const SPREAD_ONLY = ['cere', 'digishares', 'syntetika', 'colossus', 'junction'];
+const byId = (id) => projects.find((project) => project.id === id);
+const rowOpens = (id) => dated.some((row) => row.files.some((file) => file.id === id));
+check(
+  `the ${OPENED.length} engagements an experience row opens still print their name on the page`,
+  OPENED.every((id) => rowOpens(id) && html.includes(esc(byId(id).name))),
 );
 check(
-  `the ${uncatalogued.map((c) => c.name).join(' and ')} disciplines are offered without a case study`,
+  'the five design records no row opens are named at most twice on the page',
+  SPREAD_ONLY.every((id) => byId(id) && !rowOpens(id)) &&
+    OPENED.length + SPREAD_ONLY.length === projects.length &&
+    SPREAD_ONLY.every((id) => count(html, esc(byId(id).name)) <= 2),
+);
+check(
+  `the ${uncatalogued.map((c) => c.name).join(' and ')} disciplines are offered without a case study in the index`,
   uncatalogued.length === 2 &&
     uncatalogued.every((category) => countFor(category.id) === 0) &&
-    html.includes(esc(portfolioSection.capabilityLead)),
+    workMarkup.includes(esc(portfolioSection.capabilityLead)),
+);
+// Both closing lines sat under the grid, so they left with the grid. They are pinned as absent rather
+// than rewritten: Services still offers UGC and AI content, and nothing on the page now says neither
+// has a write-up, nor hands a reader on to the archive from a count of the records.
+check(
+  'the UGC and AI statement prints nowhere on a page without the index',
+  !html.includes(esc(portfolioSection.capabilityLead)),
+);
+check(
+  'and so does the sentence that handed the grid on to the archive',
+  !html.includes(esc(portfolioSection.archiveLead)),
 );
 check(
   'no filter yields an empty grid without saying so',
@@ -467,8 +536,8 @@ check(
 check('the supporting sentence is verbatim', heroSection.includes(hero.desc));
 expectCount(heroSection, 'hero actions', 'btn-base', 2);
 check(
-  'the two actions go to the work and to contact',
-  heroSection.includes('href="#work"') && heroSection.includes('href="#contact"'),
+  'the two actions go to the experience timeline and to contact',
+  heroSection.includes('href="#experience"') && heroSection.includes('href="#contact"'),
 );
 // Framer bakes its `initial` opacity into this markup; motion.css lifts it again
 // for visitors without script, but only for elements that opt in.
@@ -574,47 +643,64 @@ check(
     serviceGroups.length * 2 + statedGroups.length + serviceRoles.length + 2,
 );
 
-/* ── The work index: filters, rhythm, no cards left standing ─────── */
-const workSectionMarkup = /<section id="work"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-check(`the Work section renders (${workSectionMarkup.length} chars)`, workSectionMarkup.length > 0);
-check('the filter bar is a labelled group of toggles', workSectionMarkup.includes('role="group"'));
-expectCount(workSectionMarkup, 'twelve-column rhythm classes', 'min-[992px]:col-span-', projects.length);
-expectCount(workSectionMarkup, 'the wide frames repeat on the cycle', 'min-[992px]:col-span-8', 2);
-expectCount(workSectionMarkup, 'mark-led tiles (projects with no exported files)', 'max-w-[62%]', projects.filter((p) => p.media.length === 0).length);
-expectCount(workSectionMarkup, 'image-led tiles', 'h-full w-full object-cover', projects.filter((p) => p.media.length > 0).length);
-expectCount(workSectionMarkup, 'the motion badge on the animated tile', 'Motion', 1);
-check('the portfolio opens with the largest plate', workSectionMarkup.includes('min-[992px]:col-span-7'));
-check('the archive is linked, not duplicated', workSectionMarkup.includes('href="#content"'));
+/* ── The work index: rhythm, filters, no cards left standing ───────
+   All of this is the suite's own render now — see `workMarkup` above — because the page stopped
+   mounting the section. It is what holds the index together if it is ever mounted again, which is
+   the reason the components were kept rather than deleted. */
+check(`the Work section renders on its own (${workMarkup.length} chars)`, workMarkup.length > 0);
+check('the filter bar is a labelled group of toggles', workMarkup.includes('role="group"'));
+expectCount(workMarkup, 'twelve-column rhythm classes', 'min-[992px]:col-span-', projects.length);
+expectCount(workMarkup, 'the wide frames repeat on the cycle', 'min-[992px]:col-span-8', 2);
+expectCount(workMarkup, 'mark-led tiles (projects with no exported files)', 'max-w-[62%]', projects.filter((p) => p.media.length === 0).length);
+expectCount(workMarkup, 'image-led tiles', 'h-full w-full object-cover', projects.filter((p) => p.media.length > 0).length);
+expectCount(workMarkup, 'the motion badge on the animated tile', 'Motion', 1);
+check('the portfolio opens with the largest plate', workMarkup.includes('min-[992px]:col-span-7'));
+check('the archive is linked, not duplicated', workMarkup.includes('href="#content"'));
 // Editorial gallery: the old card panel must not survive in the index.
-expectCount(workSectionMarkup, 'card panels in Work', 'panel', 0);
+expectCount(workMarkup, 'card panels in Work', 'panel', 0);
 
-/* ── The content grid keeps its six captioned figures ────────────── */
+/* ── The archive: three galleries, and the six plates are gone ────────────
+   The plates were this section's opening mosaic. They are still in the generated
+   manifest — every one of the six is also an item in a gallery, and the captions the
+   plates carried are the captions the project spreads print, because projects.js reads
+   its media through `contentCards` first. So the assertions are retirement pins over the
+   section's markup plus provenance pins over the data, not counts of what is drawn. */
 const contentSectionMarkup = /<section id="content"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-expectCount(contentSectionMarkup, 'content cards', '<figure', contentCards.length);
+expectCount(contentSectionMarkup, 'plate figures', '<figure', 0);
+expectCount(contentSectionMarkup, 'plate zoom controls', 'Enlarge image:', 0);
+expectCount(contentSectionMarkup, 'plate markers', 'data-plate=', 0);
 check(
-  'the six plates are six different sizes',
-  new Set(
-    [...contentSectionMarkup.matchAll(/min-\[992px\]:(?:col-span-\d+|aspect-\[[^\]]+\])/g)].map((m) => m[0]),
-  ).size >= 9,
+  `the ${contentCards.length} plate captions and titles print nowhere in the archive`,
+  contentCards.every(
+    (card) =>
+      !contentSectionMarkup.includes(esc(card.caption)) &&
+      !contentSectionMarkup.includes(esc(card.alt)),
+  ),
+  contentCards.map((card) => card.tag).join(' '),
 );
 check(
-  'every plate is traced back to the project it was made for',
-  contentCards.every((card) => {
-    const owner = projects.find((project) => project.media.some((item) => item?.slug === card.slug));
-    return Boolean(owner) && contentSectionMarkup.includes(esc(owner.name));
-  }),
+  'the sentence that bridged the plates to the archives left with them',
+  contentSection.archiveLead === undefined &&
+    !contentSectionMarkup.includes('Each plate above'),
 );
 check(
-  'the 2.4 MB animated master is never loaded on the page',
-  !contentSectionMarkup.includes('/media/laos-memes/full/'),
+  `the ${contentCards.length} retired plates leave no image or claim behind`,
+  contentCards.every(
+    (card) =>
+      galleries.some((gallery) =>
+        gallery.items.some(
+          (item) => item.slug === card.slug && item.src === card.src && item.full === card.full,
+        ),
+      ) && Boolean(projects.find((project) => project.media.some((item) => item?.slug === card.slug))),
+  ),
 );
 check(
   'the three archive galleries are still offered',
   contentSectionMarkup.includes(' open gallery of '),
 );
 check(
-  'the plates are linked to the archives beneath them',
-  contentSectionMarkup.includes(esc(contentSection.archiveLead)),
+  'the 2.4 MB animated master is never loaded on the page',
+  !html.includes('/media/laos-memes/full/'),
 );
 check(
   'the archive stops at its own galleries now that the cases are off the page',
@@ -626,7 +712,7 @@ check(
   !html.includes('undefined'),
   'a data key the components read does not exist',
 );
-expectCount(contentSectionMarkup, 'the motion badge on the animated plate', 'Motion', 1);
+expectCount(contentSectionMarkup, 'the motion badge on the animated plate', 'Motion', 0);
 
 /* ── The case studies: five dossiers, every figure traceable ──────────
    The section is no longer mounted on the page, so the dossiers are rendered here on their
@@ -1322,7 +1408,7 @@ check(
 
 /* ── Landmarks, ARIA and SEO files (Phase 6) ────────────────────── */
 const sections = [...html.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
-check(`${sections.length} page sections rendered`, sections.length === 11, `got ${sections.length}`);
+check(`${sections.length} page sections rendered`, sections.length === 10, `got ${sections.length}`);
 // Hero is left unnamed on purpose: its <h1> already names the top of the document.
 check(
   'every other section is a named landmark',
@@ -1368,7 +1454,6 @@ check(
 /* ── Overlays (Phase 5 checkpoint) ─────────────────────────────────── */
 const { default: GalleryModal } = await server.ssrLoadModule('/src/components/gallery/GalleryModal.jsx');
 const { default: Lightbox } = await server.ssrLoadModule('/src/components/gallery/Lightbox.jsx');
-const noop = () => {};
 
 // Closed: nothing mounts, which is the saving the legacy <template> gave.
 expectCount(
@@ -1600,6 +1685,21 @@ check(
   laosSpread.includes(portfolioLabels.motion) &&
     laosSpread.includes(laos.media.find((item) => item.kind === 'motion').src),
 );
+// The six archive plates are off the page, but their names are not lost: projects.js builds
+// its media out of `contentCards` first, so a plate's caption prints as the lead figure's
+// label and its alt as a thumbnail's accessible name, in the spread that files the file.
+check(
+  `all ${contentCards.length} retired plates still speak from the spread that files them`,
+  contentCards.every((card) => {
+    const owner = projects.find((project) => project.media.some((item) => item?.slug === card.slug));
+    if (!owner) return false;
+    const spread = detail(owner);
+    return owner.media[0]?.slug === card.slug
+      ? spread.includes(esc(card.caption))
+      : spread.includes(esc(card.alt));
+  }),
+  contentCards.map((card) => card.tag).join(' '),
+);
 check(
   'a case study hands off to the galleries it belongs to',
   laos.archives.every((id) => laosSpread.includes(esc(galleries.find((g) => g.id === id).trigger))) &&
@@ -1753,13 +1853,8 @@ check(
 );
 
 /* ── The filters really filter ─────────────────────────────────────
-   `Work` is rendered at several filter values, because a portfolio whose chips
-   only change their own colour would pass every markup assertion above. */
-const { default: WorkSection } = await server.ssrLoadModule('/src/components/sections/Work.jsx');
-const filtered = (filter) =>
-  renderToStaticMarkup(
-    React.createElement(WorkSection, { filter, onFilterChange: noop, onOpen: noop }),
-  );
+   `filtered`, defined with the portfolio checks above, renders the unmounted section at each filter
+   value, because a portfolio whose chips only change their own colour would pass every count above. */
 
 check(
   'unfiltered shows every project, filtered shows only its own',

@@ -21,12 +21,13 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 ## Features
 
 - **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the five section routes as a rail, a four-line serif headline sized to its widest line, two actions and the count-up figures on the bottom edge.
-- **Interactive portfolio** — eleven projects filed under nine disciplines (Social Media
+- **Portfolio records** — eleven projects filed under nine disciplines (Social Media
   Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
-  Creation, Community Management, Brand Management, Growth Strategy). The chips filter the grid,
-  every tile opens a case-study spread with the role, responsibilities, deliverables, measured
-  results where the file carries them, stated impact where the record has it, and the project's
-  own files, and the spread steps through the current filter.
+  Creation, Community Management, Brand Management, Growth Strategy). The filterable index that used
+  to list them is no longer mounted: an experience row opens a project's case-study spread with the
+  role, responsibilities, deliverables, measured results where the file carries them, stated impact
+  where the record has it, and the project's own files, and the spread steps through all eleven
+  records in index order — the only way left into the five design records no row opens.
 - **Written case studies** are kept in the repository (`src/data/caseStudies.js`) and checked by
   the suite, but the section is no longer mounted on the page: five engagements (LAOS Network,
   Chaindustry, LAskills, StaFi Protocol, Dexari) set out as background, objectives, challenges,
@@ -39,7 +40,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   *shows the draft it wrote* — no backend, no third-party quota. Four direct channels sit beside it:
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
 - **Skills marquee**, a numbered services index, an experience timeline of five stated
-  engagements, the filterable work portfolio and creative archive, impact numbers,
+  engagements each opening its project file, the creative archive, impact numbers,
   a provenance-marked tools ledger and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
@@ -54,7 +55,6 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
 | Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
-| Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, the measured results of the one record that still prints them, stated impact, archive hand-off) |
 | Content | The archive itself: the three "view all" triggers over all 105 files, each opening a modal that mounts only when it is asked for. The six captioned plates that used to head the section are retired — their files are still gallery items, and their captions still print in the spreads that file them |
 | Numbers | Six animated impact statistics |
 | Tools | Two tiers: seven platform tiles with inlined brand glyphs, then a ruled ledger of the instruments grouped by what they are for, every row tagged with how its claim can be checked (in the record · in the repository · stated only) |
@@ -121,9 +121,10 @@ measures 13.1:1, secondary copy 5.2:1 on ivory and 4.6:1 on a band, the dark ban
 `photo-scrim` for captions, `index-numeral` / `tick-item` for the numbered
 About and Services indices (tabular lining figures, a dash instead of a disc bullet),
 `plate` for the matted print wherever a figure carries one (a second offset
-hairline), `chip` / `shot-frame` for the portfolio
-(a filter toggle whose pressed state is the ARIA state, and an image field that clips,
-paper-grounds and lifts its own print on hover), and the hero's `hero-media` /
+hairline), `chip` for a secondary action set inline (a route into a project file, a draft copied, a filter
+toggle whose pressed state is the ARIA state), and `shot-frame` for the portfolio tile's image
+field that clips, paper-grounds and lifts its own print on hover (its index is no longer on the
+page, so only the suite renders it), and the hero's `hero-media` /
 `hero-grade` / `hero-scrim` / `hero-noise` layers for the one place a photograph carries
 type. `ui/Enter.jsx` is the matching markup primitive — `<Enter>`, `<EnterGroup>` and
 `<EnterItem>`, any tag, one curve.
@@ -140,7 +141,7 @@ and nothing else — no file in `src/` writes its own bezier or its own number, 
 **Who owns what** — CSS owns the states an element answers on its own: hover, focus,
 pressed, and anything that runs forever (the marquee, the film grain, the cursor spring).
 Framer owns arrival, departure and re-flow: the scroll reveals, the mobile panel, the
-portfolio filter, the three overlays, the case-study spread and the nav's active
+project spread, the three overlays and the nav's active
 underline. That split is a requirement rather than a taste — the CSS half has to keep
 working with script switched off, and a stylesheet cannot say *leave in the order you
 arrived*.
@@ -149,13 +150,14 @@ arrived*.
 `<EnterGroup>` / `<EnterItem>` where a set of children belongs together and fits on one
 screen (the impact strip, the platform tiles, the three archive galleries, the hero's
 rail and headline). Anything taller than a viewport observes itself instead — the
-eleven project tiles arrive as they are reached, because a
+five experience rows arrive as they are reached, because a
 group that long would animate its last rows off-screen. Every reveal is `once: true`:
 scrolling back never replays a section, and nothing on the page bounces, loops or
 follows the cursor except the three ambient layers that already did on the old site.
 
 **What does not move** — nothing animates width, height, margin or offset, so no
-animation here can cause a layout shift; the filtered grid re-flows through Framer's
+animation here can cause a layout shift; where a set changes size, as the retired grid did,
+it re-flows through Framer's
 `layout` projection, which measures without touching document flow. An image moves at
 most twice in its life: a clip-path wipe as it arrives, and 4.5% of scale on hover.
 One scroll listener serves the entire page (the scroll shortcuts', passive, re-rendering
@@ -214,7 +216,7 @@ section's `overflow: hidden`.
 - **Framer Motion 15** for everything with a beginning and an end: the `Enter` / `EnterGroup`
   reveals every section uses, the hero's staggered entrance and parallax, the mobile nav panel
   and its `layoutId` active underline, the overlays, the scroll buttons, and in the portfolio the
-  `layout` reflow of the filtered grid and the staggered arrival of a case-study spread. Hover,
+  staggered arrival of a case-study spread. Hover,
   focus, press, the infinite marquee, the film grain and the cursor spring stay plain CSS and one
   small rAF loop — a state an element answers by itself does not need a runtime.
   Nothing else animates: there is no second animation library and no hand-rolled reveal observer.
@@ -256,11 +258,12 @@ section's `overflow: hidden`.
     │                              # vocabulary), contact (validation + mailto composition, pure)
     └── components/
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
-        ├── sections/              # one file per page section
+        ├── sections/              # one file per page section (Work.jsx among them, unmounted)
         ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs — written but
         │                          # no longer mounted by App.jsx
         ├── experience/            # Experience, Engagement (the rows)
-        ├── portfolio/             # FilterBar, ProjectTile, ProjectDetail (the case-study spread)
+        ├── portfolio/             # FilterBar, ProjectTile (the retired index) and ProjectDetail
+        │                          # (the case-study spread the rows open)
         ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
         ├── ui/                    # Button, Container, Divider, Enter, SectionHeading,
         │                          # CountUp, BrandIcon, AttributionMark…
@@ -307,7 +310,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 557 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 568 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -328,10 +331,12 @@ in the order given, every project must be filed under at least one of them and m
 role, responsibilities and deliverables, every image a spread mounts must resolve to a file
 in the generated manifest, and every result figure must be on the allow-list of numbers the
 pre-migration site already carried — a new number means editing that allow-list on purpose.
-The suite then renders `Work`
-at all ten filter values to prove the chips actually filter (including the two disciplines
-that return an explanation instead of an empty grid), renders every project spread, and checks
-that the 2.4 MB animated master is never requested on page load.
+The suite then renders `Work` itself, at all ten filter values, to prove the chips still
+filter (including the two disciplines that return an explanation instead of an empty grid),
+pins that the page mounts no tile, links to `#work` nowhere and prints neither the UGC/AI
+caveat nor the line that handed the grid on to the archive, counts which project names survive
+on the page once the index is off it, renders every project spread, and checks that the
+2.4 MB animated master is never requested on page load.
 (The old three-column work grid was the last user of the 1280px stage, so the breakpoint list
 now stops at 1200px.)
 The case studies are checked the same way they are written, and still rendered for the purpose — on
@@ -392,9 +397,11 @@ instead of gitignoring it.
 - Named landmarks (`aria-labelledby` on each section), `aria-modal` dialogs with a real
   focus trap and focus return, and a skip link that targets a focusable `<main>`.
 - `Esc` closes in order: mobile nav → lightbox → project spread → gallery; `←` / `→` step the
-  lightbox, and the spread's own arrows step through the projects the current filter returned.
-- The filter chips are toggle buttons (`aria-pressed`) inside a labelled group, not fake nav
-  links; the page keeps its four real actions (`btn-base` — two in the hero, the CV download and the
+  lightbox, and the spread's own arrows step through all eleven records in index order, since the
+  filtered result set they used to follow is off the page.
+- The page carries no `aria-pressed` control at all now that the index is unmounted: its filter chips
+  were toggle buttons inside a labelled group rather than fake nav links, and the suite still renders
+  them that way. The page keeps its four real actions (`btn-base` — two in the hero, the CV download and the
   brief form's submit) and nothing else. The footer's columns and the Hire Me channels are links.
 - One `<h1>`, no skipped heading levels, no heading nested in a button.
 - Images are `loading="lazy"` except the LCP portrait, which is preloaded with

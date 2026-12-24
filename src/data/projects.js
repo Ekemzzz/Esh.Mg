@@ -3,6 +3,11 @@ import { galleries, contentCards } from './galleries.js';
 /**
  * The portfolio index — nine categories and eleven projects.
  *
+ * The records are the source of truth for the project spreads, which the Experience rows
+ * open. The filterable index that used to list them (`Work`) is no longer mounted by
+ * `App.jsx`: the categories survive as the chips inside a spread, and the suite still
+ * renders the section on its own so the mapping cannot rot while it is off the page.
+ *
  * Two rules govern everything in this file, and `scripts/smoke.mjs` enforces both:
  *
  * 1. **No invented clients, projects or numbers.** Every `results` figure is one that
@@ -20,8 +25,10 @@ import { galleries, contentCards } from './galleries.js';
  *    asset fails the suite instead of rendering a hole.
  *
  * Two of the nine categories (UGC, AI content) have no documented case study yet.
- * They stay in the filter bar — the brief asks for nine — and render an honest
- * "nothing filed yet" panel rather than a fabricated project.
+ * They stayed in the filter bar — the brief asks for nine — and the unmounted section
+ * rendered an honest "nothing filed yet" panel for them rather than a fabricated project.
+ * With the index off the page, that statement prints nowhere: the two disciplines remain
+ * offered in Services and their explanation lives in `portfolioSection` below.
  */
 
 /* ── Manifest lookups ───────────────────────────────────────────────────── */
@@ -35,7 +42,7 @@ for (const item of [...galleries.flatMap((g) => g.items), ...contentCards]) {
 /**
  * One piece of real output from the archive.
  * `kind: 'motion'` marks the only moving asset in the repository — the animated LAOS
- * meme — so the tile can say so and the viewer can let it loop.
+ * meme — so a spread can say so and the viewer can let it loop.
  */
 const shot = (slug, kind = 'image') => {
   const item = BY_SLUG.get(slug);
@@ -48,7 +55,11 @@ const DESIGNS = galleryCount('laos-designs');
 const MEMES = galleryCount('laos-memes');
 const OTHERS = galleryCount('other-designs');
 
-/* ── Section copy ───────────────────────────────────────────────────────── */
+/* ── Section copy ───────────────────────────────────────────────────────────
+   Read by `Work.jsx`, which `App.jsx` no longer mounts. Kept because the suite still
+   renders that section, and because this is the index's own wording: deleting it would
+   turn a remount into a rewrite. The two lines that pointed at the grid — `capabilityLead`
+   and `archiveLead` — are therefore data with no page consumer. */
 
 export const portfolioSection = {
   titleLead: 'The work,',
