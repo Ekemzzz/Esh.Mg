@@ -15,10 +15,11 @@ import { dated, experienceSection } from '../../data/experience.js';
  * and the explanatory copy are no longer printed, so the rows sit under the section's own heading
  * with nothing beneath them.
  *
- * The rows are not the CV's wording — and the section no longer says so. Where a title here is
- * wider than the one the project record and the downloadable CV use, that is held in the data, and
- * the CV section below still prints the document's own lines and its own note about the two
- * deliberate differences.
+ * These rows and the CV section below them now carry the same wording, sentence for sentence: the CV
+ * used to print the downloadable document's shorter lines, which made this section the second voice.
+ * Where a title is wider than the one the project record uses, that is still held in the data, and
+ * the two files stay separate on purpose — the duplication is deliberate, so editing one will not
+ * move the other.
  */
 export function Experience({ onOpenProject }) {
   return (

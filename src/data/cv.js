@@ -1,10 +1,17 @@
 /**
  * The CV.
  *
- * Transcribed from `public/cv/eshiet-ekemini-cv.pdf` — the same one words the hero's
- * download button — so that the page can show the document instead of only offering it,
- * and so `smoke.mjs` can hold the two together: the file facts below are checked against
- * the bytes on disk, and the experience rows are checked against the portfolio record.
+ * The header, summary, core skills, platform line and website are transcribed from
+ * `public/cv/eshiet-ekemini-cv.pdf` — the same file the hero's download button offers — so that
+ * the page can show the document instead of only offering it, and so `smoke.mjs` can hold the two
+ * together: the file facts below are checked against the bytes on disk.
+ *
+ * The five experience rows are the exception, and have been since they were rewritten to the
+ * fuller wording this site keeps: they are the same roles, dates, channels and sentences the
+ * Experience timeline prints, while the PDF still carries each engagement as two shorter lines.
+ * `smoke.mjs` therefore checks the rows against the timeline rather than against the document, and
+ * the note under the file facts says so out loud. Nothing here is invented — but this section is
+ * no longer a transcription of the downloadable file, only the same résumé told at length.
  *
  * The PDF is a text-based one page (ReportLab), not a scan: it parses in an applicant
  * tracking system, which is worth saying out loud on a page that asks people to download it.
@@ -51,62 +58,74 @@ export const cvSkills = [
 ];
 
 /**
- * PROFESSIONAL EXPERIENCE — five entries, in the order the CV prints them, with its own
- * spellings kept (`LAskills`, which is how the portfolio record names it too). The fourth
- * entry is how the CV groups the two early community roles: one line, one date, two
- * organisations.
+ * PROFESSIONAL EXPERIENCE — five entries, in the order the CV prints them, in the wording the
+ * Experience timeline uses (`LAskills` is how the portfolio record spells it too). The strings are
+ * deliberately duplicated from `experience.js` rather than imported: the two sections are allowed
+ * to drift apart, so an edit to one will not follow the other — which is exactly why the note under
+ * the file facts states that they currently match. The last entry is the one line covering two early
+ * community roles, and it keeps `grouped` so both anchors stay reachable.
  */
 export const cvExperience = [
   {
     id: 'laskill',
     org: 'LAskills',
-    platforms: 'Facebook, Instagram',
-    role: 'Community Manager',
+    platforms: 'Facebook · Instagram',
+    role: 'Social Media & Digital Growth Manager',
     period: '2025 – 2026',
     points: [
-      'Managed and engaged an online learning community through structured discussions, moderation workflows and recurring engagement activities',
-      'Responded to member questions and reviewed community contributions to keep the space constructive and organised',
+      'Managed and engaged the online learning community through structured discussions, moderation workflows, and recurring engagement activities.',
+      'Monitored community interactions, reviewed member contributions, and responded to enquiries while maintaining a positive, organised, and supportive online environment.',
+      'Developed platform-specific social media strategies and monthly content calendars aligned with organisational goals and audience needs.',
+      'Created and edited engaging video content to support learning, increase audience engagement, and strengthen the organisation’s online presence.',
+      'Built strategic partnerships and supported student recruitment initiatives, onboarding tech enthusiasts and creatives into LAskills training programmes.',
     ],
   },
   {
     id: 'chaindustry',
     org: 'Chaindustry',
-    platforms: 'Telegram, Facebook',
-    role: 'Community & Social Manager',
+    platforms: 'Telegram · Facebook · WhatsApp',
+    role: 'Community, Social Media & Brand Manager',
     period: '2024 – 2026',
     points: [
-      'Managed a technology-focused online community and reviewed content before sharing it with members',
-      'Created and coordinated community challenges, monitored participation and adjusted activities to support engagement goals',
+      'Managed the brand’s online presence across social media platforms, overseeing content planning, review and publishing to maintain consistent and engaging communication.',
+      'Developed compelling brand narratives, positioning statements and marketing campaigns to strengthen brand identity and audience engagement.',
+      'Created engaging video content and promotional materials to support new training sessions, programmes and marketing campaigns.',
+      'Moderated and managed Telegram, Facebook and WhatsApp communities, overseeing member onboarding, responding to enquiries and maintaining a safe, welcoming and active environment.',
     ],
   },
   {
     id: 'laos-network',
     org: 'LAOS Network',
-    platforms: 'Discord, Telegram',
-    role: 'Community Moderator',
+    platforms: 'Discord · Telegram',
+    role: 'Community, Social Media & Brand Manager',
     period: '2024 – 2026',
     points: [
-      'Coordinated a Zealy campaign and used polls, games and community content to encourage participation',
-      'Moderated discussions across two platforms and communicated project information clearly to support consistent community activity',
+      'Created and shared engaging community content, encouraged member participation, and maintained an active and welcoming community environment.',
+      'Coordinated a Zealy campaign and leveraged polls, games, and interactive content to increase community engagement and participation.',
+      'Developed brand voice and messaging guidelines to ensure consistent communication of the project’s identity across community channels.',
+      'Produced engaging visual and multimedia content, including graphics, memes, GIFs, and videos, aligned with the project’s goals and vision.',
+      'Managed project communications across social channels, shared updates, responded to community enquiries, and ensured information was communicated clearly and consistently.',
     ],
   },
   {
     id: 'stafi',
     org: 'StaFi Protocol',
-    platforms: 'Discord, Telegram',
-    role: 'Community Manager',
-    period: '2024 – 2025',
+    platforms: 'Discord · Telegram',
+    role: 'Community & Communications Manager',
+    period: '2025',
     points: [
-      'Facilitated discussions, shared project updates and supported member participation in an active online community',
-      'Helped maintain clear communication and a respectful environment across community channels',
+      'Facilitated community discussions, shared project updates, encouraged member participation and supported the growth of an active online community.',
+      'Monitored Discord and Telegram channels, addressed member concerns, enforced community guidelines and maintained a respectful and engaging environment.',
+      'Supported clear and consistent communication between the project and its community, helping to build positive relationships and keep members informed.',
+      'Created engaging community-focused content, including memes, GIFs and educational explainers, to communicate project updates, simplify concepts and drive engagement.',
     ],
   },
   {
     id: 'dinari',
-    org: 'Dinari and Dexari',
-    platforms: 'Discord, Telegram',
-    role: 'Early Community Roles',
-    period: '2025',
+    org: 'Dinari & Dexari',
+    platforms: 'Discord · Telegram',
+    role: 'Early Brand, Campaign & Community Experience',
+    period: '2024 – 2025',
     /* The two engagements this one line stands for, keyed to the anchors of the single
        timeline row that covers them. */
     grouped: [
@@ -114,8 +133,9 @@ export const cvExperience = [
       { id: 'dexari', name: 'Dexari' },
     ],
     points: [
-      'Welcomed community members, shared project information and helped build awareness of emerging digital products',
-      'Tested the Dexari trading app at an early stage and reported product feedback',
+      'Supported social media campaigns and brand awareness by welcoming community members, sharing project updates, communicating product information and encouraging audience engagement.',
+      'Contributed to brand development and community visibility through consistent communication, product awareness initiatives and participation in community activities.',
+      'Tested the Dexari trading app during its early development stage, provided product feedback, reported issues and participated in community competitions.',
     ],
   },
 ];
@@ -130,7 +150,10 @@ export const cvSection = {
   titleLead: 'The CV, on',
   titleAccent: 'one page',
   titleTail: '.',
-  sub: 'The same document the button above the fold offers, printed here so you can read it before you download it.',
+  /* Says what the section is, without claiming the rows below are the file's own lines — they are
+     the same engagements at the site's fuller length. The last sentence of the note finishes that
+     thought under the file facts. */
+  sub: 'The CV the button above the fold offers, set out here so you can read it before you download it. The roles carry the fuller wording this site keeps.',
   labels: {
     summary: 'Professional summary',
     skills: 'Core skills',
@@ -148,5 +171,5 @@ export const cvSection = {
       value: 'Written as text, not an image — applicant tracking systems can read it',
     },
   ],
-  note: 'Roles, platforms and dates here match the Experience section above. Two differences are deliberate: the CV groups Dinari and Dexari into one 2025 line, and it does not list Syntetika, which the portfolio record does.',
+  note: 'Roles, platforms, dates and duties here match the Experience section above word for word. Two differences from the record are deliberate: the CV lists Dinari and Dexari as one line, and it does not list Syntetika, which the portfolio record does. The downloadable PDF keeps each engagement shorter than the wording here.',
 };

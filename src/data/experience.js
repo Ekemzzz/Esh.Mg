@@ -12,8 +12,9 @@ import { projects } from './projects.js';
  * The wording can be wider than the record's where the two differ: a row may name the remit
  * (`Community & Communications Manager`) where the record names the day's work
  * (`Community Manager`). Three rows now state exactly the title their own record carries —
- * `LAskills`, `Chaindustry`, `LAOS Network`. The CV section prints the document's wording
- * regardless of either, so it is a third voice and never interchangeable with them.
+ * `LAskills`, `Chaindustry`, `LAOS Network`. The CV section used to be a third voice, carrying the
+ * downloadable document's shorter wording for the same five engagements; it now prints these rows as
+ * they read here. Same words, two layouts, two separate files — editing one will not move the other.
  */
 
 /** The years the record covers. 2026 is still running. */
@@ -138,7 +139,8 @@ const datedRow = (row) => {
 export const dated = STATED.map(datedRow);
 
 /** What the section labels itself and its rows with. The scale, the legend and the
- *  explanatory copy are gone: the section opens on its heading and the engagements. */
+ *  explanatory copy are gone, and so is the foot that reconciled these rows with the CV — the
+ *  CV section states that difference itself, under its own facts. */
 export const experienceSection = {
   /** Split the way every other section splits its headline: the accented word is the one
    *  the display italic takes, and it is the word the nav already shortens the section to. */
@@ -147,7 +149,5 @@ export const experienceSection = {
   titleTail: '',
   labels: {
     projectFile: 'Open the project file',
-    footNote:
-      'Dinari and Dexari are one line on the CV — “Early Community Roles”, 2025 — and one row here. Syntetika is in the portfolio record and not on the CV, so it sits under Work rather than among these.',
   },
 };

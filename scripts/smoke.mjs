@@ -996,7 +996,10 @@ check(
   experienceSection.labels.footNote === undefined,
 );
 expectCount(experienceMarkup, 'the timeline names the omitted engagement', 'Syntetika', 0);
-expectCount(experienceMarkup, 'the timeline quotes the CV’s role wording', 'Early Community Roles', 0);
+// The CV rows were rewritten into the timeline's wording, so the CV's old name for the merged line
+// belongs to nothing on the page now. Checked across the whole document rather than across the
+// timeline, which is where it used to be pinned as the two sections' differing voice.
+expectCount(html, 'the CV’s retired name for the merged row', 'Early Community Roles', 0);
 check(
   'every dated row states a title, an organisation, a period, its channels and its work',
   dated.every(
@@ -1120,7 +1123,7 @@ check(
   count(experienceMarkup, 'data-anim') >= 6,
 );
 
-/* ── The CV: the download works, and the page prints the same document ─────
+/* ── The CV: the download works, and the page prints the résumé at length ─────
    "Ensure the download works correctly" is checked against the bytes on disk rather
    than trusted: the link, the saved filename and the file itself all have to agree. */
 const cvMarkup = /<section id="cv"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
@@ -1144,7 +1147,7 @@ check(
 );
 expectCount(html, 'download attributes (hero and CV section)', 'download="', 2);
 check(
-  'the whole document is printed on the page, not just offered',
+  'every part of the résumé reaches the page, not just the download',
   [cvHeader.name, cvHeader.title, cvSummary, ...cvSkills, ...cvPlatforms, cvLanguage, cvWebsite].every(
     (text) => typeof text === 'string' && cvMarkup.includes(esc(text)),
   ) &&
@@ -1156,7 +1159,8 @@ check(
         entry.points.every((point) => cvMarkup.includes(esc(point))),
     ),
 );
-// Dates are spelled with an en dash on the CV and a hyphen in the record; compare the digits.
+check('the section introduces the sheet it prints', cvMarkup.includes(esc(cvSection.sub)));
+// Years can be written with an en dash or a hyphen; compare the digits.
 const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
 const cvLineOf = (row) =>
   cvExperience.find((entry) => (entry.grouped ?? [entry]).map((item) => item.id).join() === row.projects.join());
@@ -1166,23 +1170,30 @@ check(
     dated.every((row) => Boolean(cvLineOf(row))),
   dated.map((row) => row.projects.join('+')).join(' | '),
 );
-// The timeline is stated in its own words now, so it no longer has to match the CV. It
-// does have to be *known* not to: these are the two rows whose dates the portfolio record
-// gives wider than the CV does, and a third one appearing means somebody drifted.
-const dateDifferences = dated
-  .filter((row) => flatten(cvLineOf(row)?.period ?? '') !== flatten(row.period))
-  .map((row) => row.id);
+/* The CV rows were rewritten into this section's wording, so the two no longer disagree anywhere.
+   Two used to: StaFi ran back to 2024 and the merged Dinari line to 2025 on one side only, and a
+   check held that gap open on purpose, beside another that forbade a timeline row from carrying the
+   CV's role wording. Both are gone, and what replaces them is the opposite promise — the note under
+   the file facts tells visitors the two match word for word, so the claim has to be falsifiable.
+   Lines are paired by the project ids they cover, never by name, so a retitled row still finds its
+   partner. */
+const cvMismatches = cvExperience.flatMap((entry) => {
+  const row = dated.find((item) => item.projects.join() === (entry.grouped ?? [entry]).map((item2) => item2.id).join());
+  if (!row) return [`CV line ${entry.id} has no timeline row`];
+  const drift = [];
+  if (row.title !== entry.role) drift.push(`${entry.id}: role`);
+  if (flatten(row.period) !== flatten(entry.period)) drift.push(`${entry.id}: dates`);
+  if (row.platforms !== entry.platforms) drift.push(`${entry.id}: channels`);
+  if (row.bullets.join('\n') !== entry.points.join('\n')) drift.push(`${entry.id}: duties`);
+  return drift;
+});
 check(
-  'the timeline dates match the CV’s except on the two lines the record itself widens',
-  dateDifferences.join() === 'stafi,dinari-dexari',
-  dateDifferences.join(' ') || 'no differences',
+  'the CV prints the timeline word for word, which is what its note now claims',
+  cvMismatches.length === 0,
+  cvMismatches.join(' | ') || 'no differences',
 );
 check(
-  'no timeline row is titled with the CV’s own role wording',
-  dated.every((row) => cvExperience.every((entry) => !row.title.includes(entry.role))),
-);
-check(
-  'the one deliberate disagreement with the CV is disclosed and linked back to both rows',
+  'the merged CV line is labelled and links back to both timeline anchors',
   cvMarkup.includes(esc(cvSection.labels.grouped)) &&
     cvExperience
       .flatMap((entry) => entry.grouped ?? [])
@@ -1191,6 +1202,10 @@ check(
 // Since the timeline's foot was deleted, this note is the only place the page explains the two
 // differences, so it has to reach the page — the sentence is checked where it now lives.
 check('the CV states the two differences itself, under its own facts', cvMarkup.includes(esc(cvSection.note)));
+/* Three titles belonged to the CV alone, and now belong to no copy on the page: they survive only
+   inside the downloadable file, beside the shorter lines they were written for. */
+expectCount(html, 'the CV’s retired title for Chaindustry', esc('Community & Social Manager'), 0);
+expectCount(html, 'the CV’s retired title for LAOS Network', 'Community Moderator', 0);
 expectCount(cvMarkup, 'card panels in the CV section', 'panel', 0);
 expectCount(cvMarkup, 'images in the CV sheet', '<img', 0);
 check(

@@ -44,7 +44,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
-  saves instead of opening in a tab, and is reproduced as text in its own section.
+  saves instead of opening in a tab, and is set out in its own section, where the five engagements
+  read at fuller length than the file's lines.
 - **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
 ## Sections
@@ -59,7 +60,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
+| CV | The résumé on the page — header, summary, seven core skills, platforms and website, and five experience entries at the length this site keeps them (the wording the Experience timeline prints, not the two lines the PDF gives each) — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
@@ -310,7 +311,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 601 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 603 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -366,10 +367,13 @@ sentence under the heading stay off the page, and that the pair is a pair — no
 no wider ramp, both attributions pinned to the foot of their column, the LAOS quote left of the
 Chaindustry one. The CV
 section is checked against the file on disk: the same byte count, an intact
-`%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename,
-and every role and date agreeing with the portfolio record except the differences the CV section's
-own note states out loud (it merges Dinari and Dexari into a single 2025 line, and does not list
-Syntetika).
+`%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename.
+Its five experience rows are checked against the Experience timeline rather than against the document,
+in role, years, channels and every sentence, because the section prints this site's fuller wording
+instead of the PDF's two lines per engagement — which is what its own note now says, and what retired
+the two checks that used to hold the sections apart. The three titles that belonged to the CV alone
+are pinned absent, and two differences from the record remain, stated in the note: Dinari and Dexari
+share one line, and Syntetika is not listed.
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
 everything a visitor has to actually read carries an AA-passing tone and is distinguished
 typographically instead.
