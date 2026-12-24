@@ -53,7 +53,7 @@ import {
   cvUrl,
   whatsappHref,
 } from '../src/data/links.js';
-import { about, contentSection, footer, hero, navLinks, pageSections, site, skills, testimonialsSection } from '../src/data/site.js';
+import { about, contentSection, footer, hero, navCv, navItems, navLinks, pageSections, site, skills, testimonialsSection } from '../src/data/site.js';
 import { contactSection, formFields, initialValues, hireFacts, serviceOptions } from '../src/data/contact.js';
 import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
@@ -189,7 +189,7 @@ check('the portfolio index is not mounted on the page', !html.includes('<section
 expectCount(html, 'links into the unmounted index', 'href="#work"', 0);
 expectCount(html, 'portfolio tiles on the page', 'data-project="', 0);
 check('<main id="main">', html.includes('id="main"'));
-expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
+expectCount(html, 'nav links', 'class="nav-link', navItems.length);
 
 /* ── What the server is allowed to bake ─────────────────────────────────
    Framer writes a variant's `initial` into the markup it renders, which is the right
@@ -201,6 +201,28 @@ expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
 const siteNav = /<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
 check(`the static nav is marked (${siteNav.length} chars)`, siteNav.length > 0);
 check('the static nav bakes no hidden link', !siteNav.includes('style="opacity') && !siteNav.includes('nav-active-line'));
+/* The header's sixth item is the résumé. It is not one of `navLinks`, whose list the hero rail and the
+   footer Navigate column also render, so the five checks here hold the item to the header alone: the
+   wording the visitor asked for (pinned literally, because it is a quote rather than a derived value),
+   the file rather than an anchor, the `download` attribute that makes the click save, the order after
+   Contact, and no spy list so the travelling line never lands on it. */
+check(
+  'the download is the header’s last item, after Contact',
+  navItems[navItems.length - 1] === navCv && navLinks[navLinks.length - 1].label === 'Contact',
+  navItems.map((link) => link.label).join(' · '),
+);
+check('the header reads "Download CV" and not "Download the CV"', navCv.label === 'Download CV');
+check(
+  'it is a route to the file, not to a section',
+  navCv.href === cvUrl && !navCv.href.startsWith('#'),
+  navCv.href,
+);
+check(
+  'the rendered header link saves the file under the readable name',
+  siteNav.includes(`<a href="${navCv.href}" download="${navCv.download}" class="nav-link">${navCv.label}</a>`),
+  navCv.download,
+);
+check('no scroll position can light it', navCv.spy.length === 0);
 check(
   'the hero does bake its starts, and marks them',
   /data-anim=""[^>]*style="opacity:0/.test(html) || /style="opacity:0[^>]*data-anim=""/.test(html),
@@ -511,13 +533,14 @@ check(
   'the rail carries the wordmark and the five routes',
   [site.brand, ...navLinks.map((link) => link.label)].every((text) => heroRail.includes(esc(text))),
 );
-// One list, two renderings. The rail must not grow destinations of its own, and the
-// wordmark is a span, so it is the only source of hrefs in here.
+// The rail takes `navLinks` alone — the header appends the CV download to that list, and the rail must
+// not follow it there. The wordmark is a span, so this is the only source of hrefs in here.
 const railHrefs = [...heroRail.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 check(
-  'the rail repeats the header list in the same order',
+  'the rail repeats the five section routes in the same order',
   railHrefs.join(' ') === navLinks.map((link) => link.href).join(' '),
 );
+expectCount(heroRail, 'the file route in the hero rail', cvUrl, 0);
 // Neither wordmark is a route — a brand that links home only scrolls the reader
 // back to the screen they are standing on. The rail's own Home link is separate and
 // stays; the tagline left with the anchor.
@@ -1148,10 +1171,12 @@ check(
   (cvBytes?.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === cvFile.pages,
 );
 check(
-  'both links save rather than navigate, under a readable filename',
-  html.includes(`download="${cvFile.filename}"`) && heroSection.includes(`download="${cvFile.filename}"`),
+  'all three routes to the file save rather than navigate, under a readable filename',
+  html.includes(`download="${cvFile.filename}"`) &&
+    heroSection.includes(`download="${cvFile.filename}"`) &&
+    siteNav.includes(`download="${cvFile.filename}"`),
 );
-expectCount(html, 'download attributes (hero and CV section)', 'download="', 2);
+expectCount(html, 'download attributes (header, hero and CV section)', 'download="', 3);
 check(
   'every part of the résumé reaches the page, not just the download',
   [cvHeader.name, cvHeader.title, ...cvHeader.contact, cvSummary, ...cvSkills, ...cvPlatforms].every(
@@ -1733,6 +1758,9 @@ check(
     (link) => footerMarkup.includes(`href="${link.href}"`) && html.includes(`id="${link.id}"`),
   ),
 );
+// The download joined the fixed header only. The footer routes to the CV section — `pageSections`
+// lists it just above — and must not grow the file as a destination of its own.
+expectCount(footerMarkup, 'the file route in the footer columns', `href="${cvUrl}"`, 0);
 check(
   'the four disciplines deep-link into the Services index',
   serviceGroups.every(

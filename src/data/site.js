@@ -2,6 +2,9 @@
  * Site-wide copy and configuration. Text is transcribed verbatim from the
  * pre-migration single-page site, which is archived in the git history.
  */
+import { cvFile } from './cv.js';
+import { cvUrl } from './links.js';
+
 export const site = {
   brand: 'Esh.Mg',
   name: 'Eshiet Ekemini',
@@ -15,9 +18,9 @@ export const site = {
 };
 
 /**
- * The five sections, in the order the page meets them. One list, two renderings:
- * the hero's rail while the first screen fills the viewport, and the fixed header
- * after it (components/layout/Navbar.jsx).
+ * The five sections, in the order the page meets them. One list, three renderings:
+ * the hero's rail while the first screen fills the viewport, the fixed header
+ * after it (components/layout/Navbar.jsx) and the footer's Navigate column.
  *
  * `href` is where the item takes you, `id` is the section it is named for, and `spy` is the
  * list of ids that keep it lit — an item whose chapter runs across two sections names both.
@@ -32,6 +35,27 @@ export const navLinks = [
   { label: 'Work', href: '#experience', id: 'experience' },
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
+
+/**
+ * The header's sixth item, after Contact: the résumé itself. It stays out of `navLinks` on purpose —
+ * the rail and the footer both render that list, and the download already stands in the hero's own
+ * action row, so this is the fixed header alone.
+ *
+ * `spy: []` keeps the travelling underline off it: this is not a section, and no scroll position is
+ * ever *on* it, so lighting it would claim the visitor is somewhere they are not. `download` is what
+ * makes the click save the file under the recruiter-readable name instead of opening it in a tab —
+ * the same attribute both buttons carry, for the same reason.
+ */
+export const navCv = {
+  label: cvFile.label,
+  href: cvUrl,
+  id: 'cv',
+  spy: [],
+  download: cvFile.filename,
+};
+
+/** What the fixed header renders: the five sections, then the download. */
+export const navItems = [...navLinks, navCv];
 
 /**
  * The first screen. Copy is sentence case throughout: `label-caps` and
@@ -53,7 +77,8 @@ export const hero = {
   desc: 'Helping businesses and digital brands strengthen their online presence, create engaging content, build thriving communities and execute impactful digital strategies.',
   workLabel: 'Explore My Work',
   contactLabel: 'Get In Touch',
-  cvLabel: 'Download CV',
+  /* The CV link in the action row reads `cvFile.label`, the same string the header item and the
+     button in the section itself use, so the wording cannot disagree between the three. */
 };
 
 export const heroMetrics = [

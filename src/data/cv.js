@@ -20,7 +20,9 @@ import { cvUrl } from './links.js';
 export const cvFile = {
   url: cvUrl,
   filename: 'Eshiet-Ekemini-CV.pdf',
-  label: 'Download the CV',
+  /* The one wording every route to the file uses — the header item, the hero's link and the button in
+     the section below. The hero carried these same words in its own field until they were unified. */
+  label: 'Download CV',
   format: 'PDF',
   pages: 2,
   bytes: 6574,

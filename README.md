@@ -44,7 +44,9 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
-  saves instead of opening in a tab, and is set out in its own section. The file is the document as it
+  saves instead of opening in a tab, and is set out in its own section. Three routes reach it — the fixed
+  header's item after Contact, the hero's link and the button above the section — and all three read
+  `cvFile.label`, so the wording cannot disagree between them. The file is the document as it
   stands — two pages, the same copy the section prints, line for line — and the suite decodes it to
   keep them from drifting apart again. `.gitattributes` marks it binary so a checkout on a machine with
   `core.autocrlf=true` cannot rewrite its line endings and break it.
@@ -54,7 +56,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 | Section | Description |
 | --- | --- |
-| Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
+| Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the five section routes the fixed header carries, before its sixth item, **Download CV**), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
 | Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
@@ -202,8 +204,10 @@ timing on the page lives here, because nothing above the fold is waiting for a s
 As the screen leaves, the photograph trails and the type leads by 12% of the distance;
 that parallax is the site's only scroll-driven transform and it is switched off wholesale
 on touch and reduced-motion screens (`.hero-media-inner` carries the `will-change`, the
-image itself never does). The rail carries the five routes from `navLinks` — the same
-list the fixed header renders. While the first screen fills the viewport the header is
+image itself never does). The rail carries the five routes from `navLinks`; the fixed header renders
+those same five and then `navCv`, a sixth item that leaves the page for the file instead of moving within
+it — `navItems` is that list of six, and it is what the header's mobile panel stacks too. While the first
+screen fills the viewport the header is
 `visibility: hidden`, which also takes it out of the accessibility tree, so the rail *is*
 the navigation there; `aria-label="Primary"` keeps the two landmarks apart once the reader
 is further down and both exist. It is a wrapping flex row, not a grid: on a phone the links
@@ -314,7 +318,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 633 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 640 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -370,8 +374,9 @@ sentence under the heading stay off the page, and that the pair is a pair — no
 no wider ramp, both attributions pinned to the foot of their column, the LAOS quote left of the
 Chaindustry one. The CV
 section is checked against the file on disk: the same byte count, an intact
-`%PDF-1.4` header and `%%EOF` trailer, the page count it states, both links carrying the same `download`
-filename — and then the file is decoded and read back. Its content streams come off ASCII85 outside
+`%PDF-1.4` header and `%%EOF` trailer, the page count it states, and the three routes to it — header item,
+hero link, section button — all carrying the same `download` filename. The file is then decoded and read
+back. Its content streams come off ASCII85 outside
 Flate, the strings the two pages show are collected in order (which is also what makes the text
 selectable, so a file that decodes to nothing fails here rather than passing a byte count), and every
 line the sheet prints has to be among them — the header, the summary, all sixteen skills, every
@@ -409,6 +414,11 @@ the section's copy may claim a message was sent, and a `<noscript>` route has to
 form. The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
 every one of its in-page anchors — including the four discipline deep links — resolving to an `id` that
 is actually rendered.
+The header's sixth item is pinned on its own terms: the exact wording ("Download CV", not "Download the
+CV"), its place after Contact, a route to the file rather than an anchor, the rendered `download`
+attribute, an empty spy list so the travelling line can never land on it — and that it belongs to the
+header alone, since neither the hero rail nor the footer's Navigate column may pick up a link that leaves
+the page.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.
 

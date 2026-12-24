@@ -32,7 +32,11 @@ import { navLinks } from './data/site';
 import { DUR, EASE } from './utils/motion';
 import { useScrollSpy } from './hooks/useScrollSpy';
 
-/** Stable identity for the spy so its observer is not rebuilt every render. */
+/**
+ * Stable identity for the spy so its observer is not rebuilt every render. The sections only — the
+ * header's sixth item is the CV download, which is not a place on the page, so it is not observed and
+ * never becomes `activeId`.
+ */
 const SPY_IDS = navLinks.flatMap((link) => link.spy ?? [link.id]);
 
 /**
