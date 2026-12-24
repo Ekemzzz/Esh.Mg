@@ -409,8 +409,9 @@ export const projects = [
      *  project's own milestones, and a big number in a portfolio reads as a claim about my work. */
     resultsNote:
       'These figures represent project-level milestones, not results attributed solely to my individual contributions.',
-    /** The trio and its caveat stay in `caseStudies.js`, and so does Evans's quote — the
-     *  testimonial band carries it, but this file ends on the work rather than on praise. */
+    /** The trio and its caveat stay in `caseStudies.js`. The quote the band carried from Dexari's
+     *  product lead has since come off the page, so `quoteInFile` guards nothing today; it stays so
+     *  that a quote returning to the band still leaves this file ending on the work, not on praise. */
     resultsInFile: false,
     quoteInFile: false,
     media: [],

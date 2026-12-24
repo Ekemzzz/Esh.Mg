@@ -1,18 +1,18 @@
-import Enter from '../ui/Enter';
 import SectionHeading from '../ui/SectionHeading';
 import Container from '../ui/Container';
 import TestimonialCard from './TestimonialCard';
 import { testimonialsSection } from '../../data/site';
-import { testimonials, testimonialsNote } from '../../data/testimonials';
+import { testimonials } from '../../data/testimonials';
 
 /**
- * Three client quotes, worded exactly as they were sent.
+ * Two client quotes, worded exactly as they were sent.
  *
- * The layout is editorial rather than three equal panels: the longest and most
- * specific quote leads on its own line at the display ramp, and the other two sit
- * beneath it as a pair. Each is keyed to the engagement it describes by its attribution
- * line; the hand-off chip that used to point at a written case file went with that
- * section, and `TestimonialCard` still accepts the props if a dossier ever returns.
+ * The layout is editorial rather than two equal panels: the longest and most specific
+ * quote leads on its own line at the display ramp and the other sits beneath it, in the
+ * left column. Each is keyed to the engagement it describes by its attribution line; the
+ * hand-off chip that used to point at a written case file went with that section, and
+ * `TestimonialCard` still accepts the props if a dossier ever returns. The line that used
+ * to close the band — naming whose words these were — was deleted with the third quote.
  */
 export function Testimonials() {
   return (
@@ -36,10 +36,6 @@ export function Testimonials() {
             />
           ))}
         </div>
-
-        <Enter as="p" className="mt-[2.4rem] max-w-[62ch] text-small leading-[1.65] text-muted">
-          {testimonialsNote}
-        </Enter>
       </Container>
     </section>
   );

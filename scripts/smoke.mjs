@@ -29,7 +29,7 @@ import {
 } from '../src/data/projects.js';
 import { impactStats } from '../src/data/stats.js';
 import { evidenceLegend, toolGroups, toolNames, tools, toolsLedger } from '../src/data/tools.js';
-import { testimonials, testimonialsNote } from '../src/data/testimonials.js';
+import { testimonials } from '../src/data/testimonials.js';
 import {
   cvExperience,
   cvFile,
@@ -1291,7 +1291,12 @@ check(
   ),
   testimonials.map((item) => item.project ?? '—').join(' '),
 );
-check('the section states whose words these are', testimonialsMarkup.includes(esc(testimonialsNote)));
+// The third quote and the line that framed the band were both deleted. The counts here are literal
+// rather than derived from the array: bringing either back has to be done against these lines.
+check('two quotes remain in the band', testimonials.length === 2, `${testimonials.length}`);
+expectCount(testimonialsMarkup, 'quotes the section prints', '<blockquote', 2);
+expectCount(testimonialsMarkup, 'the Dexari quote taken off the page', 'Dexari', 0);
+expectCount(testimonialsMarkup, 'the retired line under the cards', 'in their own words', 0);
 expectCount(testimonialsMarkup, 'card panels in Testimonials', 'panel', 0);
 expectCount(testimonialsMarkup, 'images in Testimonials', '<img', 0);
 check(

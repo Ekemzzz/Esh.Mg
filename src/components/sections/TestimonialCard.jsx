@@ -4,7 +4,8 @@ import { testimonialMark, testimonialStars } from '../../data/testimonials';
 /**
  * The three legacy `.tcard-avatar` gradients, now three flat tones from the
  * palette — the system uses one gradient at most (the photography scrim), so an
- * avatar is just a filled disc. Ivory on cocoa/umber, ink on sand.
+ * avatar is just a filled disc. Ivory on cocoa/umber, ink on sand. `c` is unused while
+ * the band holds two quotes, and stays so a returning third keeps its own disc.
  */
 const AVATAR = {
   a: 'bg-solid text-on-dark',
