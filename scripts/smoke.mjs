@@ -28,7 +28,7 @@ import {
   uncatalogued,
 } from '../src/data/projects.js';
 import { impactStats } from '../src/data/stats.js';
-import { evidenceLegend, toolGroups, toolNames, tools } from '../src/data/tools.js';
+import { evidenceLegend, toolGroups, toolNames, tools, toolsLedger } from '../src/data/tools.js';
 import { testimonials, testimonialsNote } from '../src/data/testimonials.js';
 import {
   cvExperience,
@@ -1229,10 +1229,30 @@ check(
     toolsMarkup.includes(esc(evidenceLegend.find((tier) => tier.id === 'stated').line)),
 );
 expectCount(toolsMarkup, 'card panels outside the platform tiles', 'panel', tools.length);
+// Every tile's `brand` has to resolve to an inlined glyph: BrandIcon returns null rather than a
+// placeholder, so an unmatched one silently prints a bare name where the mark should be. The
+// section draws no other svg, so one per tile is the whole account.
+expectCount(toolsMarkup, 'glyphs drawn for the platform tiles', '<svg', tools.length);
+// GitHub gave its tile to TikTok. It stays where the artefacts name it: the CV section prints the
+// document's own `Platforms:` line, and the footer still links the profile.
+expectCount(toolsMarkup, 'the platform tile GitHub gave up', 'GitHub', 0);
+check(
+  'the tile set lists TikTok in place of GitHub',
+  tools.some((tool) => tool.name === 'TikTok' && tool.brand === 'tiktok') &&
+    !tools.some((tool) => tool.name === 'GitHub'),
+);
 // The section's lede was deleted, so the heading answers on its rule alone. The promise that
 // sentence made — every row stating how it can be checked — is kept by the legend inside the
 // section, which is what the checks above count.
 expectCount(toolsMarkup, 'lede paragraphs under the Tools heading', 'lede measure', 0);
+// The platform lead was rewritten: it says what the platforms are used for now, and no longer
+// promises that every tile is documented. That rule is still true — it just lives in the header of
+// tools.js instead of in front of visitors, so it is asserted here rather than printed there.
+check(
+  'the platform lead prints above the tiles',
+  toolsMarkup.includes(esc(toolsLedger.platformsLead)),
+);
+expectCount(toolsMarkup, 'the retired evidence promise inside the section', 'named on the CV', 0);
 
 /* ── Testimonials: preserved verbatim, and tied back to their evidence ──── */
 const testimonialsMarkup = /<section id="testimonials"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
