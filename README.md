@@ -43,14 +43,14 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   engagements each opening its project file, the creative archive, impact numbers,
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
-- **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
-  saves instead of opening in a tab, and is set out in its own section. Three routes reach it — the fixed
-  header's item after Contact, the hero's link and the button above the section — and all three read
-  `cvFile.label`, so the wording cannot disagree between them. The header's item is also the only nav
-  entry that is filled rather than ruled: it wears the section button's own cocoa block, so the action
-  looks the same wherever it is met. The file is the document as it
-  stands — two pages, the same copy the section prints, line for line — and the suite decodes it to
-  keep them from drifting apart again. `.gitattributes` marks it binary so a checkout on a machine with
+- **Download CV** — the résumé is served as a static PDF and carries a `download` attribute so it saves
+  instead of opening in a tab. Two routes reach it: the fixed header's item after Contact and the link
+  under the hero's metrics, and both read `cvFile.label`, so the wording cannot disagree between them.
+  The header's item is also the only nav entry that is filled rather than ruled: it wears the primary
+  action's own cocoa block, so the download looks the same wherever it is met. The section that used to
+  print the document on the page is gone — the file is the résumé, and the page no longer re-types it.
+  `src/data/cv.js` still holds the sheet and the suite still decodes the file against it, so a stale
+  download stays a failing assertion. `.gitattributes` marks it binary so a checkout on a machine with
   `core.autocrlf=true` cannot rewrite its line endings and break it.
 - **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
@@ -66,9 +66,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| CV | The résumé on the page as it reads today, full width under the download, headed *The CV, on this page*: header, summary, sixteen core skills, five experience entries at the length the Experience timeline prints them, then platforms. One row of file facts (PDF · 2 pages · 6 kB · 24 December 2026) sits under the button; the aside that used to describe the file beside the sheet and reconcile the page with the record is deleted, and the download is the same document in the same words |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
-| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
+| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the four sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
 
@@ -271,7 +270,7 @@ section's `overflow: hidden`.
     │                              # vocabulary), contact (validation + mailto composition, pure)
     └── components/
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
-        ├── sections/              # one file per page section (Work.jsx among them, unmounted)
+        ├── sections/              # one file per page section (Work.jsx and CV.jsx among them, unmounted)
         ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs — written but
         │                          # no longer mounted by App.jsx
         ├── experience/            # Experience, Engagement (the rows)
@@ -323,7 +322,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 647 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 650 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -378,9 +377,10 @@ the data word for word, and the suite pins that the deleted quote, the band's cl
 sentence under the heading stay off the page, and that the pair is a pair — no card spanning the row,
 no wider ramp, both attributions pinned to the foot of their column, the LAOS quote left of the
 Chaindustry one. The CV
-section is checked against the file on disk: the same byte count, an intact
-`%PDF-1.4` header and `%%EOF` trailer, the page count it states, and the three routes to it — header item,
-hero link, section button — all carrying the same `download` filename. The file is then decoded and read
+sheet — rendered on its own inside the suite, since the page no longer mounts the section — is
+checked against the file on disk: the same byte count, an intact
+`%PDF-1.4` header and `%%EOF` trailer, the page count it states, and the two routes to it — the header's
+item and the hero's link — both carrying the same `download` filename. The file is then decoded and read
 back. Its content streams come off ASCII85 outside
 Flate, the strings the two pages show are collected in order (which is also what makes the text
 selectable, so a file that decodes to nothing fails here rather than passing a byte count), and every
@@ -403,7 +403,10 @@ needs. The `Platforms:` row is pinned
 to the six names the sheet carries, TikTok in and GitHub out so it matches the tiles above it, and the
 `Language:` line is pinned off the page with the block retitled for what is left. The
 website row is pinned off the sheet too, label and export deleted with it, and off the download with
-them.
+them. And the section itself is pinned off the page: no `<section id="cv">`, no `href="#cv"` anywhere (the
+footer's "On this page" column gave up its entry with it), neither its heading nor its opening summary
+printing, and one fewer `btn-base` action — four pins, so a sheet that came back through a data edit would
+have to be a deliberate one.
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
 everything a visitor has to actually read carries an AA-passing tone and is distinguished
 typographically instead.
@@ -452,7 +455,7 @@ instead of gitignoring it.
   filtered result set they used to follow is off the page.
 - The page carries no `aria-pressed` control at all now that the index is unmounted: its filter chips
   were toggle buttons inside a labelled group rather than fake nav links, and the suite still renders
-  them that way. The page keeps its four real actions (`btn-base` — two in the hero, the CV download and the
+  them that way. The page keeps its three real actions (`btn-base` — two in the hero and the
   brief form's submit) and nothing else. The footer's columns and the Hire Me channels are links.
 - One `<h1>`, no skipped heading levels, no heading nested in a button.
 - Images are `loading="lazy"` except the LCP portrait, which is preloaded with

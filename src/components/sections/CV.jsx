@@ -29,6 +29,11 @@ function Block({ title, children }) {
 /**
  * The CV, printed on the page.
  *
+ * The page no longer mounts this (see App.jsx): the résumé is reached by downloading it, from the header's
+ * item or the link under the hero's metrics. The component stays because `smoke.mjs` renders it on its own
+ * — that render is where the download is held to the record — and because the sheet is one edit away from
+ * coming back. Nothing on the page links to `#cv`, and `pageSections` dropped its footer route with it.
+ *
  * The download is the action this section exists for, so it sits above the document
  * rather than at the end of it. The `download` attribute is what makes the difference
  * between a link and a download: without it the browser opens the PDF in the tab and

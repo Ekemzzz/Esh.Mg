@@ -1,17 +1,19 @@
 /**
  * The CV.
  *
- * `public/cv/eshiet-ekemini-cv.pdf` — the file both download buttons offer — is the résumé as it
- * stands: two A4 pages, ReportLab, selectable text, dated with `cvFile.updated`. Nothing is typed out
- * from it by hand: `smoke.mjs` decodes the file's content streams and requires every string in this
- * module to be inside it, and the copy this site has given up to be absent from it. The page and the
- * download are held to the same text, which is the pair that used to drift.
+ * `public/cv/eshiet-ekemini-cv.pdf` — the file the header's item and the hero's link both offer — is the
+ * résumé as it stands: two A4 pages, ReportLab, selectable text, dated with `cvFile.updated`. Nothing is
+ * typed out of it by hand: `smoke.mjs` decodes the file's content streams and requires every string in
+ * this module to be inside it, and the copy this site has given up to be absent from it. The record and
+ * the download are held to the same text, which is the pair that used to drift.
  *
- * So this module is the copy to edit, and a line changed here has to be re-exported into the file —
- * otherwise the suite fails, as it does if the file is swapped without the data. A stale download is no
- * longer a silent state. The file's own facts — format, length, size and date — are printed under the
- * download button, and `bytes`, `pages` and the header are asserted against the file on disk, so
- * replacing the PDF means updating them. `.gitattributes` keeps the file byte-exact through a checkout.
+ * The section that printed this on the page is no longer mounted (see App.jsx), but the module is not
+ * dead copy: smoke renders `sections/CV.jsx` on its own and runs the same parity checks over it, so the
+ * sheet stays the document the download is measured against. A line changed here still has to be
+ * re-exported into the file — otherwise the suite fails, as it does if the file is swapped without the
+ * data. The file's own facts — format, length, size and date — are fields the sheet prints under its
+ * button, and `bytes`, `pages` and the header are asserted against the file on disk, so replacing the
+ * PDF means updating them. `.gitattributes` keeps the file byte-exact through a checkout.
  */
 
 import { cvUrl } from './links.js';
@@ -20,8 +22,9 @@ import { cvUrl } from './links.js';
 export const cvFile = {
   url: cvUrl,
   filename: 'Eshiet-Ekemini-CV.pdf',
-  /* The one wording every route to the file uses — the header item, the hero's link and the button in
-     the section below. The hero carried these same words in its own field until they were unified. */
+  /* The one wording every route to the file uses — the header item and the hero's link. The hero carried
+     these same words in its own field until they were unified, and the CV section that used to print them
+     on a button of its own is no longer mounted. */
   label: 'Download CV',
   format: 'PDF',
   pages: 2,
@@ -163,7 +166,7 @@ export const cvExperience = [
  *  through the browser's own URL. */
 export const cvPlatforms = ['Facebook', 'Instagram', 'X', 'Telegram', 'Discord', 'TikTok'];
 
-/** Copy for the section. */
+/** Copy for the sheet — which `sections/CV.jsx` renders, and the page no longer mounts. */
 export const cvSection = {
   titleLead: 'The CV, on',
   /* Used to read `one page`, which the download no longer supports: the document is two pages, and

@@ -19,7 +19,6 @@ import ContentShowcase from './components/sections/ContentShowcase';
 import ImpactNumbers from './components/sections/ImpactNumbers';
 import Tools from './components/sections/Tools';
 import Testimonials from './components/sections/Testimonials';
-import CV from './components/sections/CV';
 import Contact from './components/sections/Contact';
 
 import GalleryModal from './components/gallery/GalleryModal';
@@ -168,7 +167,10 @@ export function App() {
         <ImpactNumbers />
         <Tools />
         <Testimonials />
-        <CV />
+        {/* The CV section was taken out: the résumé is the download in the header and the link under
+            the hero's metrics, not a page of its own. `sections/CV.jsx` and `data/cv.js` stay in the
+            repo — the sheet is still rendered on its own inside smoke.mjs, which is what holds the
+            PDF to the record — and `pageSections` no longer offers the footer a route to `#cv`. */}
         <Contact />
       </main>
 

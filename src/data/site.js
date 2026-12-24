@@ -39,12 +39,14 @@ export const navLinks = [
 /**
  * The header's sixth item, after Contact: the résumé itself. It stays out of `navLinks` on purpose —
  * the rail and the footer both render that list, and the download already stands in the hero's own
- * action row, so this is the fixed header alone.
+ * action row, so this is the fixed header alone. With the CV section taken off the page these two are
+ * the only routes to the file, which is why the item points at the document rather than at a section.
  *
  * `spy: []` keeps the travelling underline off it: this is not a section, and no scroll position is
  * ever *on* it, so lighting it would claim the visitor is somewhere they are not. `download` is what
  * makes the click save the file under the recruiter-readable name instead of opening it in a tab —
- * the same attribute both buttons carry, for the same reason.
+ * the same attribute the hero's link carries, for the same reason. `id` is a list key only: there is
+ * no `#cv` anchor on the page any more.
  */
 export const navCv = {
   label: cvFile.label,
@@ -77,8 +79,9 @@ export const hero = {
   desc: 'Helping businesses and digital brands strengthen their online presence, create engaging content, build thriving communities and execute impactful digital strategies.',
   workLabel: 'Explore My Work',
   contactLabel: 'Get In Touch',
-  /* The CV link in the action row reads `cvFile.label`, the same string the header item and the
-     button in the section itself use, so the wording cannot disagree between the three. */
+  /* The CV link in the action row reads `cvFile.label`, the same string the header item uses, so the
+     wording cannot disagree between the two routes to the file. The CV section that used to carry a
+     third copy of it is no longer mounted. */
 };
 
 export const heroMetrics = [
@@ -223,7 +226,6 @@ export const pageSections = [
   { label: 'Creative archive', href: '#content', id: 'content' },
   { label: 'Tools', href: '#tools', id: 'tools' },
   { label: 'Testimonials', href: '#testimonials', id: 'testimonials' },
-  { label: 'CV', href: '#cv', id: 'cv' },
 ];
 
 /**

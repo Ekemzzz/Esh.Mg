@@ -174,7 +174,7 @@ check(
   workLink.href === '#experience' && workLink.id === 'experience' && workLink.spy === undefined,
   `${workLink.href} · ${workLink.id} · spy ${workLink.spy ?? 'none'}`,
 );
-['content', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
+['content', 'tools', 'experience', 'testimonials'].forEach((id) => {
   check(`unlisted section id #${id}`, html.includes(`id="${id}"`));
 });
 // The written cases were deleted from the page. The corpus and its components stay in the repo — and
@@ -188,6 +188,13 @@ expectCount(html, 'links into the deleted case section', 'href="#case', 0);
 check('the portfolio index is not mounted on the page', !html.includes('<section id="work"'));
 expectCount(html, 'links into the unmounted index', 'href="#work"', 0);
 expectCount(html, 'portfolio tiles on the page', 'data-project="', 0);
+// The CV section went the same way: `sections/CV.jsx` and `data/cv.js` stay, and the sheet is rendered on
+// its own further down — but the page mounts neither the section nor the footer's route to it, and prints
+// none of its copy. The download stays, as the header's item and the hero's link (counted below).
+check('the CV section is not mounted on the page', !html.includes('<section id="cv"'));
+expectCount(html, 'links into the unmounted CV section', 'href="#cv"', 0);
+expectCount(html, 'the CV heading on the page', 'The CV, on', 0);
+expectCount(html, 'the sheet\u2019s summary on the page', 'Social Media and Digital Growth Specialist', 0);
 check('<main id="main">', html.includes('id="main"'));
 expectCount(html, 'nav links', 'class="nav-link', navItems.length);
 
@@ -253,9 +260,9 @@ expectCount(html, 'impact stats', 'display text-metric mb-[0.3rem]', impactStats
 expectCount(html, 'tool tiles', 'basis-[calc(50%_-_0.7rem)]', tools.length);
 expectCount(html, 'testimonial cards', 'Rated 5 out of 5 stars', testimonials.length);
 expectCount(html, 'contact channels', 'data-channel="', contactChannels.length);
-// The hero keeps to two actions — the brief says avoid excessive buttons — plus the
-// contact form's submit button and the CV section's download.
-expectCount(html, 'btn-base actions', 'btn-base', 4);
+// The hero keeps to two actions — the brief says avoid excessive buttons — plus the contact form's
+// submit button. The CV section's download went with the section; the header item is a plain nav link.
+expectCount(html, 'btn-base actions', 'btn-base', 3);
 expectCount(html, 'footer social links', 'transition-colors hover:text-accent', footerSocials.length);
 expectCount(html, 'skill marquee groups', 'marquee-group', 2);
 // Both passes carry the whole list — that is what makes the -50% loop seamless, and
@@ -1152,11 +1159,15 @@ check(
   count(experienceMarkup, 'data-anim') >= 6,
 );
 
-/* ── The CV: the download works, and the page prints the résumé at length ─────
-   "Ensure the download works correctly" is checked against the bytes on disk rather
-   than trusted: the link, the saved filename and the file itself all have to agree. */
-const cvMarkup = /<section id="cv"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-check(`the CV section renders (${cvMarkup.length} chars)`, cvMarkup.length > 0);
+/* ── The CV: the download works, and the record is held to it ────────────────
+   The section is no longer mounted on the page, so the sheet is rendered here on its own instead of
+   being cut out of `html` — the arrangement the case studies and the portfolio index keep. The data
+   stays load-bearing because the download does: "ensure the download works correctly" is still checked
+   against the bytes on disk rather than trusted, and the decode below still requires the file to carry
+   every string this sheet prints. Remounting the section would find these checks already green. */
+const cvModule = await server.ssrLoadModule('/src/components/sections/CV.jsx');
+const cvMarkup = renderToStaticMarkup(React.createElement(cvModule.default));
+check(`the CV sheet renders on its own (${cvMarkup.length} chars)`, cvMarkup.length > 0);
 const cvDisk = path.join(root, 'public', ...cvFile.url.split('/').filter(Boolean));
 const cvBytes = existsSync(cvDisk) ? readFileSync(cvDisk) : null;
 check(`the linked CV exists at ${cvFile.url}`, Boolean(cvBytes));
@@ -1171,14 +1182,13 @@ check(
   (cvBytes?.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === cvFile.pages,
 );
 check(
-  'all three routes to the file save rather than navigate, under a readable filename',
-  html.includes(`download="${cvFile.filename}"`) &&
-    heroSection.includes(`download="${cvFile.filename}"`) &&
+  'both routes to the file save rather than navigate, under a readable filename',
+  heroSection.includes(`download="${cvFile.filename}"`) &&
     siteNav.includes(`download="${cvFile.filename}"`),
 );
-expectCount(html, 'download attributes (header, hero and CV section)', 'download="', 3);
+expectCount(html, 'download attributes (header and hero)', 'download="', 2);
 check(
-  'every part of the résumé reaches the page, not just the download',
+  'every part of the résumé reaches the sheet the download is held to',
   [cvHeader.name, cvHeader.title, ...cvHeader.contact, cvSummary, ...cvSkills, ...cvPlatforms].every(
     (text) => typeof text === 'string' && cvMarkup.includes(esc(text)),
   ) &&
@@ -1758,8 +1768,9 @@ check(
     (link) => footerMarkup.includes(`href="${link.href}"`) && html.includes(`id="${link.id}"`),
   ),
 );
-// The download joined the fixed header only. The footer routes to the CV section — `pageSections`
-// lists it just above — and must not grow the file as a destination of its own.
+// The download joined the fixed header only, and the section it used to sit beside is off the page: the
+// footer's "On this page" column dropped its `#cv` entry with it, and must not grow the file as a
+// destination of its own either.
 expectCount(footerMarkup, 'the file route in the footer columns', `href="${cvUrl}"`, 0);
 check(
   'the four disciplines deep-link into the Services index',
@@ -1781,7 +1792,7 @@ check(
 
 /* ── Landmarks, ARIA and SEO files (Phase 6) ────────────────────── */
 const sections = [...html.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
-check(`${sections.length} page sections rendered`, sections.length === 10, `got ${sections.length}`);
+check(`${sections.length} page sections rendered`, sections.length === 9, `got ${sections.length}`);
 // Hero is left unnamed on purpose: its <h1> already names the top of the document.
 check(
   'every other section is a named landmark',
