@@ -5,7 +5,8 @@
 
    Editorial nav: small uppercase labels, a hairline instead of a pill for the five section
    routes, and an ivory veil that keeps the photography readable underneath. The sixth item
-   is the résumé, and it is filled rather than ruled — see `.nav-link[download]` below.
+   is the résumé, and it is filled rather than ruled — see `.nav-link[download]` and
+   `.hero-rail-link[download]` below, one pair per surface.
    -------------------------------------------------------------------------- */
 
 .nav-shell {
@@ -43,8 +44,9 @@
 }
 
 /* ── Hero rail: the first screen's navigation ───────────────────
-   The wordmark left, the five section routes right. Same small-caps voice as
-   `.nav-link`, in ivory because it sits on the photograph rather than on the page. */
+   The wordmark left, the header's six items right — five section routes and the download,
+   which is filled rather than ruled (see `.hero-rail-link[download]` below). Same small-caps
+   voice as `.nav-link`, in ivory because it sits on the photograph rather than on the page. */
 .hero-rail {
   position: relative;
   z-index: 3;
@@ -162,13 +164,16 @@
   content: none;
 }
 
-/* The download is the one header item that leaves the page, so it wears the colour of the
-   action it repeats: the same cocoa-on-ivory pair `btn-solid` sets in utilities.css, which is
-   the block the CV section's button is. Keyed on `[download]` rather than a class because the
-   attribute is what distinguishes the item and is already on the element — the five section
-   routes keep the muted label tone and the hairline, and the mobile panel picks this up with
-   them, since it renders the same list. Geometry is the nav's own (`--text-nav`, `--tracking-nav`),
-   not the button's: one row, one voice. */
+/* The download is the one item in either nav that leaves the page, so it is filled rather than ruled — and
+   it wears the pair its own surface already uses for a solid action. The header floats on an ivory veil and
+   takes `btn-solid` (cocoa behind an ivory label, the pair utilities.css sets for the primary button). The
+   hero rail sits on the photograph, where that same fill would be #39322f on #3b332e and read as plain type,
+   so it takes `btn-invert` (ivory behind a cocoa label) — the pair the hero's own action row uses for the
+   same reason. Both are read from the button primitives rather than invented here, so repainting an action
+   repaints the nav item with it. Keyed on `[download]` rather than a class because the attribute is what
+   distinguishes the item and is already on the element: the five section routes keep the muted label tone and
+   the hairline, and the mobile panel picks the header's pair up with them, since it renders the same list.
+   Geometry is the nav's own (`--text-nav`, `--tracking-nav`), not the button's: one row, one voice. */
 .nav-link[download] {
   color: var(--color-on-dark);
   background: var(--color-cocoa);
@@ -179,17 +184,34 @@
     color 0.4s var(--ease-editorial);
 }
 
-/* The hairline is the other items' ornament. Inside a filled label it would draw ink across
-   the cocoa, so it stands down exactly as it does for the lit item above. */
-.nav-link[download]::after {
+/* Declared after `.hero-rail-link`, whose bottom padding exists for a hairline this item does not draw. */
+.hero-rail-link[download] {
+  color: var(--color-cocoa);
+  background: var(--color-ivory);
+  border-radius: var(--radius-field);
+  padding: 0.5rem 1.05rem;
+  transition:
+    background-color 0.4s var(--ease-editorial),
+    color 0.4s var(--ease-editorial);
+}
+
+/* The hairline is the other items' ornament. Inside a filled label it would draw ink across the cocoa —
+   and sand across the ivory — so it stands down in both navs, exactly as it does for the lit item above. */
+.nav-link[download]::after,
+.hero-rail-link[download]::after {
   content: none;
 }
 
-/* The same answer the button gives: the fill warms to umber. Declared after `.nav-link:hover`,
-   whose ink would otherwise sit on cocoa at 1.2:1. */
+/* The same answers the buttons give: the header's fill warms to umber, the rail's dims to sand. Declared
+   after `.nav-link:hover`, whose ink would otherwise sit on cocoa at 1.2:1. */
 .nav-link[download]:hover {
   color: var(--color-on-dark);
   background: var(--color-umber);
+}
+
+.hero-rail-link[download]:hover {
+  color: var(--color-cocoa);
+  background: var(--color-sand);
 }
 
 /* Painted inside the active `.nav-link` — already the relative box, and already

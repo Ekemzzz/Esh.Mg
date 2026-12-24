@@ -6,7 +6,7 @@ import Container from '../ui/Container';
 import HeroMetrics from './HeroMetrics';
 import { useParallax } from '../../hooks/useParallax';
 import { NUDGE, RISE, WIPE, group, mountRise } from '../../utils/motion';
-import { hero, navLinks, site } from '../../data/site';
+import { hero, navItems, site } from '../../data/site';
 import { cvUrl } from '../../data/links';
 import { cvFile } from '../../data/cv';
 import { profile } from '../../data/galleries';
@@ -106,14 +106,20 @@ export function Hero() {
         >
           {site.brand}
         </motion.span>
-        {/* One `NUDGE` for the whole row: the rail arrives as two movements — the name,
-            then the way out — rather than six. While this screen fills the viewport the
-            fixed header is `visibility: hidden` and leaves the accessibility tree, so
-            this is the page's only navigation; "Primary" keeps the two landmarks apart
-            once the reader is further down, where both are in the tree. */}
+        {/* One `NUDGE` for the whole row: the rail arrives as two movements — the name, then the way
+            out — rather than one per label. While this screen fills the viewport the fixed header is
+            `visibility: hidden` and leaves the accessibility tree, so this is the page's only
+            navigation, and it carries the same six items the header will: the five section routes and
+            the résumé. "Primary" keeps the two landmarks apart once the reader is further down, where
+            both are in the tree. */}
         <motion.div variants={NUDGE} data-anim="" className="hero-rail-links">
-          {navLinks.map((link) => (
-            <a key={link.id} href={link.href} className="hero-rail-link">
+          {navItems.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              {...(link.download ? { download: link.download } : {})}
+              className="hero-rail-link"
+            >
               {link.label}
             </a>
           ))}
@@ -179,7 +185,7 @@ export function Hero() {
           download={cvFile.filename}
           className="label-caps inline-flex items-center gap-[0.5rem] text-sand no-underline transition-colors duration-300 ease-editorial hover:text-on-dark"
         >
-          {hero.cvLabel}
+          {cvFile.label}
           <Download size={13} aria-hidden="true" />
         </motion.a>
       </Container>

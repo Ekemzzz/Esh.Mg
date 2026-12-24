@@ -208,11 +208,12 @@ expectCount(html, 'nav links', 'class="nav-link', navItems.length);
 const siteNav = /<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
 check(`the static nav is marked (${siteNav.length} chars)`, siteNav.length > 0);
 check('the static nav bakes no hidden link', !siteNav.includes('style="opacity') && !siteNav.includes('nav-active-line'));
-/* The header's sixth item is the résumé. It is not one of `navLinks`, whose list the hero rail and the
-   footer Navigate column also render, so the five checks here hold the item to the header alone: the
-   wording the visitor asked for (pinned literally, because it is a quote rather than a derived value),
-   the file rather than an anchor, the `download` attribute that makes the click save, the order after
-   Contact, and no spy list so the travelling line never lands on it. */
+/* The header's sixth item is the résumé. It is not one of `navLinks`, which the footer's Navigate column
+   renders on its own; the two navs that take `navItems` are this one and the hero rail, pinned below. The
+   five checks here hold the item itself to the brief: the wording the visitor asked for (pinned literally,
+   because it is a quote rather than a derived value), the file rather than an anchor, the `download`
+   attribute that makes the click save, the order after Contact, and no spy list so the travelling line
+   never lands on it. */
 check(
   'the download is the header’s last item, after Contact',
   navItems[navItems.length - 1] === navCv && navLinks[navLinks.length - 1].label === 'Contact',
@@ -535,19 +536,29 @@ check(
   /<img[^>]*hero-img[^>]*>/i.test(heroSection) && /fetchpriority="high"/i.test(heroSection),
 );
 const heroRail = /<nav[^>]*hero-rail[\s\S]*?<\/nav>/.exec(heroSection)?.[0] ?? '';
-expectCount(heroRail, 'rail links', '<a ', 5);
+expectCount(heroRail, 'rail links', '<a ', navItems.length);
 check(
-  'the rail carries the wordmark and the five routes',
-  [site.brand, ...navLinks.map((link) => link.label)].every((text) => heroRail.includes(esc(text))),
+  'the rail carries the wordmark and the six items the header will',
+  [site.brand, ...navItems.map((link) => link.label)].every((text) => heroRail.includes(esc(text))),
 );
-// The rail takes `navLinks` alone — the header appends the CV download to that list, and the rail must
-// not follow it there. The wordmark is a span, so this is the only source of hrefs in here.
+// The rail takes `navItems`, the same list the fixed header renders, because while the first screen is up
+// the header is `visibility: hidden` and this row is the page's only navigation. The wordmark is a span,
+// so this is the only source of hrefs in here.
 const railHrefs = [...heroRail.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 check(
-  'the rail repeats the five section routes in the same order',
-  railHrefs.join(' ') === navLinks.map((link) => link.href).join(' '),
+  'the rail repeats the header\'s items in the same order',
+  railHrefs.join(' ') === navItems.map((link) => link.href).join(' '),
+  railHrefs.join(' '),
 );
-expectCount(heroRail, 'the file route in the hero rail', cvUrl, 0);
+expectCount(heroRail, 'the file route in the hero rail', cvUrl, 1);
+/* The route alone is not the item: without the attribute the click opens the résumé in the tab, which is
+   the difference the header's copy of the link was built to keep. */
+const railDownload = /<a[^>]*download="([^"]*)"[^>]*>/.exec(heroRail)?.[0] ?? '';
+check(
+  'and the rail saves the file under the readable name, as the header does',
+  railDownload.includes(`download="${navCv.download}"`) && railDownload.includes('hero-rail-link'),
+  railDownload || 'no download link in the rail',
+);
 // Neither wordmark is a route — a brand that links home only scrolls the reader
 // back to the screen they are standing on. The rail's own Home link is separate and
 // stays; the tagline left with the anchor.
@@ -1182,11 +1193,12 @@ check(
   (cvBytes?.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === cvFile.pages,
 );
 check(
-  'both routes to the file save rather than navigate, under a readable filename',
-  heroSection.includes(`download="${cvFile.filename}"`) &&
+  'every route to the file saves rather than navigates, under a readable filename',
+  count(heroSection, `download="${cvFile.filename}"`) === 2 &&
     siteNav.includes(`download="${cvFile.filename}"`),
+  `${count(heroSection, `download="${cvFile.filename}"`)} in the hero · ${count(siteNav, `download="${cvFile.filename}"`)} in the header`,
 );
-expectCount(html, 'download attributes (header and hero)', 'download="', 2);
+expectCount(html, 'download attributes (header, hero rail, hero action row)', 'download="', 3);
 check(
   'every part of the résumé reaches the sheet the download is held to',
   [cvHeader.name, cvHeader.title, ...cvHeader.contact, cvSummary, ...cvSkills, ...cvPlatforms].every(
@@ -2526,6 +2538,9 @@ if (existsSync(dist)) {
     ['dark band secondary (taupe)', 'taupe', 'solid', 4.5],
     ['overlay caption (sand on espresso)', 'sand', 'espresso', 4.5],
     ['rating stars on a card', 'brass', 'paper', 4.5],
+    // The hero rail's download chip: a cocoa label on the ivory fill, and on the sand it warms to.
+    ['rail download label on its chip', 'solid', 'page', 4.5],
+    ['rail download label on its hovered chip', 'solid', 'sand', 4.5],
   ];
   RATIO.forEach(([label, fg, bg, min]) => {
     const [f, b] = [hexOf(fg), hexOf(bg)];
@@ -2731,11 +2746,14 @@ if (existsSync(dist)) {
   // Nav, hero and controls.
   check('the current section is marked by a travelling line', navSrc.includes('layoutId="nav-active-line"') && css.includes('.nav-active-line{'));
   check('the CSS hairline steps down for it', /\.nav-link\.is-active::after\s*\{\s*content:\s*none/.test(styleSrc.chrome));
-  /* The download is the header's one filled item, and the request was a colour claim: it has to be the
-     same block the CV section's button is. So the pair is read out of `btn-solid` rather than written a
-     second time here — repaint the button and this check follows it instead of disagreeing. */
+  /* The download is the one filled item in either nav, and the request was a colour claim. Each surface
+     takes the pair it already uses for a solid action — the header `btn-solid`, the rail `btn-invert`, the
+     button the hero puts on the same photograph — read out of those blocks rather than written a second
+     time here, so repainting an action repaints the nav item with it instead of disagreeing. */
   const solidBlock = /@utility btn-solid\s*\{([\s\S]*?)\n\}/.exec(styleSrc.utilities)?.[1] ?? '';
+  const invertBlock = /@utility btn-invert\s*\{([\s\S]*?)\n\}/.exec(styleSrc.utilities)?.[1] ?? '';
   const fillBlock = /\.nav-link\[download\]\s*\{([\s\S]*?)\n\}/.exec(styleSrc.chrome)?.[1] ?? '';
+  const railFillBlock = /\.hero-rail-link\[download\]\s*\{([\s\S]*?)\n\}/.exec(styleSrc.chrome)?.[1] ?? '';
   const fillOf = (block) => /background:\s*(var\(--color-[\w-]+\))/.exec(block)?.[1];
   const inkOf = (block) => /(^|\n)\s*color:\s*(var\(--color-[\w-]+\))/.exec(block)?.[2];
   check(
@@ -2743,33 +2761,70 @@ if (existsSync(dist)) {
     Boolean(fillOf(solidBlock) && inkOf(solidBlock)),
   );
   check(
-    'the header download is filled with that same pair',
+    `the hero's own action states the inverted pair (${inkOf(invertBlock)} on ${fillOf(invertBlock)})`,
+    Boolean(fillOf(invertBlock) && inkOf(invertBlock)),
+  );
+  check(
+    'the header download is filled with the primary pair',
     fillBlock.includes(`background: ${fillOf(solidBlock)}`) && fillBlock.includes(`color: ${inkOf(solidBlock)}`),
     `${inkOf(fillBlock)} on ${fillOf(fillBlock)}`,
   );
-  // Keyed on the attribute, so the five section routes are untouched by construction.
+  /* The rail's copy could not wear the header's fill: over the photograph cocoa is #39322f on #3b332e, so
+     the chip would vanish and the item would read as one more plain label. It takes the inverse instead. */
+  check(
+    'the rail download is filled with the pair the hero uses on the photograph',
+    railFillBlock.includes(`background: ${fillOf(invertBlock)}`) && railFillBlock.includes(`color: ${inkOf(invertBlock)}`),
+    `${inkOf(railFillBlock)} on ${fillOf(railFillBlock)}`,
+  );
+  // Keyed on the attribute, so the five section routes are untouched by construction, and each fill stated
+  // once, so a second chip of either colour in the chrome has to be a deliberate edit.
   check(
     'only the download is filled, and the routes keep the label tone',
     count(styleSrc.chrome, `background: ${fillOf(solidBlock)}`) === 1 &&
+      count(styleSrc.chrome, `background: ${fillOf(invertBlock)}`) === 1 &&
       /\.nav-link\s*\{[^}]*color:\s*var\(--color-muted\)/.test(styleSrc.chrome),
-    `${count(styleSrc.chrome, `background: ${fillOf(solidBlock)}`)} filled rule(s)`,
+    `${count(styleSrc.chrome, `background: ${fillOf(solidBlock)}`)} cocoa · ${count(styleSrc.chrome, `background: ${fillOf(invertBlock)}`)} ivory rule(s)`,
   );
-  check('the hairline stands down inside the filled label', /\.nav-link\[download\]::after\s*\{\s*content:\s*none/.test(styleSrc.chrome));
-  check('the filled item keeps its label light when hovered', /\.nav-link\[download\]:hover\s*\{\s*color:\s*var\(--color-on-dark\)/.test(styleSrc.chrome));
+  check(
+    'the hairline stands down inside the filled label, in either nav',
+    /\.nav-link\[download\]::after,\s*\.hero-rail-link\[download\]::after\s*\{\s*content:\s*none/.test(styleSrc.chrome),
+  );
+  check(
+    'the filled item keeps its label light when hovered',
+    /\.nav-link\[download\]:hover\s*\{\s*color:\s*var\(--color-on-dark\)/.test(styleSrc.chrome),
+  );
+  check(
+    'and the rail\'s chip keeps its label dark, on the fill that replaces it',
+    /\.hero-rail-link\[download\]:hover\s*\{\s*color:\s*var\(--color-cocoa\);\s*background:\s*var\(--color-sand\)/.test(styleSrc.chrome),
+  );
   /* `.nav-link[download]` and `.nav-link:hover` are the same specificity, so the fill wins on source
-     order alone — in the stylesheet and, since Lightning CSS preserves it, in the build. */
+     order alone — in the stylesheet and, since Lightning CSS preserves it, in the build. Same for the
+     rail chip against `.hero-rail-link`, whose padding exists for a hairline the chip does not draw. */
   check(
     'the fill is declared after the hover tone it replaces',
     styleSrc.chrome.indexOf('.nav-link[download] {') > styleSrc.chrome.indexOf('.nav-link:hover {') &&
       css.indexOf('.nav-link:hover{') < css.indexOf('.nav-link[download]{'),
     `${styleSrc.chrome.indexOf('.nav-link:hover {')} · ${styleSrc.chrome.indexOf('.nav-link[download] {')}`,
   );
-  // The same pair has to reach the browser, not just the stylesheet.
+  check(
+    'the rail chip is declared after the plain link it overrides',
+    styleSrc.chrome.indexOf('.hero-rail-link[download] {') > styleSrc.chrome.indexOf('.hero-rail-link {') &&
+      css.indexOf('.hero-rail-link{') < css.indexOf('.hero-rail-link[download]{'),
+    `${styleSrc.chrome.indexOf('.hero-rail-link {')} · ${styleSrc.chrome.indexOf('.hero-rail-link[download] {')}`,
+  );
+  // The same pairs have to reach the browser, not just the stylesheet — an unstyled rail link would be the
+  // only visible difference between the two navs.
   const compiledFill = /\.nav-link\[download\]\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const compiledRailFill = /\.hero-rail-link\[download\]\{([^}]*)\}/.exec(css)?.[1] ?? '';
   check(
     'the fill survives the compile',
     compiledFill.includes(`color:${inkOf(solidBlock)}`) && compiledFill.includes(`background:${fillOf(solidBlock)}`),
     compiledFill,
+  );
+  check(
+    'and so does the rail\'s',
+    compiledRailFill.includes(`color:${inkOf(invertBlock)}`) && compiledRailFill.includes(`background:${fillOf(invertBlock)}`),
+    compiledRailFill,
   );
   check('the mobile panel staggers behind the door', navSrc.includes('staggerChildren') && navSrc.includes('armed && !desktop'));
   check('the hero staggers rather than delays', heroSrc.includes('group({') && heroSrc.includes('staggerChildren'));

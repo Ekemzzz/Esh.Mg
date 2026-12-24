@@ -20,7 +20,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 ## Features
 
-- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the five section routes as a rail, a four-line serif headline sized to its widest line, two actions and the count-up figures on the bottom edge.
+- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the header's six items as a rail — the five section routes plus **Download CV** — a four-line serif headline sized to its widest line, two actions and the count-up figures on the bottom edge.
 - **Portfolio records** — eleven projects filed under nine disciplines (Social Media
   Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
   Creation, Community Management, Brand Management, Growth Strategy). The filterable index that used
@@ -44,12 +44,13 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   engagements each opening its project file, the creative archive, impact numbers,
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
-- **Download CV** — the résumé is served as a static PDF and carries a `download` attribute so it saves
-  instead of opening in a tab. Two routes reach it: the fixed header's item after Contact and the link
-  under the hero's metrics, and both read `cvFile.label`, so the wording cannot disagree between them.
-  The header's item is also the only nav entry that is filled rather than ruled: it wears the primary
-  action's own cocoa block, so the download looks the same wherever it is met. The section that used to
-  print the document on the page is gone — the file is the résumé, and the page no longer re-types it.
+- **Download CV** — the résumé is served as a static PDF and every link to it carries a `download` attribute
+  so it saves instead of opening in a tab. Three routes reach it: the fixed header's item after Contact, the
+  same item in the hero's rail while the first screen is up, and the link under the hero's metrics — all three
+  read `cvFile.label`, so the wording cannot disagree between them. In the two navs it is also the only entry
+  that is filled rather than ruled, each wearing the solid-action pair its own surface already uses: cocoa on
+  the header's ivory veil, ivory on the photograph behind the rail. The section that used to print the
+  document on the page is gone — the file is the résumé, and the page no longer re-types it.
   `src/data/cv.js` still holds the sheet and the suite still decodes the file against it, so a stale
   download stays a failing assertion. `.gitattributes` marks it binary so a checkout on a machine with
   `core.autocrlf=true` cannot rewrite its line endings and break it.
@@ -59,7 +60,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 | Section | Description |
 | --- | --- |
-| Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the five section routes the fixed header carries, before its sixth item, **Download CV**), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
+| Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact · **Download CV** — the same six items the fixed header will carry, because the header is hidden while this screen fills the viewport), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
 | Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
@@ -206,19 +207,25 @@ timing on the page lives here, because nothing above the fold is waiting for a s
 As the screen leaves, the photograph trails and the type leads by 12% of the distance;
 that parallax is the site's only scroll-driven transform and it is switched off wholesale
 on touch and reduced-motion screens (`.hero-media-inner` carries the `will-change`, the
-image itself never does). The rail carries the five routes from `navLinks`; the fixed header renders
-those same five and then `navCv`, a sixth item that leaves the page for the file instead of moving within
-it — `navItems` is that list of six, and it is what the header's mobile panel stacks too. That sixth item
-is the one filled label in the row: `.nav-link[download]` in `chrome.css` paints it with the cocoa/on-dark
-pair `btn-solid` defines, keeps the nav's own type so the row still reads in one voice, and stands the
-hover hairline down inside the fill. While the first
+image itself never does). The rail carries `navItems` — the five routes from `navLinks` plus `navCv`, the
+sixth item that leaves the page for the file instead of moving within it — which is the same list the fixed
+header renders and the header's mobile panel stacks. The footer's Navigate column keeps the five alone: a
+link that leaves the page does not belong among the section anchors. The download is the one filled label in
+either nav, and it takes the pair its own surface uses for a solid action: `.nav-link[download]` paints it
+with `btn-solid`'s cocoa on the header's ivory veil, `.hero-rail-link[download]` paints it with `btn-invert`'
+ivory on the photograph, where cocoa on cocoa would read as plain type. Both keep the nav's own type so the
+row still reads in one voice, and both stand the hover hairline down inside the fill. While the first
 screen fills the viewport the header is
 `visibility: hidden`, which also takes it out of the accessibility tree, so the rail *is*
 the navigation there; `aria-label="Primary"` keeps the two landmarks apart once the reader
 is further down and both exist. It is a wrapping flex row, not a grid: on a phone the links
 drop below the wordmark, and below 480px their tracking steps from `--tracking-nav` to
-`--tracking-label` so the row holds one line to roughly 360px rather than being cut by the
-section's `overflow: hidden`.
+`--tracking-label`. That step was measured against five labels — about 298px of tracked type inside the
+342px a 390px screen leaves once the gutter is paid — and the sixth item costs roughly 128px more (eleven
+tracked characters plus the chip's own `1.05rem` of side padding). So the row now holds one line down to
+about 490px and the chip wraps under the five routes below that, which is what `flex-wrap` on both the rail
+and the link group, with `row-gap`, is there for: the surplus drops to a second line instead of being cut by
+the section's `overflow: hidden`.
 
 ## Tech Stack
 
@@ -323,7 +330,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 687 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 695 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -380,8 +387,9 @@ no wider ramp, both attributions pinned to the foot of their column, the LAOS qu
 Chaindustry one. The CV
 sheet — rendered on its own inside the suite, since the page no longer mounts the section — is
 checked against the file on disk: the same byte count, an intact
-`%PDF-1.4` header and `%%EOF` trailer, the page count it states, and the two routes to it — the header's
-item and the hero's link — both carrying the same `download` filename. The file is then decoded and read
+`%PDF-1.4` header and `%%EOF` trailer, the page count it states, and the three routes to it — the header's
+item, the rail's copy of it and the hero's link — all carrying the same `download` filename. The file is then
+decoded and read
 back. Its content streams come off ASCII85 outside
 Flate, the strings the two pages show are collected in order (which is also what makes the text
 selectable, so a file that decodes to nothing fails here rather than passing a byte count), and every
@@ -447,16 +455,18 @@ the select's own guidance — which is why that guidance no longer sends an unsu
 The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
 every one of its in-page anchors — including the four discipline deep links — resolving to an `id` that
 is actually rendered.
-The header's sixth item is pinned on its own terms: the exact wording ("Download CV", not "Download the
+The download item is pinned on its own terms in both navs: the exact wording ("Download CV", not "Download the
 CV"), its place after Contact, a route to the file rather than an anchor, the rendered `download`
-attribute, an empty spy list so the travelling line can never land on it — and that it belongs to the
-header alone, since neither the hero rail nor the footer's Navigate column may pick up a link that leaves
-the page.
-The same colour claim is checked rather than admired: the fill and the label tone are read out of
-`btn-solid`, the header rule has to carry that exact pair, only one nav rule may carry it at all (the five
-routes keep `--color-muted`), the hairline has to stand down inside the block, the hover has to keep the
-label light, and the pair has to survive the compile in the order that lets the fill outrank the hover
-tone it replaces.
+attribute on each copy of the link, an empty spy list so the travelling line can never land on it — and that
+the footer's Navigate column still carries only the five section anchors, since a link that leaves the page
+has no business among them. The rail is held to the same six in the same order as the header, which is the
+only way the first screen can offer the file at all while the header is hidden.
+The same colour claim is checked rather than admired: both pairs are read out of the button primitives —
+`btn-solid` for the header, `btn-invert` for the rail, because cocoa on a cocoa-dark photograph is no chip at
+all — each nav rule has to carry its exact pair, only one rule may carry either at all (the five routes keep
+`--color-muted`), the hairline has to stand down inside both blocks, each hover has to keep its label legible
+on the fill that replaces it, and both pairs have to survive the compile in the order that lets the fill
+outrank the tone it replaces.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.
 

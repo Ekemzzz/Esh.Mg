@@ -18,9 +18,10 @@ export const site = {
 };
 
 /**
- * The five sections, in the order the page meets them. One list, three renderings:
- * the hero's rail while the first screen fills the viewport, the fixed header
- * after it (components/layout/Navbar.jsx) and the footer's Navigate column.
+ * The five section routes, in the order the page meets them. The footer's Navigate column renders this
+ * list on its own; both navs — the hero's rail while the first screen fills the viewport, and the fixed
+ * header after it (components/layout/Navbar.jsx) — render `navItems` below, which is this list plus the
+ * résumé.
  *
  * `href` is where the item takes you, `id` is the section it is named for, and `spy` is the
  * list of ids that keep it lit — an item whose chapter runs across two sections names both.
@@ -37,16 +38,18 @@ export const navLinks = [
 ];
 
 /**
- * The header's sixth item, after Contact: the résumé itself. It stays out of `navLinks` on purpose —
- * the rail and the footer both render that list, and the download already stands in the hero's own
- * action row, so this is the fixed header alone. With the CV section taken off the page these two are
- * the only routes to the file, which is why the item points at the document rather than at a section.
+ * The sixth item, after Contact: the résumé itself. It stays out of `navLinks` — the footer's Navigate
+ * column renders that list, and a link that leaves the page does not belong among the five section
+ * anchors. The two navs that do render *this* list are the fixed header and, while the first screen is
+ * up, the hero rail, which is the page's only navigation until the header returns; both offer the file
+ * the same way, and the hero's own action row links to it a third time below the fold of the rail.
+ * With the CV section taken off the page, that is every route the document has.
  *
  * `spy: []` keeps the travelling underline off it: this is not a section, and no scroll position is
  * ever *on* it, so lighting it would claim the visitor is somewhere they are not. `download` is what
  * makes the click save the file under the recruiter-readable name instead of opening it in a tab —
- * the same attribute the hero's link carries, for the same reason. `id` is a list key only: there is
- * no `#cv` anchor on the page any more.
+ * the same attribute the hero's link carries, for the same reason, and the attribute the fill rule in
+ * chrome.css keys on. `id` is a list key only: there is no `#cv` anchor on the page any more.
  */
 export const navCv = {
   label: cvFile.label,
@@ -56,7 +59,7 @@ export const navCv = {
   download: cvFile.filename,
 };
 
-/** What the fixed header renders: the five sections, then the download. */
+/** What the fixed header and the hero rail render: the five sections, then the download. */
 export const navItems = [...navLinks, navCv];
 
 /**
