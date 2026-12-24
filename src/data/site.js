@@ -160,7 +160,9 @@ export const contentSection = {
   titleLead: 'Content I\'ve',
   titleAccent: 'created',
   titleTail: '.',
-  sub: 'A selection of 50+ explainers, infographics, and campaign visuals designed for LAOS Network and other projects.',
+  /* Names the kinds of output rather than a count: the counts this archive actually holds
+     (54 designs, 46 memes, 5 other project designs) print on the three triggers below it. */
+  sub: 'Created a diverse range of content, including AI-generated content, UGC, graphic designs, and memes for projects, marketing campaigns, and personal initiatives.',
 };
 
 export const impactSection = {
@@ -173,7 +175,6 @@ export const toolsSection = {
   titleLead: 'Platforms &',
   titleAccent: 'tools',
   titleTail: 'I use.',
-  sub: 'Where I work, and what I make the work with — each line saying how it can be checked.',
 };
 
 export const testimonialsSection = {

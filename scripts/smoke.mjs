@@ -698,6 +698,13 @@ check(
   'the three archive galleries are still offered',
   contentSectionMarkup.includes(' open gallery of '),
 );
+// The section's own sentence was replaced: it names kinds of output now rather than a count, so
+// every quantity the archive holds still has to come off the triggers (54 / 46 / 5) instead.
+check(
+  'the archive states its sentence under the heading',
+  contentSectionMarkup.includes(esc(contentSection.sub)),
+);
+expectCount(contentSectionMarkup, 'the retired quantity claim inside the archive', '50+', 0);
 check(
   'the 2.4 MB animated master is never loaded on the page',
   !html.includes('/media/laos-memes/full/'),
@@ -1222,6 +1229,10 @@ check(
     toolsMarkup.includes(esc(evidenceLegend.find((tier) => tier.id === 'stated').line)),
 );
 expectCount(toolsMarkup, 'card panels outside the platform tiles', 'panel', tools.length);
+// The section's lede was deleted, so the heading answers on its rule alone. The promise that
+// sentence made — every row stating how it can be checked — is kept by the legend inside the
+// section, which is what the checks above count.
+expectCount(toolsMarkup, 'lede paragraphs under the Tools heading', 'lede measure', 0);
 
 /* ── Testimonials: preserved verbatim, and tied back to their evidence ──── */
 const testimonialsMarkup = /<section id="testimonials"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
