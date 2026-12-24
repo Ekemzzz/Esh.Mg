@@ -10,10 +10,11 @@ import { caseIds } from './caseStudies.js';
  * file and the case study stay reachable, and so the suite can check that no row is
  * placed against a client the portfolio does not hold.
  *
- * The wording is deliberately wider than the record's: the portfolio tiles describe what
- * was done day to day (`Community Moderator`), these rows describe the remit
- * (`Community, Social Media & Brand Manager`). Where the two differ, the tile carries the
- * wording the downloadable CV matches, so the two are not interchangeable.
+ * The wording can be wider than the record's where the two differ: a row may name the remit
+ * (`Community & Communications Manager`) where the record names the day's work
+ * (`Community Manager`). Three rows now state exactly the title their own record carries —
+ * `LAskills`, `Chaindustry`, `LAOS Network`. The CV section prints the document's wording
+ * regardless of either, so it is a third voice and never interchangeable with them.
  */
 
 /** The years the record covers. 2026 is still running. */
@@ -98,7 +99,7 @@ const STATED = [
     title: 'Early Brand, Campaign & Community Experience',
     org: 'Dinari & Dexari',
     period: '2024 – 2025',
-    platforms: 'Discord · Telegram · Social Media Campaigns · Digital Product Testing',
+    platforms: 'Discord · Telegram',
     projects: ['dinari', 'dexari'],
     bullets: [
       'Supported social media campaigns and brand awareness by welcoming community members, sharing project updates, communicating product information and encouraging audience engagement.',
@@ -134,26 +135,9 @@ const datedRow = (row) => {
   };
 };
 
-/** One undated commission: what was made, not how long it ran. */
-const commissionRow = (id) => {
-  const project = projectOf(id);
-  return {
-    id,
-    name: project.name,
-    role: project.role,
-    platforms: project.platforms,
-    short: project.short,
-    deliverables: project.deliverables,
-    archive: (project.archives || [])[0] ?? null,
-  };
-};
-
-/** The four design commissions, still read out of the record: they are what the tiles hold. */
-const UNDATED = ['cere', 'digishares', 'colossus', 'junction'];
-
+/** The engagements the section states. Design briefs with no period are no longer listed here;
+ *  the portfolio record and the archive carry them. */
 export const dated = STATED.map(datedRow);
-
-export const commissions = UNDATED.map(commissionRow);
 
 /** What the section labels itself and its rows with. The scale, the legend and the
  *  explanatory copy are gone: the section opens on its heading and the engagements. */
@@ -166,11 +150,6 @@ export const experienceSection = {
   labels: {
     caseFile: 'Read the case study',
     projectFile: 'Open the project file',
-    commissions: 'Independent design commissions',
-    commissionsLead:
-      'Single briefs rather than roles: one or two plates each, delivered into the project’s own channels. The CV does not date them and neither does this page — the archive is the evidence.',
-    commissionsUndated: 'No date on record',
-    archive: 'Open the design archive',
     footNote:
       'Dinari and Dexari are one line on the CV — “Early Community Roles”, 2025 — and one row here. Syntetika is in the portfolio record and not on the CV, so it sits under Work rather than among these.',
   },

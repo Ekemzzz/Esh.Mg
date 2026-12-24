@@ -25,8 +25,9 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
   Creation, Community Management, Brand Management, Growth Strategy). The chips filter the grid,
   every tile opens a case-study spread with the role, responsibilities, deliverables, measured
-  results and the project's own files, and the spread steps through the current filter.
-- **Written case studies** — five engagements (LAOS Network, Chaindustry, LASkill, StaFi
+  results where the file carries them, stated impact where the record has it, and the project's
+  own files, and the spread steps through the current filter.
+- **Written case studies** — five engagements (LAOS Network, Chaindustry, LAskills, StaFi
   Protocol, Dexari) set out as background, objectives, challenges, strategy, execution, tools,
   results and lesson. Every figure is read back out of the portfolio record or counted out of the
   image manifest, and every one carries a tag saying whether it is community-wide, reported at the
@@ -51,8 +52,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
-| Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file and case study, then a separate register for the four undated design commissions |
-| Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
+| Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file and case study |
+| Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, stated impact, archive hand-off) |
 | Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
 | Case Studies | Five written dossiers behind an attribution legend (community-wide · reported at the time · directly mine): results set large, the situation, objectives, challenges, strategy, an execution spine, tools, a dated LAOS production timeline built from the filenames, then the three comparisons the data supports — community scale, counted output, reported growth indexed to 100 |
 | Numbers | Six animated impact statistics |

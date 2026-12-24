@@ -42,7 +42,6 @@ import {
   cvWebsite,
 } from '../src/data/cv.js';
 import {
-  commissions,
   dated,
   experienceSection,
   spanOf,
@@ -841,11 +840,14 @@ check(
   headingClasses(experienceMarkup, 'experience-heading'),
 );
 expectCount(experienceMarkup, 'dated engagement rows', 'data-engagement="', dated.length);
+// The undated design register was deleted from the section. Its copy is pinned to zero rather
+// than simply unreferenced, so it cannot be reinstated by a data edit nobody checks.
+expectCount(experienceMarkup, 'no undated register survives the section', 'No date on record', 0);
 expectCount(
   experienceMarkup,
-  'undated commission rows',
-  esc(experienceSection.labels.commissionsUndated),
-  commissions.length,
+  'no register lead survives the section',
+  'Single briefs rather than roles',
+  0,
 );
 check(
   'every row stands for engagements the portfolio record actually holds',
@@ -901,16 +903,19 @@ check(
     row.bullets.every((line) => !/^[-\u2013\u2014]/.test(line) && line === line.trim()),
   ),
 );
+/** The briefs the deleted register used to list: design files of their own, no engagement row. */
+const designBriefs = projects.filter(
+  (project) => project.archives?.length && !dated.some((row) => row.projects.includes(project.id)),
+);
 check(
-  'every commission states what was made, since it cannot state how long it ran',
-  commissions.every(
-    (row) =>
-      Boolean(row.name) &&
-      Boolean(row.role) &&
-      !row.period &&
-      row.deliverables.length > 0 &&
-      row.deliverables.every((item) => experienceMarkup.includes(esc(item))),
-  ),
+  'the four archived design briefs stay in the portfolio and out of the timeline',
+  designBriefs.length === 4 &&
+    designBriefs.every(
+      (project) =>
+        !experienceMarkup.includes(esc(project.name)) &&
+        project.deliverables.every((item) => !experienceMarkup.includes(esc(item))),
+    ),
+  designBriefs.map((project) => project.id).join(' '),
 );
 // The bars are gone, so the years on the organisation line are the only measurement left on
 // a row: check they state the same years the period does. The counted duration was removed
@@ -924,9 +929,9 @@ check(
 expectCount(experienceMarkup, 'no row counts how long it ran', 'calendar year', 0);
 expectCount(experienceMarkup, 'no bar track survives the section', 'grid-template-columns:repeat(', 0);
 // Each dated row carries its years on the organisation's own line, and the rows pair two
-// across once the shell is wide enough — the only gutter left in the section is the register's.
-// Pinned because every other check here reads the data, not the layout: a row that lost its
-// date, or a list that stopped pairing, would otherwise pass unnoticed.
+// across once the shell is wide enough. Pinned because every other check here reads the data,
+// not the layout: a row that lost its date, or a list that stopped pairing, would otherwise pass
+// unnoticed.
 expectCount(
   experienceMarkup,
   'every dated row carries its years on the organisation line',
@@ -956,16 +961,11 @@ expectCount(
 );
 expectCount(
   experienceMarkup,
-  'the undated register is the only list left with a label gutter',
-  'min-[768px]:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)]',
-  commissions.length,
-);
-expectCount(
-  experienceMarkup,
-  'no row mirrors its gutter to the far side',
-  // Deliberately only the column order and not the whole class: Tailwind scans this file,
-  // so writing the full utility would compile the very rule this check exists to forbid.
-  'minmax(0,1fr)_minmax(0,8.5rem)',
+  'no list in the section carries a label gutter',
+  // Deliberately a fragment rather than the whole utility: Tailwind scans this file, so writing
+  // the full class would compile the very rule this check exists to see disappear. It also covers
+  // the mirrored order the register used to offer, so that check went with it.
+  'minmax(0,8.5rem)',
   0,
 );
 const caseLinks = dated.flatMap((row) => row.files.filter((file) => file.caseFile));
