@@ -3,8 +3,9 @@
    selectors (::after rules, the three toggle spans) and on media queries that
    swap layout rather than a single utility. Everything else is expressed inline.
 
-   Editorial nav: small uppercase labels, a hairline instead of a pill, and an
-   ivory veil that keeps the photography readable underneath.
+   Editorial nav: small uppercase labels, a hairline instead of a pill for the five section
+   routes, and an ivory veil that keeps the photography readable underneath. The sixth item
+   is the résumé, and it is filled rather than ruled — see `.nav-link[download]` below.
    -------------------------------------------------------------------------- */
 
 .nav-shell {
@@ -41,17 +42,29 @@
   transform: translateY(-100%);
 }
 
-/* ── Hero rail: the first screen's three elements ─────────────────
-   The wordmark left, one way down the centre, one way across the work on the
-   right. Same small-caps voice as `.nav-link`, in ivory because it sits on the
-   photograph rather than on the page. */
+/* ── Hero rail: the first screen's navigation ───────────────────
+   The wordmark left, the five section routes right. Same small-caps voice as
+   `.nav-link`, in ivory because it sits on the photograph rather than on the page. */
 .hero-rail {
   position: relative;
   z-index: 3;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
+  justify-content: space-between;
+  column-gap: clamp(1rem, 3vw, 2.4rem);
+  row-gap: 0.85rem;
+}
+
+/* The routes travel as one element (see Hero.jsx). Wrapping is the small-screen answer:
+   on a narrow phone the row drops under the wordmark, and the links break into two lines
+   of their own rather than being cut by the section's `overflow: hidden`. */
+.hero-rail-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: clamp(0.9rem, 2.4vw, 2.4rem);
+  row-gap: 0.55rem;
 }
 
 .hero-rail-brand {
@@ -87,31 +100,13 @@
   width: 100%;
 }
 
-/* A phone holds two labels, not three. The hide is written here rather than as a
-   `hidden` utility on the link: this file is imported unlayered, so `.hero-rail-link`'s
-   own `display` outranks every utility and `max-[767px]:hidden` never lands. The row
-   drops to two tracks with it, or the emptied middle column would leave the work
-   link short of the right edge. */
-@media (max-width: 767px) {
-  .hero-rail {
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  }
-
-  .hero-rail-learn {
-    display: none;
-  }
-}
-
-/* At the narrowest widths the label wraps instead of being cut by the section's own
-   `overflow: hidden` — clipped text on a phone is unreachable text. */
+/* Five tracked labels are wider than a small phone. `--tracking-label` — 0.16em, the step
+   every other label on the page uses — keeps the row to one line down to roughly 360px,
+   and the row wraps below that. Declared after `.hero-rail-link` itself, which is what
+   makes it win: both are single-class selectors in the same unlayered file. */
 @media (max-width: 480px) {
   .hero-rail-link {
-    white-space: normal;
-    line-height: 1.45;
-  }
-
-  .hero-rail-social {
-    text-align: right;
+    letter-spacing: var(--tracking-label);
   }
 }
 
@@ -165,6 +160,36 @@
 
 .nav-link.is-active::after {
   content: none;
+}
+
+/* The download is the one header item that leaves the page, so it wears the colour of the
+   action it repeats: the same cocoa-on-ivory pair `btn-solid` sets in utilities.css, which is
+   the block the CV section's button is. Keyed on `[download]` rather than a class because the
+   attribute is what distinguishes the item and is already on the element — the five section
+   routes keep the muted label tone and the hairline, and the mobile panel picks this up with
+   them, since it renders the same list. Geometry is the nav's own (`--text-nav`, `--tracking-nav`),
+   not the button's: one row, one voice. */
+.nav-link[download] {
+  color: var(--color-on-dark);
+  background: var(--color-cocoa);
+  border-radius: var(--radius-field);
+  padding: 0.5rem 1.05rem;
+  transition:
+    background-color 0.4s var(--ease-editorial),
+    color 0.4s var(--ease-editorial);
+}
+
+/* The hairline is the other items' ornament. Inside a filled label it would draw ink across
+   the cocoa, so it stands down exactly as it does for the lit item above. */
+.nav-link[download]::after {
+  content: none;
+}
+
+/* The same answer the button gives: the fill warms to umber. Declared after `.nav-link:hover`,
+   whose ink would otherwise sit on cocoa at 1.2:1. */
+.nav-link[download]:hover {
+  color: var(--color-on-dark);
+  background: var(--color-umber);
 }
 
 /* Painted inside the active `.nav-link` — already the relative box, and already

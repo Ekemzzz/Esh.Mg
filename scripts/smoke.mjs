@@ -2583,6 +2583,46 @@ if (existsSync(dist)) {
   // Nav, hero and controls.
   check('the current section is marked by a travelling line', navSrc.includes('layoutId="nav-active-line"') && css.includes('.nav-active-line{'));
   check('the CSS hairline steps down for it', /\.nav-link\.is-active::after\s*\{\s*content:\s*none/.test(styleSrc.chrome));
+  /* The download is the header's one filled item, and the request was a colour claim: it has to be the
+     same block the CV section's button is. So the pair is read out of `btn-solid` rather than written a
+     second time here — repaint the button and this check follows it instead of disagreeing. */
+  const solidBlock = /@utility btn-solid\s*\{([\s\S]*?)\n\}/.exec(styleSrc.utilities)?.[1] ?? '';
+  const fillBlock = /\.nav-link\[download\]\s*\{([\s\S]*?)\n\}/.exec(styleSrc.chrome)?.[1] ?? '';
+  const fillOf = (block) => /background:\s*(var\(--color-[\w-]+\))/.exec(block)?.[1];
+  const inkOf = (block) => /(^|\n)\s*color:\s*(var\(--color-[\w-]+\))/.exec(block)?.[2];
+  check(
+    `the primary button states a fill and a label (${inkOf(solidBlock)} on ${fillOf(solidBlock)})`,
+    Boolean(fillOf(solidBlock) && inkOf(solidBlock)),
+  );
+  check(
+    'the header download is filled with that same pair',
+    fillBlock.includes(`background: ${fillOf(solidBlock)}`) && fillBlock.includes(`color: ${inkOf(solidBlock)}`),
+    `${inkOf(fillBlock)} on ${fillOf(fillBlock)}`,
+  );
+  // Keyed on the attribute, so the five section routes are untouched by construction.
+  check(
+    'only the download is filled, and the routes keep the label tone',
+    count(styleSrc.chrome, `background: ${fillOf(solidBlock)}`) === 1 &&
+      /\.nav-link\s*\{[^}]*color:\s*var\(--color-muted\)/.test(styleSrc.chrome),
+    `${count(styleSrc.chrome, `background: ${fillOf(solidBlock)}`)} filled rule(s)`,
+  );
+  check('the hairline stands down inside the filled label', /\.nav-link\[download\]::after\s*\{\s*content:\s*none/.test(styleSrc.chrome));
+  check('the filled item keeps its label light when hovered', /\.nav-link\[download\]:hover\s*\{\s*color:\s*var\(--color-on-dark\)/.test(styleSrc.chrome));
+  /* `.nav-link[download]` and `.nav-link:hover` are the same specificity, so the fill wins on source
+     order alone — in the stylesheet and, since Lightning CSS preserves it, in the build. */
+  check(
+    'the fill is declared after the hover tone it replaces',
+    styleSrc.chrome.indexOf('.nav-link[download] {') > styleSrc.chrome.indexOf('.nav-link:hover {') &&
+      css.indexOf('.nav-link:hover{') < css.indexOf('.nav-link[download]{'),
+    `${styleSrc.chrome.indexOf('.nav-link:hover {')} · ${styleSrc.chrome.indexOf('.nav-link[download] {')}`,
+  );
+  // The same pair has to reach the browser, not just the stylesheet.
+  const compiledFill = /\.nav-link\[download\]\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  check(
+    'the fill survives the compile',
+    compiledFill.includes(`color:${inkOf(solidBlock)}`) && compiledFill.includes(`background:${fillOf(solidBlock)}`),
+    compiledFill,
+  );
   check('the mobile panel staggers behind the door', navSrc.includes('staggerChildren') && navSrc.includes('armed && !desktop'));
   check('the hero staggers rather than delays', heroSrc.includes('group({') && heroSrc.includes('staggerChildren'));
   check('the photograph opens on a wipe', heroSrc.includes('variants={WIPE}'));

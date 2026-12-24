@@ -46,7 +46,9 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
   saves instead of opening in a tab, and is set out in its own section. Three routes reach it — the fixed
   header's item after Contact, the hero's link and the button above the section — and all three read
-  `cvFile.label`, so the wording cannot disagree between them. The file is the document as it
+  `cvFile.label`, so the wording cannot disagree between them. The header's item is also the only nav
+  entry that is filled rather than ruled: it wears the section button's own cocoa block, so the action
+  looks the same wherever it is met. The file is the document as it
   stands — two pages, the same copy the section prints, line for line — and the suite decodes it to
   keep them from drifting apart again. `.gitattributes` marks it binary so a checkout on a machine with
   `core.autocrlf=true` cannot rewrite its line endings and break it.
@@ -206,7 +208,10 @@ that parallax is the site's only scroll-driven transform and it is switched off 
 on touch and reduced-motion screens (`.hero-media-inner` carries the `will-change`, the
 image itself never does). The rail carries the five routes from `navLinks`; the fixed header renders
 those same five and then `navCv`, a sixth item that leaves the page for the file instead of moving within
-it — `navItems` is that list of six, and it is what the header's mobile panel stacks too. While the first
+it — `navItems` is that list of six, and it is what the header's mobile panel stacks too. That sixth item
+is the one filled label in the row: `.nav-link[download]` in `chrome.css` paints it with the cocoa/on-dark
+pair `btn-solid` defines, keeps the nav's own type so the row still reads in one voice, and stands the
+hover hairline down inside the fill. While the first
 screen fills the viewport the header is
 `visibility: hidden`, which also takes it out of the accessibility tree, so the rail *is*
 the navigation there; `aria-label="Primary"` keeps the two landmarks apart once the reader
@@ -318,7 +323,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 640 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 647 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -419,6 +424,11 @@ CV"), its place after Contact, a route to the file rather than an anchor, the re
 attribute, an empty spy list so the travelling line can never land on it — and that it belongs to the
 header alone, since neither the hero rail nor the footer's Navigate column may pick up a link that leaves
 the page.
+The same colour claim is checked rather than admired: the fill and the label tone are read out of
+`btn-solid`, the header rule has to carry that exact pair, only one nav rule may carry it at all (the five
+routes keep `--color-muted`), the hairline has to stand down inside the block, the hover has to keep the
+label light, and the pair has to survive the compile in the order that lets the fill outrank the hover
+tone it replaces.
 `serve:check.mjs` boots Vite's own preview server and asserts that the shell, media,
 CV, robots and sitemap all answer 200 with the expected content-type.
 
