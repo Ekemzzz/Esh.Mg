@@ -1650,20 +1650,30 @@ check(
   contactChannels.every((channel) => channel.action === undefined),
   contactChannels.filter((channel) => channel.action !== undefined).map((channel) => channel.id).join(', '),
 );
+/* The keys those blocks were exported under. Deleted rather than left unread: an export nothing renders
+   is a claim the suite can no longer see, so its absence is asserted next to the absence of its copy. */
+const RETIRED_CONTACT_KEYS = ['channelsLead', 'channelsNote', 'whatTitle', 'whatNext'];
 expectCount(html, 'the retired channels heading', 'Four ways in', 0);
 check(
-  'the heading key went with the heading',
-  !('channelsLead' in contactSection),
-  'contactSection.channelsLead still exports copy nothing renders',
+  'the deleted blocks left no unread export behind',
+  RETIRED_CONTACT_KEYS.every((key) => !(key in contactSection)),
+  `still exported: ${RETIRED_CONTACT_KEYS.filter((key) => key in contactSection).join(', ')}`,
 );
 check(
   'the section answers the two questions a client asks first',
   hireFacts.every((fact) => contactMarkup.includes(esc(fact.label)) && contactMarkup.includes(esc(fact.value))),
 );
-check(
-  'the section says what happens after the brief is written',
-  contactSection.whatNext.every((line) => contactMarkup.includes(escText(line))),
-);
+/* The note under the channel rows and the *What happens next* sequence went out on instruction. Each
+   deleted sentence is pinned by fragment rather than read out of the data, because the data no longer
+   holds it — and the structure they left behind is pinned as well: no list, and the form's own heading
+   is the only one below the section heading, so the ledger is all that stands under the rows. */
+expectCount(html, 'the retired note under the channel rows', 'Email keeps the whole brief', 0);
+expectCount(html, 'the retired first step', 'the form writes it, you send it', 0);
+expectCount(html, 'the retired second step', 'with questions or with a time to talk', 0);
+expectCount(html, 'the retired third step', 'we agree scope, dates and a number', 0);
+expectCount(html, 'the retired step heading', 'What happens next', 0);
+expectCount(contactMarkup, 'lists left under the channel rows', '<ol', 0);
+expectCount(contactMarkup, 'headings below the section heading', '<h3', 1);
 
 /* The form as rendered, before anyone has typed. */
 expectCount(contactMarkup, 'field controls', 'class="field', formFields.length);

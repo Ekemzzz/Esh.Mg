@@ -40,21 +40,9 @@ export function Contact() {
                 <ChannelLink key={channel.id} {...channel} />
               ))}
             </Enter>
-            <p className="mt-[1.1rem] max-w-[52ch] text-small leading-[1.65] text-muted">
-              {contactSection.channelsNote}
-            </p>
-
-            <h3 className="eyebrow font-sans mt-[2.8rem]">{contactSection.whatTitle}</h3>
-            <ol className="mt-[1.1rem] grid gap-y-[0.95rem]">
-              {contactSection.whatNext.map((line, index) => (
-                <li key={line} className="flex items-start gap-[0.85rem]">
-                  <span className="index-numeral mt-[0.1rem] shrink-0 text-[1.05rem]">
-                    {index + 1}
-                  </span>
-                  <p className="max-w-[48ch] text-body-sm leading-[1.65] text-muted">{line}</p>
-                </li>
-              ))}
-            </ol>
+            {/* The line under the rows and the numbered *What happens next* list went out on
+                instruction: the channels and the ledger are the whole column now. The reply-time
+                promise the second step carried survives in that ledger (`Response`), the rest does not. */}
 
             <dl className="mt-[2.8rem] border-t border-line">
               {hireFacts.map((fact) => (

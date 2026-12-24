@@ -66,7 +66,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
+| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — with the ruled hiring ledger beneath them, and the brief form beside both — five fields, inline errors, a composed draft rather than a claimed "sent". The line that used to stand under the channels and the numbered *What happens next* sequence are gone; the ledger is where the reply time is now stated |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the four sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
@@ -322,7 +322,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 656 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 662 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -422,10 +422,16 @@ the section's copy may claim a message was sent, and a `<noscript>` route has to
 form. The four channel rows are pinned as they now read: each is one link printing its own address, and
 the words that used to sit at the end of them ("Compose", "Open chat", "View profile") are counted absent
 page-wide, with a data-level check behind them so putting `action` back on a record fails even before
-anything renders. The eyebrow that headed the column, "Four ways in", is pinned off the page too, and so
-is the key that fed it — `channelsLead` is deleted from `contactSection` rather than left unread, because
-an export nothing renders is a claim nobody is checking. The line under the rows still carries what those
-labels used to imply: email keeps the brief in one place, WhatsApp opens a chat with the first line written.
+anything renders. The eyebrow that headed the column, "Four ways in", is pinned off the page too. The
+line that used to stand under the rows ("Email keeps the whole brief in one place…") and the numbered
+"What happens next" sequence went out on instruction as well, so each deleted sentence is counted absent
+page-wide by fragment — the data no longer holds the copy, so nothing derived can prove it stayed off the
+page — and the section is pinned to carry no `<ol>` and exactly one heading below its own, the form's.
+The four keys those blocks were exported under (`channelsLead`, `channelsNote`, `whatTitle`, `whatNext`)
+are deleted rather than left unread, because an export nothing renders is a claim nobody is checking. What
+the deletion took with it is worth naming: the WhatsApp row still carries its prefilled opening line in
+the href and the ledger still reads `Within 24 hours`, but the promise to agree scope, dates and a number,
+or to point somewhere better when it does not fit, now stands nowhere on the page.
 The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
 every one of its in-page anchors — including the four discipline deep links — resolving to an `id` that
 is actually rendered.

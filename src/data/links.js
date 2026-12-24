@@ -7,8 +7,10 @@ export const cvUrl = '/cv/eshiet-ekemini-cv.pdf';
 /**
  * wa.me resolves through api.whatsapp.com and carries the `?text=` value across the
  * redirect, so the chat opens with the first line already written. Verified against the
- * live redirect rather than assumed. Composed once, because the channel row in the Hire Me
- * section and the fallback under the form have to offer the same opening line.
+ * live redirect rather than assumed. Composed once, because the WhatsApp channel row is its
+ * only consumer: the line of copy that used to point at that prefilled opening sentence was
+ * deleted with the block under the channels, so the href is now the only place the sentence
+ * exists on the page.
  */
 const whatsappIntro = 'Hello Eshiet — I have a project I would like to talk about.';
 export const whatsappHref = `${whatsappUrl}?text=${encodeURIComponent(whatsappIntro)}`;
