@@ -34,12 +34,10 @@ import {
   cvExperience,
   cvFile,
   cvHeader,
-  cvLanguage,
   cvPlatforms,
   cvSection,
   cvSkills,
   cvSummary,
-  cvWebsite,
 } from '../src/data/cv.js';
 import {
   dated,
@@ -1148,7 +1146,7 @@ check(
 expectCount(html, 'download attributes (hero and CV section)', 'download="', 2);
 check(
   'every part of the résumé reaches the page, not just the download',
-  [cvHeader.name, cvHeader.title, cvSummary, ...cvSkills, ...cvPlatforms, cvLanguage, cvWebsite].every(
+  [cvHeader.name, cvHeader.title, ...cvHeader.contact, cvSummary, ...cvSkills, ...cvPlatforms].every(
     (text) => typeof text === 'string' && cvMarkup.includes(esc(text)),
   ) &&
     cvExperience.every(
@@ -1160,6 +1158,43 @@ check(
     ),
 );
 check('the section introduces the sheet it prints', cvMarkup.includes(esc(cvSection.sub)));
+/* The summary and the skill list were rewritten to the current version of the document, so the
+   file's own wording now belongs to nothing on the page. Pinned as absences across the whole
+   document: both strings live only inside the PDF now, so either one printing means the sheet has
+   gone back to transcribing the file without its disclosure being brought along. */
+expectCount(html, 'the summary the PDF opens with', 'Social media and community professional', 0);
+expectCount(html, 'the platforms that used to sit inside the first skill line', 'Discord etc.', 0);
+// The contact row is the page's only place that could name a country or offer remote working; the
+// +234 number stays, so a reader can still place it, and About keeps the continent and the timezone.
+expectCount(html, 'the CV line that gave the country and remote working', 'Nigeria', 0);
+/* The language row is off the sheet and GitHub is out of the platform list, so the six names the CV
+   row prints are now a subset of the seven tiles above it. The PDF still prints GitHub and its
+   `Language:` line; About keeps `Languages: English`, and the footer is the only GitHub route left. */
+expectCount(cvMarkup, 'the retired language row', 'Language', 0);
+expectCount(cvMarkup, 'the language the retired row carried', 'English', 0);
+expectCount(cvMarkup, 'the platform the list gave up', 'GitHub', 0);
+expectCount(cvMarkup, 'the platform that took its place', 'TikTok', 1);
+check(
+  'the block is titled for what it now holds',
+  cvSection.labels.platforms === 'Platforms',
+);
+/* The website row was the sheet's last transcribed line after the header. The address is still the
+   domain this page is served from (site.js, canonical, og:url, sitemap), still prints inside the PDF,
+   and still sits unread in links.js as `socials.website` — it is just no longer copy on the page. The
+   heading is matched as an only-child string because a core skill line carries the same word. */
+expectCount(cvMarkup, 'the retired website block', '>Website<', 0);
+expectCount(cvMarkup, 'the address the retired block printed', 'moderator-website', 0);
+check(
+  'the website row left its label behind with it',
+  cvSection.labels.website === undefined,
+);
+// Every skill line and every duty is its own ruled row, and nothing else in the sheet uses the tick.
+expectCount(
+  cvMarkup,
+  'ruled rows in the sheet (skill lines and duties together)',
+  'tick-item',
+  cvSkills.length + cvExperience.reduce((sum, entry) => sum + entry.points.length, 0),
+);
 // Years can be written with an en dash or a hyphen; compare the digits.
 const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
 const cvLineOf = (row) =>
@@ -1199,9 +1234,20 @@ check(
       .flatMap((entry) => entry.grouped ?? [])
       .every((item) => cvMarkup.includes(`href="#engagement-${item.id}"`) && html.includes(`id="engagement-${item.id}"`)),
 );
-// Since the timeline's foot was deleted, this note is the only place the page explains the two
-// differences, so it has to reach the page — the sentence is checked where it now lives.
-check('the CV states the two differences itself, under its own facts', cvMarkup.includes(esc(cvSection.note)));
+/* The aside beside the sheet is gone. It carried a three-row description of the file and the note
+   that reconciled the page with the record, so both halves are pinned as absences, along with the
+   definition list and the column that held them. The facts the first row printed survive under the
+   download button, which is what the count below is for: it is the only place left that states the
+   format, the length, the size and the date. */
+expectCount(cvMarkup, 'the retired file-facts heading', 'About the file', 0);
+expectCount(cvMarkup, 'the retired reconciliation note', 'word for word', 0);
+expectCount(cvMarkup, 'definition rows in the CV section', '<dt', 0);
+expectCount(cvMarkup, 'the retired second column', '17rem', 0);
+expectCount(cvMarkup, 'the file facts row under the download', 'label-caps break-words text-muted', 1);
+check(
+  'the aside copy left the data with the block, so no field sits unread',
+  cvSection.details === undefined && cvSection.note === undefined && cvSection.labels.details === undefined,
+);
 /* Three titles belonged to the CV alone, and now belong to no copy on the page: they survive only
    inside the downloadable file, beside the shorter lines they were written for. */
 expectCount(html, 'the CV’s retired title for Chaindustry', esc('Community & Social Manager'), 0);
@@ -1260,8 +1306,9 @@ expectCount(toolsMarkup, 'card panels outside the platform tiles', 'panel', tool
 // placeholder, so an unmatched one silently prints a bare name where the mark should be. The
 // section draws no other svg, so one per tile is the whole account.
 expectCount(toolsMarkup, 'glyphs drawn for the platform tiles', '<svg', tools.length);
-// GitHub gave its tile to TikTok. It stays where the artefacts name it: the CV section prints the
-// document's own `Platforms:` line, and the footer still links the profile.
+// GitHub gave its tile to TikTok, and the CV row now spells the same name: the platform survives on
+// the page only as the footer's social link, and inside the downloadable PDF, which still reads GitHub
+// where the sheet reads TikTok.
 expectCount(toolsMarkup, 'the platform tile GitHub gave up', 'GitHub', 0);
 check(
   'the tile set lists TikTok in place of GitHub',

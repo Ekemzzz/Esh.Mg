@@ -1,20 +1,20 @@
 /**
  * The CV.
  *
- * The header, summary, core skills, platform line and website are transcribed from
- * `public/cv/eshiet-ekemini-cv.pdf` — the same file the hero's download button offers — so that
- * the page can show the document instead of only offering it, and so `smoke.mjs` can hold the two
- * together: the file facts below are checked against the bytes on disk.
+ * What is transcribed from `public/cv/eshiet-ekemini-cv.pdf` — the file the hero's download button
+ * offers — is down to the header's four lines. The sheet's `Platforms:` row is the document's list with
+ * one name swapped (it prints GitHub where the page prints TikTok) and without its `Language:` line,
+ * and the website row the document prints is not printed here at all. The summary, the sixteen skill
+ * lines and the five experience rows are the résumé as it reads today, kept in `cvSummary`, `cvSkills`
+ * and `cvExperience`; the experience rows are word for word what the Experience timeline prints, and
+ * `smoke.mjs` holds them to that rather than to the document.
  *
- * The five experience rows are the exception, and have been since they were rewritten to the
- * fuller wording this site keeps: they are the same roles, dates, channels and sentences the
- * Experience timeline prints, while the PDF still carries each engagement as two shorter lines.
- * `smoke.mjs` therefore checks the rows against the timeline rather than against the document, and
- * the note under the file facts says so out loud. Nothing here is invented — but this section is
- * no longer a transcription of the downloadable file, only the same résumé told at length.
+ * So the section is not a reproduction of the downloadable file: the page is ahead of it, and the
+ * one line that says so is `cvSection.sub`. The file's own facts — format, length, size and date —
+ * are printed under the download button.
  *
- * The PDF is a text-based one page (ReportLab), not a scan: it parses in an applicant
- * tracking system, which is worth saying out loud on a page that asks people to download it.
+ * The PDF is a text-based one page (ReportLab), not a scan, so it parses in an applicant tracking
+ * system — something the section used to say out loud beside the sheet and no longer does.
  */
 
 import { cvUrl } from './links.js';
@@ -30,31 +30,47 @@ export const cvFile = {
   updated: '17 October 2026',
 };
 
-/** The header block, as printed. */
+/**
+ * The header block, as printed, less the line that gave the country and said the work is remote.
+ * Nothing else on the page names a country or offers remote working: the About facts keep
+ * `Location: Africa` and `Timezone: GMT+1 / Flexible hours`, and the download still prints the line.
+ */
 export const cvHeader = {
   name: 'Eshiet Ekemini',
   title: 'Social Media Manager',
   contact: [
     '+234 906 628 7219',
     'ekemini456@gmail.com',
-    'Nigeria (Remote)',
     'x.com/ekemini58110',
     'linkedin.com/in/ekemini-eshiet-864910336',
   ],
 };
 
+/* The summary as it reads now. The platforms the earlier one named (Facebook, Instagram, Telegram,
+   Discord) are not lost: the `Platforms:` line below still lists them, along with X, TikTok and the
+   rest. No terminal full stop, which is how the copy arrived. */
 export const cvSummary =
-  'Social media and community professional with experience managing and growing online communities for learning, technology and Web3 brands across Facebook, Instagram, Telegram and Discord. Skilled in creating engaging content, planning and running campaigns and community challenges, tracking participation, and communicating clearly in writing to keep audiences active and engaged.';
+  'Social Media and Digital Growth Specialist with experience managing social media platforms, building online communities, developing brand communication strategies and executing digital campaigns across education, technology, SaaS and Web3 industries. Skilled in social media strategy, content creation, campaign coordination, community management, audience engagement and growth initiatives. Experienced in developing content calendars, producing multimedia content, coordinating partnerships, supporting audience acquisition and monitoring performance metrics to improve engagement and digital visibility. Proficient in managing communities across the different social media platforms';
 
-/** CORE SKILLS — seven lines, verbatim. */
+/** CORE SKILLS — sixteen lines, the current list rather than the document's seven. The old first
+ *  line named the platforms in brackets; that list lives in `cvPlatforms` and still prints. */
 export const cvSkills = [
-  'Social Media Management (Facebook, Instagram, X, Telegram, Discord etc.)',
-  'Copywriting and Content Creation',
-  'Content Planning and Campaign Coordination',
-  'Community Engagement and Audience Growth',
-  'Community Moderation and Member Support',
-  'Clear Written Communication',
-  'Building and Managing Websites',
+  'Social Media Management & Strategy',
+  'Social Media Campaign Planning & Execution',
+  'Content Strategy, Planning & Creation',
+  'Copywriting & Brand Communications',
+  'Community Management & Engagement',
+  'Community Moderation & Conflict Resolution',
+  'Audience Growth & Acquisition',
+  'Digital Marketing & Brand Development',
+  'Growth Strategy & Performance Tracking',
+  'KPI Monitoring & Social Media Analytics',
+  'Referral, Ambassador & Partnership Programmes',
+  'Video Editing & Multimedia Production',
+  'AI-Assisted Content Creation',
+  'Member Onboarding & Relationship Management',
+  'Website Building & Management',
+  'Cross-Platform Social Media Management',
 ];
 
 /**
@@ -140,36 +156,32 @@ export const cvExperience = [
   },
 ];
 
-/** PLATFORMS AND LANGUAGE + WEBSITE. */
-export const cvPlatforms = ['Facebook', 'Instagram', 'X', 'Telegram', 'Discord', 'GitHub'];
-export const cvLanguage = 'English';
-export const cvWebsite = 'moderator-website.vercel.app';
+/** PLATFORMS — the last row of the sheet. The list is the document's with TikTok swapped into GitHub's
+ *  place, which is also what the platform tiles above carry; the PDF still reads GitHub, and only the
+ *  footer still links it. The document's `Language: English` line is no longer printed here — About's
+ *  fact ledger still gives `Languages: English` — and its website row went with the deleted
+ *  `cvWebsite`, so the address now reaches a visitor only through the PDF and the browser's own URL. */
+export const cvPlatforms = ['Facebook', 'Instagram', 'X', 'Telegram', 'Discord', 'TikTok'];
 
 /** Copy for the section. */
 export const cvSection = {
   titleLead: 'The CV, on',
   titleAccent: 'one page',
   titleTail: '.',
-  /* Says what the section is, without claiming the rows below are the file's own lines — they are
-     the same engagements at the site's fuller length. The last sentence of the note finishes that
-     thought under the file facts. */
-  sub: 'The CV the button above the fold offers, set out here so you can read it before you download it. The roles carry the fuller wording this site keeps.',
+  /* Says what the section is without claiming it is the file: the sheet below is the résumé at its
+     current length, the download is the same document as it was printed in October. Nothing carries
+     the detail under it any more — the aside that used to reconcile the two is deleted — so this line
+     is the only place the sheet states what it is. */
+  sub: 'The résumé as it reads today, set out here so you can read it before you download it. The one-page PDF behind the button is an earlier printing of the same document.',
   labels: {
     summary: 'Professional summary',
     skills: 'Core skills',
     experience: 'Professional experience',
-    platforms: 'Platforms and language',
-    website: 'Website',
-    details: 'About the file',
+    platforms: 'Platforms',
     grouped: 'listed as one line',
   },
-  details: [
-    { key: 'Format', value: `${cvFile.format} · ${cvFile.pages} page · ${(cvFile.bytes / 1024).toFixed(0)} kB` },
-    { key: 'Updated', value: cvFile.updated },
-    {
-      key: 'Selectable text',
-      value: 'Written as text, not an image — applicant tracking systems can read it',
-    },
-  ],
-  note: 'Roles, platforms, dates and duties here match the Experience section above word for word. Two differences from the record are deliberate: the CV lists Dinari and Dexari as one line, and it does not list Syntetika, which the portfolio record does. The downloadable PDF keeps each engagement shorter than the wording here.',
+  /* The aside that used to sit beside the sheet is gone: it held a three-row description of the
+     file (format, updated, selectable text) and a note reconciling the page with the record. The
+     button row above the sheet still prints the first two, the `Selectable text` claim is stated
+     nowhere on the page now, and neither is the fact that Syntetika is absent from the CV. */
 };

@@ -44,8 +44,8 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
-  saves instead of opening in a tab, and is set out in its own section, where the five engagements
-  read at fuller length than the file's lines.
+  saves instead of opening in a tab, and is set out in its own section. The section is the current
+  version of the document; the file is its earlier one-page printing.
 - **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
 ## Sections
@@ -60,7 +60,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| CV | The résumé on the page — header, summary, seven core skills, platforms and website, and five experience entries at the length this site keeps them (the wording the Experience timeline prints, not the two lines the PDF gives each) — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
+| CV | The résumé on the page as it reads today, full width under the download: header, summary, sixteen core skills, five experience entries at the length the Experience timeline prints them, then platforms. One row of file facts (PDF · 1 page · 65 kB · 17 October 2026) sits under the button; the aside that used to describe the file beside the sheet and reconcile the page with the record is deleted |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
@@ -311,7 +311,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 603 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 620 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -370,10 +370,19 @@ section is checked against the file on disk: the same byte count, an intact
 `%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename.
 Its five experience rows are checked against the Experience timeline rather than against the document,
 in role, years, channels and every sentence, because the section prints this site's fuller wording
-instead of the PDF's two lines per engagement — which is what its own note now says, and what retired
-the two checks that used to hold the sections apart. The three titles that belonged to the CV alone
-are pinned absent, and two differences from the record remain, stated in the note: Dinari and Dexari
-share one line, and Syntetika is not listed.
+instead of the PDF's two lines per engagement; the line under the heading is what says so, and the two
+checks that used to hold the sections apart are gone. The three titles that belonged to the CV alone are
+pinned absent, and the merged Dinari and Dexari line still has to carry its label and both timeline
+anchors — nothing on the page now mentions that Syntetika is missing from the CV. The summary and the
+sixteen skill lines are held to the page by the same derived check, the document's own opening sentence
+and its bracketed platform list are pinned absent, and every skill line and every duty has to arrive as
+its own ruled row. The four contact lines are counted in that same sweep, and the country the fifth one
+used to give is pinned absent page-wide. The aside beside the sheet is pinned absent as well — heading,
+definition rows, reconciliation note and the column that held them — its data keys deleted with it, and
+the row of file facts under the download button pinned to keep printing. The `Platforms:` row is pinned
+to the six names the sheet carries, TikTok in and GitHub out so it matches the tiles above it, and the
+document's `Language:` line is pinned off the page with the heading retitled for what is left. The
+website row the document prints is pinned off the sheet too, label and export deleted with it.
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
 everything a visitor has to actually read carries an AA-passing tone and is distinguished
 typographically instead.
