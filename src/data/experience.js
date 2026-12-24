@@ -1,5 +1,4 @@
 import { projects } from './projects.js';
-import { caseIds } from './caseStudies.js';
 
 /**
  * The experience timeline.
@@ -7,8 +6,8 @@ import { caseIds } from './caseStudies.js';
  * These five engagements are stated here in their own words — title, organisation,
  * years, channels, what the work was — rather than assembled out of `projects.js`.
  * Each row still links to the record it belongs to through `projects`, so the project
- * file and the case study stay reachable, and so the suite can check that no row is
- * placed against a client the portfolio does not hold.
+ * file stays reachable, and so the suite can check that no row is placed against a
+ * client the portfolio does not hold.
  *
  * The wording can be wider than the record's where the two differ: a row may name the remit
  * (`Community & Communications Manager`) where the record names the day's work
@@ -130,7 +129,6 @@ const datedRow = (row) => {
     files: row.projects.map((id) => ({
       id,
       name: projectOf(id).name,
-      caseFile: caseIds.includes(id),
     })),
   };
 };
@@ -148,7 +146,6 @@ export const experienceSection = {
   titleAccent: 'Experience',
   titleTail: '',
   labels: {
-    caseFile: 'Read the case study',
     projectFile: 'Open the project file',
     footNote:
       'Dinari and Dexari are one line on the CV — “Early Community Roles”, 2025 — and one row here. Syntetika is in the portfolio record and not on the CV, so it sits under Work rather than among these.',

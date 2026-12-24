@@ -89,10 +89,10 @@ export function ProjectDetail({
     project && project.quoteInFile !== false ? quoteFor(project.name) : null;
   const headingId = project ? `project-${project.id}-title` : 'project-title';
 
-  /* A record can file its figures in the written case study alone — `resultsInFile: false` — where
-     they carry the comparisons, and leave this file a statement of the work. Only a record with no
-     numbers at all gets the sentence saying so, which must not print where figures exist but are
-     filed somewhere else. */
+  /* A record can file its figures in `caseStudies.js` alone — `resultsInFile: false` — and leave this
+     file a statement of the work; that section is no longer mounted, so a visitor never reads
+     them. Only a record with no numbers at all gets the sentence saying so, which must not print
+     where figures exist but are filed somewhere else. */
   const fileResults =
     project?.results.length && project.resultsInFile !== false ? project.results : null;
   const unmeasured = Boolean(project) && project.results.length === 0;

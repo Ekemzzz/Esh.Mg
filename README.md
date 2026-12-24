@@ -27,11 +27,12 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   every tile opens a case-study spread with the role, responsibilities, deliverables, measured
   results where the file carries them, stated impact where the record has it, and the project's
   own files, and the spread steps through the current filter.
-- **Written case studies** — five engagements (LAOS Network, Chaindustry, LAskills, StaFi
-  Protocol, Dexari) set out as background, objectives, challenges, strategy, execution, tools,
-  results and lesson. Every figure is read back out of the portfolio record or counted out of the
-  image manifest, and every one carries a tag saying whether it is community-wide, reported at the
-  time, or output directly attributable to me.
+- **Written case studies** are kept in the repository (`src/data/caseStudies.js`) and checked by
+  the suite, but the section is no longer mounted on the page: five engagements (LAOS Network,
+  Chaindustry, LAskills, StaFi Protocol, Dexari) set out as background, objectives, challenges,
+  strategy, execution, tools, results and lesson, every figure read back out of the portfolio record
+  or counted out of the image manifest and tagged community-wide, reported at the time, or directly
+  attributable to me.
 - **Portfolio galleries** for LAOS Designs (54), LAOS Memes (46) and other project designs (5). Each "view all" modal renders only when opened, and the **lightbox** walks one flat list of 111 images across every gallery boundary, wrapping at both ends (`←` / `→` / `Esc`).
 - **Hire Me** section: a five-field brief (name, email, company or brand, service required, project
   description) that validates as it is left, composes the whole thing into one readable email and then
@@ -39,7 +40,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
 - **Skills marquee**, a numbered services index, an experience timeline of five stated
   engagements, the filterable work portfolio and creative archive, impact numbers,
-  a provenance-marked tools ledger and client testimonials tied back to their case files.
+  a provenance-marked tools ledger and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
   saves instead of opening in a tab, and is reproduced as text in its own section.
@@ -52,16 +53,15 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
-| Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file and case study |
-| Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results where a record files them here rather than in its case study, stated impact, archive hand-off) |
-| Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
-| Case Studies | Five written dossiers behind an attribution legend (community-wide · reported at the time · directly mine): results set large, the situation, objectives, challenges, strategy, an execution spine, tools, a dated LAOS production timeline built from the filenames, then the three comparisons the data supports — community scale, counted output, reported growth indexed to 100 |
+| Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
+| Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, the measured results of the one record that still prints them, stated impact, archive hand-off) |
+| Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files |
 | Numbers | Six animated impact statistics |
 | Tools | Two tiers: seven platform tiles with inlined brand glyphs, then a ruled ledger of the instruments grouped by what they are for, every row tagged with how its claim can be checked (in the record · in the repository · stated only) |
-| Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each handing off to the case file for the engagement it describes |
+| Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each attributed to the person and the engagement it describes |
 | CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
-| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the six sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
+| Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
 
@@ -257,7 +257,8 @@ section's `overflow: hidden`.
     └── components/
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
         ├── sections/              # one file per page section
-        ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs
+        ├── cases/                 # CaseStudies, CaseStudy, BarList, GrowthPairs — written but
+        │                          # no longer mounted by App.jsx
         ├── experience/            # Experience, Engagement (the rows)
         ├── portfolio/             # FilterBar, ProjectTile, ProjectDetail (the case-study spread)
         ├── gallery/               # GalleryTrigger, GalleryModal, Lightbox
@@ -306,7 +307,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 513 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 557 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -325,14 +326,15 @@ carries `data-anim` — except the two scroll shortcuts, which are counted as th
 The portfolio is held to its brief as well as its layout: the nine categories must appear
 in the order given, every project must be filed under at least one of them and must state a
 role, responsibilities and deliverables, every plate must resolve to a file in the generated
-manifest, and every result figure must be one of the sixteen the pre-migration site already
+manifest, and every result figure must be on the allow-list of numbers the pre-migration site already
 carried — a new number means editing that allow-list on purpose. The suite then renders `Work`
 at all ten filter values to prove the chips actually filter (including the two disciplines
 that return an explanation instead of an empty grid), renders every project spread, and checks
 that the 2.4 MB animated master is never requested on page load.
 (The old three-column work grid was the last user of the 1280px stage, so the breakpoint list
 now stops at 1200px.)
-The case studies are checked the same way they are written: each must carry all eleven fields, its
+The case studies are checked the same way they are written, and still rendered for the purpose — on
+their own, since `App.jsx` no longer mounts the section: each must carry all eleven fields, its
 result figures must match `projects.js` byte for byte, no figure may render without one of the
 three attribution tags, community-wide numbers may never be tagged as directly mine, and a chart
 may only exist where its data does — so a growth comparison appears for the four engagements that

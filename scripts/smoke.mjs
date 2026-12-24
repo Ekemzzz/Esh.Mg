@@ -164,9 +164,14 @@ check(
   workLink.href === '#experience' && workLink.spy.join() === 'experience,work',
   `${workLink.href} · ${workLink.spy.join(' ')}`,
 );
-['content', 'cases', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
+['content', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
   check(`unlisted section id #${id}`, html.includes(`id="${id}"`));
 });
+// The written cases were deleted from the page. The corpus and its components stay in the repo — and
+// are still checked below, rendered on their own — but nothing on the page may link to an anchor
+// that no longer mounts.
+check('the case-study section is not mounted on the page', !html.includes('<section id="cases"'));
+expectCount(html, 'links into the deleted case section', 'href="#case', 0);
 check('<main id="main">', html.includes('id="main"'));
 expectCount(html, 'nav links', 'class="nav-link', navLinks.length);
 
@@ -612,9 +617,9 @@ check(
   contentSectionMarkup.includes(esc(contentSection.archiveLead)),
 );
 check(
-  'the archive hands on to the written cases',
-  contentSectionMarkup.includes(esc(contentSection.casesLead)) &&
-    contentSectionMarkup.includes('href="#cases"'),
+  'the archive stops at its own galleries now that the cases are off the page',
+  !contentSectionMarkup.includes('href="#cases"') &&
+    !contentSectionMarkup.includes('is written up in'),
 );
 check(
   'no section renders a missing copy key as "undefined"',
@@ -624,12 +629,17 @@ check(
 expectCount(contentSectionMarkup, 'the motion badge on the animated plate', 'Motion', 1);
 
 /* ── The case studies: five dossiers, every figure traceable ──────────
-   The brief forbids invented results, so the suite checks provenance rather than
-   appearance: a case may not carry a number the portfolio record does not, a figure
-   may not appear without its attribution tag, and a chart may not exist unless the
-   underlying data does. */
-const casesMarkup = /<section id="cases"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-check(`the Cases section renders (${casesMarkup.length} chars)`, casesMarkup.length > 0);
+   The section is no longer mounted on the page, so the dossiers are rendered here on their
+   own instead of being cut out of `html`: the write-ups are still in the repository, and the
+   brief forbids invented results, so the suite keeps checking provenance rather than
+   appearance — a case may not carry a number the portfolio record does not, a figure may not
+   appear without its attribution tag, and a chart may not exist unless the underlying data
+   does. Remounting the section would therefore find these checks already green. */
+const caseModule = await server.ssrLoadModule('/src/components/cases/CaseStudies.jsx');
+const casesMarkup = renderToStaticMarkup(
+  React.createElement(caseModule.CaseStudies, { onOpenProject: () => {}, onOpenGallery: () => {} }),
+);
+check(`the case corpus still renders on its own (${casesMarkup.length} chars)`, casesMarkup.length > 0);
 expectCount(casesMarkup, 'case dossiers', 'data-case="', cases.length);
 check(
   'the two engagements the brief named are written up, and written up first',
@@ -968,18 +978,14 @@ expectCount(
   'minmax(0,8.5rem)',
   0,
 );
-const caseLinks = dated.flatMap((row) => row.files.filter((file) => file.caseFile));
+// The dossier hand-off went out with the case section: every row routes to its project file and
+// nowhere else, so the chip count is exactly the number of records the rows cover.
+const fileButtons = dated.reduce((sum, row) => sum + row.files.length, 0);
 check(
-  'a case-file hand-off is offered only where a dossier exists, and lands on it',
-  dated.every((row) =>
-    row.files.every(
-      (file) =>
-        file.caseFile ===
-        (experienceMarkup.includes(`href="#case-${file.id}"`) && html.includes(`id="case-${file.id}"`)),
-    ),
-  ) &&
-    count(experienceMarkup, esc(experienceSection.labels.caseFile)) === caseLinks.length,
-  caseLinks.map((file) => file.id).join(' '),
+  `the ${fileButtons} project-file chips are the only hand-offs the rows offer`,
+  count(experienceMarkup, 'class="chip"') === fileButtons &&
+    !experienceMarkup.includes('href="#case'),
+  `${fileButtons} routes across ${dated.length} rows`,
 );
 // A row that covers two communities has to answer for both: the CV section links Dinari
 // and Dexari into the timeline, so neither anchor may go missing when one row carries them.
@@ -1123,14 +1129,12 @@ check(
     .join(', '),
 );
 check(
-  'every quote hands off to a case file that is actually on the page',
+  'every quote is tied to an engagement the portfolio holds, and links to no dossier',
   testimonials.every(
-    (item) =>
-      !item.project ||
-      (caseIds.includes(item.project) &&
-        testimonialsMarkup.includes(`href="#case-${item.project}"`) &&
-        html.includes(`id="case-${item.project}"`)),
+    (item) => !item.project || (caseIds.includes(item.project) &&
+      !testimonialsMarkup.includes(`href="#case-${item.project}"`)),
   ),
+  testimonials.map((item) => item.project ?? '—').join(' '),
 );
 check('the section states whose words these are', testimonialsMarkup.includes(esc(testimonialsNote)));
 expectCount(testimonialsMarkup, 'card panels in Testimonials', 'panel', 0);
@@ -1318,7 +1322,7 @@ check(
 
 /* ── Landmarks, ARIA and SEO files (Phase 6) ────────────────────── */
 const sections = [...html.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
-check(`${sections.length} page sections rendered`, sections.length === 12, `got ${sections.length}`);
+check(`${sections.length} page sections rendered`, sections.length === 11, `got ${sections.length}`);
 // Hero is left unnamed on purpose: its <h1> already names the top of the document.
 check(
   'every other section is a named landmark',
@@ -1564,7 +1568,7 @@ check(
     laosSpread.includes(esc(portfolioLabels.deliverables)),
 );
 check(
-  'the results LAOS files in its case study still print there, as numerals with their labels',
+  'the results LAOS files in its dossier still print there, as numerals with their labels',
   laos.results.every((result) => casesMarkup.includes(esc(result.num)) && casesMarkup.includes(esc(result.label))) &&
     !laosSpread.includes(esc(portfolioLabels.results)),
 );
@@ -1675,7 +1679,7 @@ check(
     .join(' '),
 );
 check(
-  'and those figures still reach the case study the comparisons read',
+  'and those figures still match the dossier they were filed in',
   caseStudyOnly
     .filter((project) => caseIds.includes(project.id))
     .every((project) => {
@@ -1687,24 +1691,25 @@ check(
       );
     }),
 );
-// Filing the figures of a record that has no written case study retires them from the page, since
-// nothing else prints them. Pinned by id so the gap is a stated consequence, not an assumption.
-const retired = caseStudyOnly.filter((project) => !caseIds.includes(project.id));
+// Every one of them, in fact: the case section was deleted from the page, so a record that hides its
+// trio in the spread now keeps those figures in the corpus alone. Pinned as a count and as a list of
+// ids, because a seventh record growing the flag and a remounted section both change what a visitor
+// can read — and neither should happen unnoticed.
+const offPage = caseStudyOnly;
+const OFF_PAGE_IDS = ['chaindustry', 'dexari', 'dinari', 'laskill', 'laos-network', 'stafi'];
 check(
-  `the ${retired.length} record without a case study now keeps its figures nowhere on the page`,
-  retired.length === 1 &&
-    retired[0].id === 'dinari' &&
-    retired.every((project) => {
+  `the ${offPage.length} records with case-study figures keep them off the page entirely`,
+  offPage.length === OFF_PAGE_IDS.length &&
+    offPage.map((project) => project.id).sort().join(' ') === OFF_PAGE_IDS.slice().sort().join(' ') &&
+    offPage.every((project) => {
       const spread = detail(project);
-      return (
-        !cases.some((item) => item.id === project.id) &&
-        project.results.every(
-          (result) =>
-            !spread.includes(`>${esc(result.num)}<`) && !spread.includes(`>${esc(result.label)}<`),
-        )
+      return project.results.every(
+        (result) =>
+          !spread.includes(`>${esc(result.num)}<`) && !spread.includes(`>${esc(result.label)}<`),
       );
-    }),
-  retired.map((project) => project.id).join(' '),
+    }) &&
+    !html.includes('<section id="cases"'),
+  offPage.map((project) => project.id).join(' '),
 );
 check(
   'and every record that files its figures prints them under the results label',

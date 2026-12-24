@@ -1,4 +1,4 @@
-import Reveal from '../ui/Reveal';
+import Enter from '../ui/Enter';
 import { testimonialMark, testimonialStars } from '../../data/testimonials';
 
 /**
@@ -12,45 +12,86 @@ const AVATAR = {
   c: 'bg-sand text-ink',
 };
 
-/** One quote: star row, decorative mark, text, author row pinned to the base. */
-export function TestimonialCard({ quote, name, role, initials, avatar }) {
+/**
+ * One quote, set as editorial text rather than a card: a rule above, the quotation
+ * in the display serif at reading size, the author below it. `variant="lead"` is the
+ * only one given a bigger ramp and a full measure, so the grid can put one quote on
+ * its own line without a second visual system.
+ *
+ * The star row keeps its `role="img"` label — the marks are decoration, the rating is
+ * the thing a screen reader is told.
+ *
+ * `caseHref`/`caseLabel` are optional and nothing passes them today: the written-case
+ * section was deleted from the page, and the chip stays as the guard that would light
+ * up again if a dossier ever did.
+ */
+export function TestimonialCard({
+  quote,
+  name,
+  role,
+  initials,
+  avatar,
+  caseHref,
+  caseLabel,
+  variant = 'side',
+  delay = 0,
+}) {
+  const lead = variant === 'lead';
+
   return (
-    <Reveal
+    <Enter
       as="article"
-      className="panel flex min-w-0 flex-col p-[clamp(1.35rem,2.4vw,1.8rem)]"
+      delay={delay}
+      className={`min-w-0 border-t border-line pt-[1.5rem]${lead ? ' min-[768px]:col-span-2' : ''}`}
     >
-      <p
-        className="text-brass mb-[0.9rem] text-[0.72rem] tracking-[2px]"
-        role="img"
-        aria-label={`Rated ${testimonialStars} out of ${testimonialStars} stars`}
-      >
-        {'★'.repeat(testimonialStars)}
-      </p>
-
-      <p
-        aria-hidden="true"
-        className="display text-sand text-[2.8rem] leading-none"
-      >
-        {testimonialMark}
-      </p>
-
-      <p className="text-muted mt-[0.3rem] mb-[1.4rem] flex-1 text-body-sm italic leading-[1.8]">
-        {quote}
-      </p>
-
-      <div className="mt-auto flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-pill text-small font-semibold ${AVATAR[avatar] || AVATAR.a}`}
-        >
-          {initials}
-        </span>
+      <div className={`grid gap-x-[clamp(1.4rem,3vw,2.6rem)] gap-y-[1.1rem] ${lead ? 'min-[768px]:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)]' : ''}`.trim()}>
         <div className="min-w-0">
-          <p className="text-body-sm font-semibold text-ink">{name}</p>
-          <p className="text-small text-muted break-words">{role}</p>
+          <p
+            className="text-brass mb-[0.85rem] text-[0.72rem] tracking-[2px]"
+            role="img"
+            aria-label={`Rated ${testimonialStars} out of ${testimonialStars} stars`}
+          >
+            {'★'.repeat(testimonialStars)}
+          </p>
+          <span
+            aria-hidden="true"
+            className={`display block leading-none text-accent ${lead ? 'text-[3.4rem]' : 'text-[2.4rem]'}`}
+          >
+            {testimonialMark}
+          </span>
         </div>
+
+        <figure className="min-w-0">
+          <blockquote
+            className={`display break-words italic text-ink ${
+              lead
+                ? 'max-w-[46ch] text-display-4 leading-[1.42]'
+                : 'text-display-5 leading-[1.5]'
+            }`}
+          >
+            {quote}
+          </blockquote>
+
+          <figcaption className="mt-[1.2rem] flex min-w-0 flex-wrap items-center gap-x-[0.85rem] gap-y-[0.6rem]">
+            <span
+              aria-hidden="true"
+              className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-pill text-small font-semibold ${AVATAR[avatar] || AVATAR.a}`}
+            >
+              {initials}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-body-sm font-semibold break-words text-ink">{name}</span>
+              <span className="label-caps block break-words text-muted">{role}</span>
+            </span>
+            {caseHref ? (
+              <a href={caseHref} className="chip ml-auto shrink-0">
+                {caseLabel}
+              </a>
+            ) : null}
+          </figcaption>
+        </figure>
       </div>
-    </Reveal>
+    </Enter>
   );
 }
 

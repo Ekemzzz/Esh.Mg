@@ -163,9 +163,6 @@ export const contentSection = {
   sub: 'A selection of 50+ explainers, infographics, and campaign visuals designed for LAOS Network and other projects.',
   /** Bridges the six plates to the three archive triggers below them. */
   archiveLead: 'Each plate above is a single file from one of those three archives — open a gallery to see the set it came from.',
-  /** Points the archive at the written cases, the way Work points at this archive. */
-  casesLead: 'The plan behind these — the objectives, how the work was run, what was reported afterwards — is written up in',
-  casesCta: 'five case studies',
 };
 
 export const impactSection = {
@@ -197,7 +194,6 @@ export const testimonialsSection = {
 export const pageSections = [
   { label: 'Experience', href: '#experience', id: 'experience' },
   { label: 'Creative archive', href: '#content', id: 'content' },
-  { label: 'Case studies', href: '#cases', id: 'cases' },
   { label: 'Tools', href: '#tools', id: 'tools' },
   { label: 'Testimonials', href: '#testimonials', id: 'testimonials' },
   { label: 'CV', href: '#cv', id: 'cv' },

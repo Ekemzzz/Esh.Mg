@@ -17,7 +17,6 @@ import Services from './components/sections/Services';
 import Experience from './components/experience/Experience';
 import Work from './components/sections/Work';
 import ContentShowcase from './components/sections/ContentShowcase';
-import CaseStudies from './components/cases/CaseStudies';
 import ImpactNumbers from './components/sections/ImpactNumbers';
 import Tools from './components/sections/Tools';
 import Testimonials from './components/sections/Testimonials';
@@ -169,9 +168,7 @@ export function App() {
         <Experience onOpenProject={openProject} />
         <Work filter={filter} onFilterChange={setFilter} onOpen={openProject} />
         <ContentShowcase onOpenLightbox={setLightboxIndex} onOpenGallery={openGallery} />
-        {/* The written cases sit between the archive and the numbers: evidence first,
-            then the count-up band, so nothing on the dark band stands alone. */}
-        <CaseStudies onOpenProject={openProject} onOpenGallery={openGallery} />
+        {/* The written cases were taken out: the archive hands straight on to the numbers. */}
         <ImpactNumbers />
         <Tools />
         <Testimonials />
