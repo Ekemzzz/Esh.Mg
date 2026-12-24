@@ -167,7 +167,7 @@ export function App() {
         {/* Services says what I do; Experience says where it was done. */}
         <Experience onOpenProject={openProject} />
         <Work filter={filter} onFilterChange={setFilter} onOpen={openProject} />
-        <ContentShowcase onOpenLightbox={setLightboxIndex} onOpenGallery={openGallery} />
+        <ContentShowcase onOpenGallery={openGallery} />
         {/* The written cases were taken out: the archive hands straight on to the numbers. */}
         <ImpactNumbers />
         <Tools />

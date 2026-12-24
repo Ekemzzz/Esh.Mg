@@ -161,8 +161,6 @@ export const contentSection = {
   titleAccent: 'created',
   titleTail: '.',
   sub: 'A selection of 50+ explainers, infographics, and campaign visuals designed for LAOS Network and other projects.',
-  /** Bridges the six plates to the three archive triggers below them. */
-  archiveLead: 'Each plate above is a single file from one of those three archives — open a gallery to see the set it came from.',
 };
 
 export const impactSection = {

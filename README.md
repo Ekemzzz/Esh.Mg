@@ -55,7 +55,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
 | Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
 | Work | The portfolio, still counted as part of the nav's Work item once you scroll into it: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, the measured results of the one record that still prints them, stated impact, archive hand-off) |
-| Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files |
+| Content | The archive itself: the three "view all" triggers over all 105 files, each opening a modal that mounts only when it is asked for. The six captioned plates that used to head the section are retired — their files are still gallery items, and their captions still print in the spreads that file them |
 | Numbers | Six animated impact statistics |
 | Tools | Two tiers: seven platform tiles with inlined brand glyphs, then a ruled ledger of the instruments grouped by what they are for, every row tagged with how its claim can be checked (in the record · in the repository · stated only) |
 | Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each attributed to the person and the engagement it describes |
@@ -149,7 +149,7 @@ arrived*.
 `<EnterGroup>` / `<EnterItem>` where a set of children belongs together and fits on one
 screen (the impact strip, the platform tiles, the three archive galleries, the hero's
 rail and headline). Anything taller than a viewport observes itself instead — the
-six-plate mosaic and the eleven project tiles arrive as they are reached, because a
+eleven project tiles arrive as they are reached, because a
 group that long would animate its last rows off-screen. Every reveal is `once: true`:
 scrolling back never replays a section, and nothing on the page bounces, loops or
 follows the cursor except the three ambient layers that already did on the old site.
@@ -325,9 +325,10 @@ carries `data-anim` — except the two scroll shortcuts, which are counted as th
 
 The portfolio is held to its brief as well as its layout: the nine categories must appear
 in the order given, every project must be filed under at least one of them and must state a
-role, responsibilities and deliverables, every plate must resolve to a file in the generated
-manifest, and every result figure must be on the allow-list of numbers the pre-migration site already
-carried — a new number means editing that allow-list on purpose. The suite then renders `Work`
+role, responsibilities and deliverables, every image a spread mounts must resolve to a file
+in the generated manifest, and every result figure must be on the allow-list of numbers the
+pre-migration site already carried — a new number means editing that allow-list on purpose.
+The suite then renders `Work`
 at all ten filter values to prove the chips actually filter (including the two disciplines
 that return an explanation instead of an empty grid), renders every project spread, and checks
 that the 2.4 MB animated master is never requested on page load.
