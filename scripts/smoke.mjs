@@ -72,6 +72,7 @@ import {
   scaleChart,
   shipped,
   shippedTotal,
+  TAG_BY_LABEL,
   untaggedResults,
 } from '../src/data/caseStudies.js';
 
@@ -299,7 +300,8 @@ check(
 );
 // Rule 1: a result figure has to be one the pre-migration site already carried.
 const LEGACY_METRICS = new Set([
-  '30K', '17K', '10k', '5K', '2K', '500', '600K', '20K',
+  '30K', '17K', '10k', '5K+', '5K', '2K+', '2K', '500', '600K+', '600K', '20K',
+  // The `+` forms are figures the engagement briefs restate as floors, not new numbers.
   '90%', '92%', '85%', '80%',
   'OG', 'Day-1', 'Active', 'Contributor',
 ]);
@@ -707,6 +709,17 @@ check(
       .every((result) => result.attribution === 'community'),
   ),
 );
+// A label is a key into the attribution table as well as display text. One that nobody listed
+// falls through to `reported`, which is how a community-wide count becomes an apparent claim.
+check(
+  'every result label is listed in the attribution table rather than defaulting',
+  projects.every((project) =>
+    project.results.every((result) =>
+      Object.prototype.hasOwnProperty.call(TAG_BY_LABEL, result.label),
+    ),
+  ),
+  projects.flatMap((project) => project.results.map((result) => result.label)).join(' · '),
+);
 check(
   'the three tags are defined once, at the top of the section',
   attributions.length === 3 &&
@@ -716,7 +729,11 @@ check(
 // Charts only where the data supports them.
 check(
   'a growth comparison exists only where a growth figure was reported',
-  growthChart.length === cases.filter((item) => item.results.some((r) => r.label === 'Growth')).length &&
+  growthChart.length ===
+    cases.filter((item) => item.results.some((r) => /Growth/.test(r.label))).length &&
+    // Pinned, because a record is free to caption its figure `Community Growth` and a chart that
+    // quietly lost a bar would otherwise still satisfy the equality above.
+    growthChart.length === 4 &&
     growthChart.every((item) => item.from === 100 && item.to > 100 && item.to === 100 + Number.parseInt(item.as, 10)),
   growthChart.map((item) => `${item.id}:${item.as}`).join(' '),
 );
@@ -1400,8 +1417,6 @@ const detail = (project) =>
   renderToStaticMarkup(
     React.createElement(ProjectDetail, {
       project,
-      position: 0,
-      total: projects.length,
       onClose: noop,
       onStep: noop,
       onZoom: noop,
@@ -1412,6 +1427,115 @@ const detail = (project) =>
 check(
   'every project opens a spread',
   projects.every((project) => detail(project).includes('aria-modal="true"')),
+);
+// The head of the spread is one line: the project's name, set as a name rather than as a
+// label. The industry line lives on the tile and in the case study, not in the bar.
+check(
+  'no spread head repeats the tile\'s industry line',
+  projects.every((project) => !detail(project).includes(esc(project.short))),
+);
+check(
+  'every spread heads itself with the mark, or with the name where no mark exists',
+  projects.every((project) =>
+    project.logo
+      ? detail(project).includes(`src="${project.logo}"`)
+      : detail(project).includes('display block truncate text-display-5 text-on-dark'),
+  ),
+);
+check(
+  'no spread head still prints its position in the index',
+  projects.every((project) => !detail(project).includes('index-numeral text-[1.15rem]')),
+);
+// An engagement exported as no files has no output column: the dossier then runs the width of
+// the page as one flow, and the mark shows once — in the head.
+const bareMark = projects.filter((project) => !project.media.some(Boolean));
+check(
+  `the ${bareMark.length} engagements without files are marked once and run one column`,
+  bareMark.length > 0 &&
+    bareMark.every((project) => {
+      const spread = detail(project);
+      return (
+        // No files and no mark would leave a head with nothing in it, so the record carries one.
+        Boolean(project.logo) &&
+        spread.split(`src="${project.logo}"`).length === 2 &&
+        !spread.includes('min-[992px]:grid-cols-[minmax(0,1.05fr)') &&
+        // Neither the dossier split nor a second narrow column. Needle truncated: Tailwind
+        // scans this file, and the complete class would compile a rule nothing uses.
+        !spread.includes('min-[992px]:grid-cols-[minmax(0,1fr)') &&
+        spread.includes('tick-item max-w-none') &&
+        !spread.includes('run inside the channels') &&
+        !spread.includes('bg-surface')
+      );
+    }),
+);
+check(
+  'the dossier is one page-wide flow: the name, then responsibilities, then what shipped',
+  bareMark.every((project) => {
+    const spread = detail(project);
+    const name = spread.indexOf(`<h3 id="project-${project.id}-title"`);
+    const responsible = spread.indexOf(esc(portfolioLabels.responsibilities));
+    const shipped = spread.indexOf(esc(portfolioLabels.deliverables));
+    return name > -1 && responsible > name && shipped > responsible;
+  }),
+);
+check(
+  'a spread with output still sets it beside the dossier',
+  projects
+    .filter((project) => project.media.some(Boolean))
+    .every((project) => {
+      const spread = detail(project);
+      return (
+        spread.includes('min-[992px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]') &&
+        !spread.includes('min-[992px]:grid-cols-[minmax(0,1fr)')
+      );
+    }),
+);
+// A record may state the remit as a line under the name. Only records that state one print one,
+// and it sits between the name and the summary it expands on.
+check(
+  'the remit line renders only where a record states one, under the name',
+  projects.every((project) => {
+    const spread = detail(project);
+    const line = spread.indexOf('mt-[0.7rem] text-body-sm text-on-dark');
+    if (!project.scope) return line === -1;
+    const at = spread.indexOf(esc(project.scope));
+    return at > -1 && line > -1 && line < at && at < spread.indexOf(esc(project.summary));
+  }),
+);
+check(
+  'the counted deliverables are counted from the manifest, not typed',
+  (() => {
+    const laosRecord = projects.find((project) => project.id === 'laos-network');
+    const counts = laosRecord.deliverables
+      .filter((line) => /^\d+/.test(line))
+      .map((line) => line.match(/^\d+/)[0]);
+    const filed = ['laos-designs', 'laos-memes'].map(
+      (id) => String(archives.find((archive) => archive.id === id).count),
+    );
+    return counts.length === 2 && counts.join('/') === filed.join('/');
+  })(),
+);
+// Where a spread shows files, the words about them sit under them — the quote and the count of
+// pieces both belong to the output column. Where it shows none, the quote closes the dossier.
+check(
+  'a quoted client sits under the files where there are files, after the dossier where there are none',
+  projects.every((project) => {
+    const spread = detail(project);
+    const at = spread.indexOf('<blockquote');
+    if (at === -1) return true;
+    const name = spread.indexOf(`<h3 id="project-${project.id}-title"`);
+    return project.media.some(Boolean) ? at < name : at > name;
+  }),
+);
+check(
+  'the count of further pieces sits with the strip it counts',
+  projects
+    .filter((project) => project.media.filter(Boolean).length > 1)
+    .every((project) => {
+      const spread = detail(project);
+      const note = spread.indexOf('filed from this project');
+      return note > -1 && note < spread.indexOf(`<h3 id="project-${project.id}-title"`);
+    }),
 );
 
 const laos = projects.find((project) => project.id === 'laos-network');
@@ -1442,6 +1566,25 @@ check(
 check(
   'results print as numerals with their labels',
   laos.results.every((result) => laosSpread.includes(esc(result.num)) && laosSpread.includes(esc(result.label))),
+);
+// Stated impact is optional per record: the engagements that carry it print the block in full,
+// and the ones that do not must not grow one to match their neighbours.
+const withImpact = projects.filter((project) => project.impact?.length);
+check(
+  `the ${withImpact.length} engagement(s) with stated impact print every line of it`,
+  withImpact.every((project) => {
+    const spread = detail(project);
+    return (
+      spread.includes(esc(portfolioLabels.impact)) &&
+      project.impact.every((line) => spread.includes(esc(line)))
+    );
+  }),
+);
+check(
+  'no other spread claims an impact it was never given',
+  projects
+    .filter((project) => !project.impact?.length)
+    .every((project) => !detail(project).includes(esc(portfolioLabels.impact))),
 );
 check(
   'the lead plate is the full derivative and the strip points at the shared lightbox',
@@ -1492,6 +1635,56 @@ check(
   projects
     .filter((project) => project.results.length === 0)
     .every((project) => detail(project).includes('no number is claimed here')),
+);
+// A record may file its figures in the written case study alone. Its spread then prints neither the
+// metric block nor the sentence saying no number exists — the numbers exist, somewhere else.
+const caseStudyOnly = projects.filter(
+  (project) => project.results.length && project.resultsInFile === false,
+);
+check(
+  `the ${caseStudyOnly.length} record(s) with case-study figures hide both blocks in the spread`,
+  caseStudyOnly.every((project) => {
+    const spread = detail(project);
+    return (
+      !spread.includes(esc(portfolioLabels.results)) &&
+      !spread.includes('no number is claimed here') &&
+      project.results.every((result) => !spread.includes(esc(result.num)))
+    );
+  }),
+);
+check(
+  'and those figures still reach the case study the comparisons read',
+  caseStudyOnly.every((project) => {
+    const item = cases.find((entry) => entry.id === project.id);
+    return (
+      Boolean(item) &&
+      item.results.map((result) => result.num).join('/') ===
+        project.results.map((result) => result.num).join('/')
+    );
+  }),
+);
+check(
+  'and every record that files its figures prints them under the results label',
+  projects
+    .filter((project) => project.results.length && project.resultsInFile !== false)
+    .every((project) => {
+      const spread = detail(project);
+      return (
+        spread.includes(esc(portfolioLabels.results)) &&
+        project.results.every((result) => spread.includes(esc(result.num)))
+      );
+    }),
+);
+check(
+  'a record that qualifies its figures sets the caveat under them, and no other spread grows one',
+  projects.filter((project) => project.resultsNote).length === 2 &&
+    projects.every((project) => {
+      const spread = detail(project);
+      if (!project.resultsNote) return !spread.includes('mt-[0.9rem] text-small text-muted');
+      const heading = spread.indexOf(esc(portfolioLabels.results));
+      const under = Math.max(...project.results.map((r) => spread.indexOf(esc(r.num))));
+      return heading !== -1 && under !== -1 && spread.indexOf(esc(project.resultsNote)) > under;
+    }),
 );
 check(
   'three case studies carry a testimonial, and no others invent one',
