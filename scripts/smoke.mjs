@@ -54,7 +54,7 @@ import {
   cvUrl,
   whatsappHref,
 } from '../src/data/links.js';
-import { about, contentSection, footer, hero, navLinks, pageSections, site, skills } from '../src/data/site.js';
+import { about, contentSection, footer, hero, navLinks, pageSections, site, skills, testimonialsSection } from '../src/data/site.js';
 import { contactSection, formFields, initialValues, hireFacts, serviceOptions } from '../src/data/contact.js';
 import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
@@ -1265,6 +1265,11 @@ check(
   toolsMarkup.includes(esc(toolsLedger.platformsLead)),
 );
 expectCount(toolsMarkup, 'the retired evidence promise inside the section', 'named on the CV', 0);
+// The platform lead runs the full column now. The cap is named by its inner value rather than the
+// whole class (Tailwind scans this file too), and it is scoped to the section because the retired
+// case dossiers still carry the same width.
+expectCount(toolsMarkup, 'the retired width cap on the platform lead', '62ch', 0);
+expectCount(toolsMarkup, 'the balanced wrap on the platform lead', 'text-balance', 1);
 
 /* ── Testimonials: preserved verbatim, and tied back to their evidence ──── */
 const testimonialsMarkup = /<section id="testimonials"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
@@ -1297,6 +1302,15 @@ check('two quotes remain in the band', testimonials.length === 2, `${testimonial
 expectCount(testimonialsMarkup, 'quotes the section prints', '<blockquote', 2);
 expectCount(testimonialsMarkup, 'the Dexari quote taken off the page', 'Dexari', 0);
 expectCount(testimonialsMarkup, 'the retired line under the cards', 'in their own words', 0);
+// The sentence under the heading was deleted too, so the band opens on the rule. Nothing in the
+// suite read `testimonialsSection` before this — the lede was never pinned to print — so these
+// two lines are what keeps the removal from silently reversing.
+expectCount(testimonialsMarkup, 'the retired sentence under the heading', 'Unedited', 0);
+expectCount(testimonialsMarkup, 'lede paragraphs under the Testimonials heading', 'lede measure', 0);
+check(
+  'the section copy carries no lede either, so bringing it back is a data edit',
+  testimonialsSection.sub === undefined,
+);
 // The band is two equal columns now, one quote each, at one ramp. These pin the pair rather
 // than the quote count: the old lead treatment (a card spanning the row, a wider ramp, a mark
 // column) and a caption left drifting at its natural depth would both pass every check above.

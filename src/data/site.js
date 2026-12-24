@@ -181,7 +181,10 @@ export const testimonialsSection = {
   titleLead: 'What clients',
   titleAccent: 'say',
   titleTail: '.',
-  sub: 'Unedited, and attached to the engagement each one is about.',
+  /* The sentence that used to sit under the heading — that the quotes were unedited and attached
+     to their engagements — has been deleted, so the band opens straight on the rule the way the
+     other no-lede sections do. Both claims are still true of the data: `smoke.mjs` holds each
+     quote to it word for word, and every card prints the client and role the quote is about. */
 };
 
 /**

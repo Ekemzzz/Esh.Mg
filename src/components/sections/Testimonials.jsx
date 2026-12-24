@@ -13,9 +13,10 @@ import { testimonials } from '../../data/testimonials';
  * quote, and equal columns are what the remaining two ask for — neither is a follow-up
  * to the other. Each is keyed to the engagement it describes by its attribution line;
  * the hand-off chip that used to point at a written case file went with that section,
- * and `TestimonialCard` still accepts the props if a dossier ever returns. The line that
- * used to close the band — naming whose words these were — was deleted with the third
- * quote.
+ * and `TestimonialCard` still accepts the props if a dossier ever returns. Two framing
+ * lines have since been deleted from the band: the one that used to close it, naming whose
+ * words these were, went with the third quote, and the sentence under the heading went after
+ * it — so the section now opens on the rule like the tiles and the numbers band above it.
  */
 export function Testimonials() {
   return (
@@ -26,7 +27,6 @@ export function Testimonials() {
           lead={testimonialsSection.titleLead}
           accent={testimonialsSection.titleAccent}
           tail={testimonialsSection.titleTail}
-          sub={testimonialsSection.sub}
         />
 
         <div className="section-flow grid grid-cols-[minmax(0,1fr)] gap-x-[clamp(1.6rem,3.5vw,3rem)] gap-y-[2.2rem] min-[768px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
