@@ -4,6 +4,15 @@ export const phone = '+234 906 628 7219';
 export const whatsappUrl = 'https://wa.me/2349066287219';
 export const cvUrl = '/cv/eshiet-ekemini-cv.pdf';
 
+/**
+ * wa.me resolves through api.whatsapp.com and carries the `?text=` value across the
+ * redirect, so the chat opens with the first line already written. Verified against the
+ * live redirect rather than assumed. Composed once, because the channel row in the Hire Me
+ * section and the fallback under the form have to offer the same opening line.
+ */
+const whatsappIntro = 'Hello Eshiet — I have a project I would like to talk about.';
+export const whatsappHref = `${whatsappUrl}?text=${encodeURIComponent(whatsappIntro)}`;
+
 export const socials = {
   linkedin: 'https://www.linkedin.com/in/ekemini-eshiet-864910336',
   x: 'https://x.com/ekemini58110',
@@ -14,14 +23,43 @@ export const socials = {
   website: 'https://moderator-website.vercel.app',
 };
 
-/** Contact section channels — order and labels match the legacy markup. */
-export const channels = [
-  { label: 'Email', brand: 'mail', href: `mailto:${email}` },
-  { label: 'LinkedIn', brand: 'linkedin', href: socials.linkedin },
-  { label: 'X/Twitter', brand: 'x', href: socials.x },
-  { label: 'Discord', brand: 'discord', href: socials.discord },
-  { label: 'WhatsApp', brand: 'whatsapp', href: whatsappUrl },
-  { label: 'Website', brand: 'globe', href: socials.website },
+/**
+ * The four channels the Hire Me section offers, in the order a visitor would use them.
+ * Each row prints the *value* (an address, a number, a handle) rather than just a brand
+ * name, so it can be read off the screen or copied without opening the link first. The row
+ * itself is the link and the value names the destination, so nothing carries a separate
+ * word for the click any more — the four labels that used to sit at the right-hand end of
+ * the rows (Compose, Open chat, View profile) went out with the `action` field they read.
+ */
+export const contactChannels = [
+  {
+    id: 'email',
+    label: 'Email',
+    brand: 'mail',
+    value: email,
+    href: `mailto:${email}`,
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    brand: 'whatsapp',
+    value: phone,
+    href: whatsappHref,
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    brand: 'linkedin',
+    value: 'Eshiet Ekemini',
+    href: socials.linkedin,
+  },
+  {
+    id: 'x',
+    label: 'X (Twitter)',
+    brand: 'x',
+    value: `@${socials.x.split('/').pop()}`,
+    href: socials.x,
+  },
 ];
 
 /** Footer social row — six icons with accessible names. */

@@ -1639,6 +1639,23 @@ check(
   'a channel prints the address, not just a brand name',
   contactMarkup.includes(email) && contactMarkup.includes(phone),
 );
+/* The four rows used to close with a word saying what the click does, and the column used to open with
+   an eyebrow counting them. Both are pinned off the page rather than left to be noticed: the rows are
+   still links, so a re-added label would read as a second affordance pointing at the same href. */
+['Compose', 'Open chat', 'View profile'].forEach((word) =>
+  expectCount(html, `the retired channel word "${word}" on the page`, word, 0),
+);
+check(
+  'no channel record carries an action word',
+  contactChannels.every((channel) => channel.action === undefined),
+  contactChannels.filter((channel) => channel.action !== undefined).map((channel) => channel.id).join(', '),
+);
+expectCount(html, 'the retired channels heading', 'Four ways in', 0);
+check(
+  'the heading key went with the heading',
+  !('channelsLead' in contactSection),
+  'contactSection.channelsLead still exports copy nothing renders',
+);
 check(
   'the section answers the two questions a client asks first',
   hireFacts.every((fact) => contactMarkup.includes(esc(fact.label)) && contactMarkup.includes(esc(fact.value))),
