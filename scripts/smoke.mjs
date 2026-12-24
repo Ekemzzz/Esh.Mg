@@ -975,12 +975,21 @@ check(
   ),
 );
 check(
-  'the dated engagement the timeline leaves out is the one the CV has no line for, and the note says so',
+  'the dated engagement the timeline leaves out is the one the CV has no line for',
   projects
     .filter((project) => project.period && !dated.some((row) => row.projects.includes(project.id)))
     .map((project) => project.id)
-    .join() === 'syntetika' && experienceMarkup.includes(esc('Syntetika')),
+    .join() === 'syntetika',
 );
+// The foot that reconciled these rows with the CV was deleted, so the timeline states nothing about
+// the document below it; the CV section carries that disclosure on its own. Pinned as an absence
+// check, because the sentence would otherwise be free to come back through a data edit.
+check(
+  'the timeline carries no footnote of its own',
+  experienceSection.labels.footNote === undefined,
+);
+expectCount(experienceMarkup, 'the timeline names the omitted engagement', 'Syntetika', 0);
+expectCount(experienceMarkup, 'the timeline quotes the CV’s role wording', 'Early Community Roles', 0);
 check(
   'every dated row states a title, an organisation, a period, its channels and its work',
   dated.every(
@@ -1158,6 +1167,9 @@ check(
       .flatMap((entry) => entry.grouped ?? [])
       .every((item) => cvMarkup.includes(`href="#engagement-${item.id}"`) && html.includes(`id="engagement-${item.id}"`)),
 );
+// Since the timeline's foot was deleted, this note is the only place the page explains the two
+// differences, so it has to reach the page — the sentence is checked where it now lives.
+check('the CV states the two differences itself, under its own facts', cvMarkup.includes(esc(cvSection.note)));
 expectCount(cvMarkup, 'card panels in the CV section', 'panel', 0);
 expectCount(cvMarkup, 'images in the CV sheet', '<img', 0);
 check(

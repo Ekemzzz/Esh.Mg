@@ -3,8 +3,6 @@ import SectionHeading from '../ui/SectionHeading';
 import Engagement from './Engagement';
 import { dated, experienceSection } from '../../data/experience.js';
 
-const { labels } = experienceSection;
-
 /**
  * The experience timeline.
  *
@@ -14,12 +12,13 @@ const { labels } = experienceSection;
  *
  * Five engagements, stated in `experience.js`, set two across on a wide screen. Each row links
  * back to the record it belongs to; the scale, the bars, the legend, the undated design register
- * and the explanatory copy are no longer printed, so all that frames the rows is the section's
- * own heading above them and the running foot below.
+ * and the explanatory copy are no longer printed, so the rows sit under the section's own heading
+ * with nothing beneath them.
  *
- * The rows are not the CV's wording. Where a title here is wider than the one the project
- * record and the downloadable CV use, that is stated in the data, and the CV section below
- * still prints the document's own lines.
+ * The rows are not the CV's wording — and the section no longer says so. Where a title here is
+ * wider than the one the project record and the downloadable CV use, that is held in the data, and
+ * the CV section below still prints the document's own lines and its own note about the two
+ * deliberate differences.
  */
 export function Experience({ onOpenProject }) {
   return (
@@ -60,10 +59,6 @@ export function Experience({ onOpenProject }) {
               </li>
             ))}
           </ol>
-
-          <p className="mt-[2.8rem] max-w-[70ch] border-t border-line pt-[1.2rem] text-small leading-[1.65] text-muted">
-            {labels.footNote}
-          </p>
         </div>
       </Container>
     </section>

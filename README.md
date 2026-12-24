@@ -310,7 +310,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 568 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 572 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -361,8 +361,9 @@ that the legend defines, and the legend may not explain a tier nothing claims �
 added but cannot be quietly asserted. The three testimonials are compared against the data word for
 word, and the CV section is checked against the file on disk: the same byte count, an intact
 `%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename,
-and every role and date agreeing with the portfolio record except the one difference the page states
-out loud (the CV merges Dinari and Dexari into a single 2025 line, and does not list Syntetika).
+and every role and date agreeing with the portfolio record except the differences the CV section's
+own note states out loud (it merges Dinari and Dexari into a single 2025 line, and does not list
+Syntetika).
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
 everything a visitor has to actually read — including the Tools ledger's *Stated only* tier — carries
 an AA-passing tone and is distinguished typographically instead.
