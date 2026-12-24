@@ -17,7 +17,10 @@ import { contentSection } from '../../data/site';
  */
 export function ContentShowcase({ onOpenGallery }) {
   return (
-    <section id="content" aria-labelledby="content-heading" className="section-pad">
+    /* The top pad is the one gap between the timeline and the archive — the experience section
+       pays nothing at its foot — and it stops short of a full `--pad-block`, because this boundary
+       is a continuation of the same argument rather than a fresh chapter. */
+    <section id="content" aria-labelledby="content-heading" className="section-pad pt-[clamp(4.5rem,8vw,7rem)]">
       <Container>
         <SectionHeading
           headingId="content-heading"

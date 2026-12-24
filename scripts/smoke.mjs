@@ -1091,6 +1091,20 @@ check(
     dated.every((row) => row.projects.every((id) => html.includes(`id="engagement-${id}"`))),
   `${coveredFiles} files across ${dated.length} rows`,
 );
+// The foot that filled the band under the rows is gone, so the boundary is paid once: the timeline
+// contributes nothing at its foot and the archive opens at a shortened pad instead of a full break.
+const expOpenTag = /<section id="experience"[^>]*>/.exec(experienceMarkup)?.[0] ?? '';
+check(
+  'Experience pays nothing at its foot, leaving one gap to the archive',
+  expOpenTag.includes('pb-0'),
+  expOpenTag,
+);
+const contentOpenTag = /<section id="content"[^>]*>/.exec(html)?.[0] ?? '';
+check(
+  'the archive carries that gap, shortened from a full section break',
+  contentOpenTag.includes('pt-[clamp(4.5rem'),
+  contentOpenTag,
+);
 expectCount(experienceMarkup, 'card panels in Experience', 'panel', 0);
 expectCount(experienceMarkup, 'images in Experience (type and rules only)', '<img', 0);
 expectCount(experienceMarkup, 'dialogs in Experience', 'aria-modal', 0);

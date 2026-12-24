@@ -25,10 +25,12 @@ export function Experience({ onOpenProject }) {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      /* Tighter than `section-pad` because Services ends on a rule and the two read as one
-         run — but the pad now measures to a heading rather than to a row, so it steps out
-         from the 3rem the section carried while it printed nothing. */
-      className="section-pad pt-[clamp(2.6rem,4.5vw,3.75rem)]"
+      /* Tighter than `section-pad` above, because Services ends on a rule and the two read as one
+         run — the pad measures to a heading rather than to a row. Below it pays nothing: the foot
+         that used to fill that band is gone, and a pad on each side of the boundary left the
+         archive's heading answering the last chip across a void, so the whole gap belongs to
+         `ContentShowcase` now. */
+      className="section-pad pt-[clamp(2.6rem,4.5vw,3.75rem)] pb-0"
     >
       <Container>
         {/* Headed the way the Services index above it is — same display line, the italic
