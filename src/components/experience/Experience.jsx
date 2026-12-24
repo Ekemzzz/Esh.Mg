@@ -43,6 +43,9 @@ function CommissionRow({ row }) {
 /**
  * The experience timeline.
  *
+ * This is where the nav's Work item lands (`navLinks` routes it here rather than to the
+ * portfolio, and keeps both sections lit), so the `experience` id carries a nav dependency.
+ *
  * Five engagements, stated in `experience.js`, set two across on a wide screen, followed by
  * the design commissions, which are read out of the portfolio record. Each row links back to
  * the record it belongs to; the scale, the bars, the legend, the section heading and the

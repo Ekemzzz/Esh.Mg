@@ -148,9 +148,22 @@ if (!html) {
 }
 
 /* ── Section landmarks ─────────────────────────────────────────────── */
-['hero', 'about', 'services', 'work', 'contact'].forEach((id) => {
-  check(`nav section id #${id}`, html.includes(`id="${id}"`));
+// A nav item's own id and the place it routes to are separate things — Work is named for the
+// portfolio and opens on the experience timeline — so every half is resolved against the
+// rendered markup rather than assumed to be the same string.
+navLinks.forEach((link) => {
+  check(`nav section id #${link.id}`, html.includes(`id="${link.id}"`));
+  check(`nav route #${link.href.slice(1)}`, html.includes(`id="${link.href.slice(1)}"`));
+  (link.spy ?? [link.id]).forEach((id) => {
+    check(`nav spy #${id}`, html.includes(`id="${id}"`));
+  });
 });
+const workLink = navLinks.find((link) => link.id === 'work');
+check(
+  'Work in the nav opens the experience timeline and stays lit through the portfolio',
+  workLink.href === '#experience' && workLink.spy.join() === 'experience,work',
+  `${workLink.href} · ${workLink.spy.join(' ')}`,
+);
 ['content', 'cases', 'tools', 'experience', 'testimonials', 'cv'].forEach((id) => {
   check(`unlisted section id #${id}`, html.includes(`id="${id}"`));
 });

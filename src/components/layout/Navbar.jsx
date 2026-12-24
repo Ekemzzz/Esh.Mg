@@ -77,7 +77,10 @@ export function Navbar({ links = DEFAULT_LINKS, activeId, open, onOpen, onClose,
             animate={stagger ? (open ? 'open' : 'closed') : undefined}
           >
             {links.map((link) => {
-              const active = activeId === link.id;
+              // An item stays lit for every section it covers, not just the one it is named
+              // after: scrolling from the experience timeline into the portfolio leaves the
+              // line on Work rather than dropping it.
+              const active = (link.spy ?? [link.id]).includes(activeId);
               return (
                 <motion.li key={link.id} variants={stagger ? LINK : undefined}>
                   <a

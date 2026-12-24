@@ -18,12 +18,18 @@ export const site = {
  * The five sections, in the order the page meets them. One list, two renderings:
  * the hero's rail while the first screen fills the viewport, and the fixed header
  * after it (components/layout/Navbar.jsx).
+ *
+ * `href` is where the item takes you, `id` is the section it is named for, and `spy` is the
+ * list of ids that keep it lit. Work opens on the experience timeline rather than the
+ * portfolio mosaic, because the engagements come before the artefacts and the two run
+ * together — so it carries both, and the underline holds across the chapter instead of
+ * dropping out between its halves.
  */
 export const navLinks = [
   { label: 'Home', href: '#hero', id: 'hero' },
   { label: 'About', href: '#about', id: 'about' },
   { label: 'Services', href: '#services', id: 'services' },
-  { label: 'Work', href: '#work', id: 'work' },
+  { label: 'Work', href: '#experience', id: 'work', spy: ['experience', 'work'] },
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
@@ -183,7 +189,7 @@ export const testimonialsSection = {
 };
 
 /**
- * The sections below the fold that the top nav does not carry, in document order. The footer
+ * The sections below the fold that the top nav does not name, in document order. The footer
  * links these as "On this page"; every entry has to be a real `id` in the rendered markup,
  * which is why the impact band is absent — it is a <section> with an `aria-labelledby` but no
  * anchor target of its own.
