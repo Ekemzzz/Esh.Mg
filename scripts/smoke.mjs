@@ -1564,8 +1564,9 @@ check(
     laosSpread.includes(esc(portfolioLabels.deliverables)),
 );
 check(
-  'results print as numerals with their labels',
-  laos.results.every((result) => laosSpread.includes(esc(result.num)) && laosSpread.includes(esc(result.label))),
+  'the results LAOS files in its case study still print there, as numerals with their labels',
+  laos.results.every((result) => casesMarkup.includes(esc(result.num)) && casesMarkup.includes(esc(result.label))) &&
+    !laosSpread.includes(esc(portfolioLabels.results)),
 );
 // Stated impact is optional per record: the engagements that carry it print the block in full,
 // and the ones that do not must not grow one to match their neighbours.
@@ -1648,20 +1649,62 @@ check(
     return (
       !spread.includes(esc(portfolioLabels.results)) &&
       !spread.includes('no number is claimed here') &&
-      project.results.every((result) => !spread.includes(esc(result.num)))
+      !spread.includes('display text-metric-sm text-accent') &&
+      // The figures as their own text node, not anywhere in the prose: a `Growth Strategy` chip or
+      // an `OG Member` role says the same word as a metric caption without being one.
+      project.results.every(
+        (result) =>
+          !spread.includes(`>${esc(result.num)}<`) && !spread.includes(`>${esc(result.label)}<`),
+      )
     );
   }),
+  caseStudyOnly
+    .filter((project) => {
+      const spread = detail(project);
+      return (
+        spread.includes(esc(portfolioLabels.results)) ||
+        spread.includes('no number is claimed here') ||
+        spread.includes('display text-metric-sm text-accent') ||
+        project.results.some(
+          (result) =>
+            spread.includes(`>${esc(result.num)}<`) || spread.includes(`>${esc(result.label)}<`),
+        )
+      );
+    })
+    .map((project) => project.id)
+    .join(' '),
 );
 check(
   'and those figures still reach the case study the comparisons read',
-  caseStudyOnly.every((project) => {
-    const item = cases.find((entry) => entry.id === project.id);
-    return (
-      Boolean(item) &&
-      item.results.map((result) => result.num).join('/') ===
-        project.results.map((result) => result.num).join('/')
-    );
-  }),
+  caseStudyOnly
+    .filter((project) => caseIds.includes(project.id))
+    .every((project) => {
+      const item = cases.find((entry) => entry.id === project.id);
+      return (
+        Boolean(item) &&
+        item.results.map((result) => result.num).join('/') ===
+          project.results.map((result) => result.num).join('/')
+      );
+    }),
+);
+// Filing the figures of a record that has no written case study retires them from the page, since
+// nothing else prints them. Pinned by id so the gap is a stated consequence, not an assumption.
+const retired = caseStudyOnly.filter((project) => !caseIds.includes(project.id));
+check(
+  `the ${retired.length} record without a case study now keeps its figures nowhere on the page`,
+  retired.length === 1 &&
+    retired[0].id === 'dinari' &&
+    retired.every((project) => {
+      const spread = detail(project);
+      return (
+        !cases.some((item) => item.id === project.id) &&
+        project.results.every(
+          (result) =>
+            !spread.includes(`>${esc(result.num)}<`) && !spread.includes(`>${esc(result.label)}<`),
+        )
+      );
+    }),
+  retired.map((project) => project.id).join(' '),
 );
 check(
   'and every record that files its figures prints them under the results label',
@@ -1676,19 +1719,32 @@ check(
     }),
 );
 check(
-  'a record that qualifies its figures sets the caveat under them, and no other spread grows one',
-  projects.filter((project) => project.resultsNote).length === 2 &&
-    projects.every((project) => {
-      const spread = detail(project);
-      if (!project.resultsNote) return !spread.includes('mt-[0.9rem] text-small text-muted');
-      const heading = spread.indexOf(esc(portfolioLabels.results));
-      const under = Math.max(...project.results.map((r) => spread.indexOf(esc(r.num))));
-      return heading !== -1 && under !== -1 && spread.indexOf(esc(project.resultsNote)) > under;
-    }),
+  'a caveat about the figures prints only under figures the spread actually shows',
+  projects.every((project) => {
+    const shown = project.results.length && project.resultsInFile !== false;
+    const spread = detail(project);
+    if (!project.resultsNote || !shown) {
+      return !spread.includes('mt-[0.9rem] text-small text-muted');
+    }
+    const heading = spread.indexOf(esc(portfolioLabels.results));
+    const under = Math.max(...project.results.map((r) => spread.indexOf(esc(r.num))));
+    return heading !== -1 && under !== -1 && spread.indexOf(esc(project.resultsNote)) > under;
+  }),
 );
+// A client's words reach a spread through testimonials.js, matched on the name in their
+// attribution; `quoteInFile: false` files them in the band alone without editing them.
 check(
-  'three case studies carry a testimonial, and no others invent one',
-  projects.filter((project) => detail(project).includes('<blockquote')).length === testimonials.length,
+  'a quote prints in a spread only where a client spoke for it and the record did not file it away',
+  projects.every((project) => {
+    const spoke = testimonials.some((item) => item.role.includes(project.name));
+    return (
+      detail(project).includes('<blockquote') === (spoke && project.quoteInFile !== false)
+    );
+  }) &&
+    projects
+      .filter((project) => project.quoteInFile === false)
+      .map((project) => project.id)
+      .join() === 'dexari',
 );
 
 /* ── The filters really filter ─────────────────────────────────────

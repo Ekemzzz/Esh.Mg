@@ -10,7 +10,10 @@ import { galleries, contentCards } from './galleries.js';
  *    role that was documented there or a body of design files that exists in the
  *    repository. Where a project has no measurement, `results` is absent and the
  *    detail view prints nothing rather than a guess; where it has figures that belong
- *    to the written case study, `resultsInFile: false` keeps them out of the file.
+ *    to the written case study, `resultsInFile: false` keeps them out of the file, and
+ *    `quoteInFile: false` files a client's words in the testimonial band alone. Hiding
+ *    figures on a record that has no case study retires them from the page entirely —
+ *    the suite pins which record that is, so it stays a decision rather than a drift.
  * 2. **Every image resolves through the generated manifest.** `media` carries slugs
  *    from `src/data/galleries.js`, never copied paths, so a renamed or removed
  *    asset fails the suite instead of rendering a hole.
@@ -183,6 +186,9 @@ export const projects = [
       { num: '90%', label: 'Growth' },
       { num: '90%', label: 'Engagement Rate' },
     ],
+    /** Filed in the written case study, which is where the two comparisons read them. The spread
+     *  states the work instead of counting it. */
+    resultsInFile: false,
     archives: ['laos-designs', 'laos-memes'],
     media: [
       shot('laos-design-jpg'),
@@ -344,10 +350,11 @@ export const projects = [
       { num: '80%', label: 'Community Growth' },
       { num: '85%', label: 'Engagement Rate' },
     ],
-    /** Stated before the figures in the brief; the spread prints them in its own order. */
+    /** Stated before the figures in the brief; the figures are filed in the case study. */
     impact: [
       'Through consistent community engagement, communication and content initiatives, I contributed to the community’s growth and activity.',
     ],
+    resultsInFile: false,
     media: [],
   },
   {
@@ -389,6 +396,10 @@ export const projects = [
      *  project's own milestones, and a big number in a portfolio reads as a claim about my work. */
     resultsNote:
       'These figures represent project-level milestones, not results attributed solely to my individual contributions.',
+    /** The trio and its caveat stay in the written case study, and so does Evans's quote — the
+     *  testimonial band carries it, but this file ends on the work rather than on praise. */
+    resultsInFile: false,
+    quoteInFile: false,
     media: [],
   },
   {
@@ -475,6 +486,9 @@ export const projects = [
     /** The community's own activity, not a personal tally — the qualifier is what keeps the trio
      *  honest when it renders as three large numbers in a portfolio. */
     resultsNote: 'These figures represent community-level results and activity during the period.',
+    /** There is no written case study here, so hiding the trio retires those figures from the page
+     *  altogether — asserted, not assumed, in the suite. */
+    resultsInFile: false,
     media: [],
   },
   {
