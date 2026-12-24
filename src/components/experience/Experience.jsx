@@ -43,11 +43,11 @@ function CommissionRow({ row }) {
 /**
  * The experience timeline.
  *
- * Five engagements, stated in `experience.js`, followed by the design commissions, which
- * are read out of the portfolio record. Each row links back to the record it belongs to;
- * the scale, the bars, the legend, the section heading and the explanatory copy are no
- * longer printed, so the rows are the section — the nav label and the region name are all
- * the framing left.
+ * Five engagements, stated in `experience.js`, set two across on a wide screen, followed by
+ * the design commissions, which are read out of the portfolio record. Each row links back to
+ * the record it belongs to; the scale, the bars, the legend, the section heading and the
+ * explanatory copy are no longer printed, so the rows are the section — the nav label and the
+ * region name are all the framing left.
  *
  * The rows are not the CV's wording. Where a title here is wider than the one the
  * portfolio tile and the downloadable CV use, that is stated in the data, and the CV
@@ -71,7 +71,12 @@ export function Experience({ onOpenProject, onOpenGallery }) {
             this section prints no heading. Services also ends flush, so the rows arrive
             as one more entry in that index rather than as a new block below it. */}
         <div>
-          <ol className="grid gap-y-[2.5rem]">
+          {/* Two across once the shell is wide enough for two readable measures side by side.
+              A single column left the right half of every row empty, because each bullet line
+              is capped at 68ch for legibility — pairing the rows spends that space instead of
+              widening the line. Below 1180px the columns would fall under one measure each,
+              so the list goes back to one entry deep. */}
+          <ol className="grid gap-y-[2.5rem] min-[1180px]:grid-cols-2 min-[1180px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]">
             {dated.map((row) => (
               <li key={row.id} className="min-w-0">
                 <Engagement row={row} onOpenProject={onOpenProject} />

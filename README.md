@@ -51,7 +51,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Hero | Portrait, rail (wordmark · Home · About · Services · Work · Contact — the same list the fixed header carries), headline, intro, Explore My Work / Get In Touch, key metrics, CV link |
 | About | Three bands: portrait plate beside the standfirst and biography, the ruled fact ledger beside six platform-proficiency bars, then a numbered index of seven disciplines flowing in two columns |
 | Services | Nine roles set as four numbered disciplines — a type-only rail (numeral and title) beside ruled role rows listing the services and the projects each was done for |
-| Experience | Five engagements stated in their own words — organisation, title, period, channels and the work — each with a route into its project file and case study, then a separate register for the four undated design commissions |
+| Experience | Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file and case study, then a separate register for the four undated design commissions |
 | Work | The portfolio: nine filterable disciplines, eleven projects set as a twelve-column editorial mosaic where no two tiles share a size, each opening a case-study spread (output plate, thumbnail strip, dossier, results, archive hand-off) |
 | Content | The archive half of the portfolio: six plates in six different sizes, each traced back to the project it was made for, plus the three gallery triggers over all 105 files, handing on to the case studies |
 | Case Studies | Five written dossiers behind an attribution legend (community-wide · reported at the time · directly mine): results set large, the situation, objectives, challenges, strategy, an execution spine, tools, a dated LAOS production timeline built from the filenames, then the three comparisons the data supports — community scale, counted output, reported growth indexed to 100 |
@@ -345,7 +345,8 @@ engagements `projects.js` holds and name the client it holds them under, no row 
 tenure than the record gives the same engagement, its dates may only differ from the CV's on the two
 lines the record itself widens, the one dated engagement it leaves out must be the one the CV has no
 line for, every bullet must reach the page without the dash its list marker already prints, the years
-and the duration in the gutter must be the ones the stated period counts, and a case-study
+on the organisation line must be the ones the stated period holds, no row may count how long it ran,
+the list must stay paired two across, and a case-study
 hand-off is only offered where a dossier exists and must land on it. Every tool ledger row must carry an evidence tier
 that the legend defines, and the legend may not explain a tier nothing claims — so a platform can be
 added but cannot be quietly asserted. The three testimonials are compared against the data word for

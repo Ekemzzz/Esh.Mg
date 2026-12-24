@@ -855,21 +855,47 @@ check(
       row.deliverables.every((item) => experienceMarkup.includes(esc(item))),
   ),
 );
-// The bars are gone, so the gutter's own words are the only measurement left on a row:
-// check they state the same years the period does, and count them correctly.
+// The bars are gone, so the years on the organisation line are the only measurement left on
+// a row: check they state the same years the period does. The counted duration was removed
+// too, so no row may still print one.
 const yearsOf = (text) => (text.match(/\d{4}/g) || []).join('-');
 check(
-  'the years and the duration each row prints are the ones its period states',
-  dated.every(
-    (row) =>
-      yearsOf(row.periodLabel) === yearsOf(row.period) &&
-      (row.span.from === row.span.to
-        ? row.durationLabel === 'Within one calendar year'
-        : row.durationLabel === `${row.span.to - row.span.from + 1} calendar years`),
-  ),
-  dated.map((row) => `${row.periodLabel} / ${row.durationLabel}`).join(' · '),
+  'the years each row prints are the ones its period states',
+  dated.every((row) => yearsOf(row.periodLabel) === yearsOf(row.period)),
+  dated.map((row) => row.periodLabel).join(' · '),
 );
+expectCount(experienceMarkup, 'no row counts how long it ran', 'calendar year', 0);
 expectCount(experienceMarkup, 'no bar track survives the section', 'grid-template-columns:repeat(', 0);
+// Each dated row carries its years on the organisation's own line, and the rows pair two
+// across once the shell is wide enough — the only gutter left in the section is the register's.
+// Pinned because every other check here reads the data, not the layout: a row that lost its
+// date, or a list that stopped pairing, would otherwise pass unnoticed.
+expectCount(
+  experienceMarkup,
+  'every dated row carries its years on the organisation line',
+  'ml-[0.85rem] whitespace-nowrap text-muted',
+  dated.length,
+);
+expectCount(
+  experienceMarkup,
+  'the dated rows pair two across on a wide screen',
+  'min-[1180px]:grid-cols-2',
+  1,
+);
+expectCount(
+  experienceMarkup,
+  'the undated register is the only list left with a label gutter',
+  'min-[768px]:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)]',
+  commissions.length,
+);
+expectCount(
+  experienceMarkup,
+  'no row mirrors its gutter to the far side',
+  // Deliberately only the column order and not the whole class: Tailwind scans this file,
+  // so writing the full utility would compile the very rule this check exists to forbid.
+  'minmax(0,1fr)_minmax(0,8.5rem)',
+  0,
+);
 const caseLinks = dated.flatMap((row) => row.files.filter((file) => file.caseFile));
 check(
   'a case-file hand-off is offered only where a dossier exists, and lands on it',
