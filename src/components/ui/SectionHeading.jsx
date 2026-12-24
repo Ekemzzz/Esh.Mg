@@ -2,9 +2,9 @@ import Divider from './Divider';
 import Enter from './Enter';
 
 /**
- * Section header used by the page blocks that print one: `lead <em>accent</em> tail`,
- * an optional lede and the divider rule. Experience is the exception — it prints no
- * heading at all and names its region with a screen-reader-only h2 instead.
+ * Section header used by every section on the page: `lead <em>accent</em> tail`, the
+ * optional lede, and the divider rule. Sections whose content opens straight after the rule
+ * — About, Services, Experience, the numbers band — pass no `sub`.
  *
  * Typography is the design system's, not the section's: the headline is the
  * display serif at `text-display-3` (size, leading and optical tracking all come

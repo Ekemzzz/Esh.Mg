@@ -114,7 +114,7 @@ const projectOf = (id) => {
   return project;
 };
 
-/** One dated row, with the labels the gutter prints, measured from its stated years. */
+/** One dated row, with the label the gutter prints, measured from its stated years. */
 const datedRow = (row) => {
   const span = spanOf(row.period);
   if (!span) throw new Error(`experience.js expects ${row.id} to carry a dated period`);
@@ -126,7 +126,6 @@ const datedRow = (row) => {
     ...row,
     span,
     periodLabel: sameYear ? String(span.from) : `${span.from} – ${span.to}`,
-    durationLabel: sameYear ? 'Within one calendar year' : `${span.to - span.from + 1} calendar years`,
     files: row.projects.map((id) => ({
       id,
       name: projectOf(id).name,
@@ -156,9 +155,14 @@ export const dated = STATED.map(datedRow);
 
 export const commissions = UNDATED.map(commissionRow);
 
-/** What the section labels the rows with. The heading, the scale, the legend and the
- *  explanatory copy are gone: the section opens on the engagements themselves. */
+/** What the section labels itself and its rows with. The scale, the legend and the
+ *  explanatory copy are gone: the section opens on its heading and the engagements. */
 export const experienceSection = {
+  /** Split the way every other section splits its headline: the accented word is the one
+   *  the display italic takes, and it is the word the nav already shortens the section to. */
+  titleLead: 'Work',
+  titleAccent: 'Experience',
+  titleTail: '',
   labels: {
     caseFile: 'Read the case study',
     projectFile: 'Open the project file',

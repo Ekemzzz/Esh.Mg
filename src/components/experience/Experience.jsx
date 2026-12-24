@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import Container from '../ui/Container';
 import Enter from '../ui/Enter';
+import SectionHeading from '../ui/SectionHeading';
 import Engagement from './Engagement';
 import { commissions, dated, experienceSection } from '../../data/experience.js';
 import { galleries } from '../../data/galleries.js';
@@ -48,9 +49,9 @@ function CommissionRow({ row }) {
  *
  * Five engagements, stated in `experience.js`, set two across on a wide screen, followed by
  * the design commissions, which are read out of the portfolio record. Each row links back to
- * the record it belongs to; the scale, the bars, the legend, the section heading and the
- * explanatory copy are no longer printed, so the rows are the section — the nav label and the
- * region name are all the framing left.
+ * the record it belongs to; the scale, the bars, the legend and the explanatory copy are no
+ * longer printed, so all that frames the rows is the section's own heading above them and the
+ * running foot below.
  *
  * The rows are not the CV's wording. Where a title here is wider than the one the
  * portfolio tile and the downloadable CV use, that is stated in the data, and the CV
@@ -61,18 +62,23 @@ export function Experience({ onOpenProject, onOpenGallery }) {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="section-pad pt-[clamp(1.9rem,3.5vw,3rem)]"
+      /* Tighter than `section-pad` because Services ends on a rule and the two read as one
+         run — but the pad now measures to a heading rather than to a row, so it steps out
+         from the 3rem the section carried while it printed nothing. */
+      className="section-pad pt-[clamp(2.6rem,4.5vw,3.75rem)]"
     >
       <Container>
-        {/* Nothing is printed here: the region still has to be named for a screen
-            reader, and the rows below are h3s, so the outline still needs an h2. */}
-        <h2 id="experience-heading" className="sr-only">
-          Experience
-        </h2>
+        {/* Headed the way the Services index above it is — same display line, the italic
+            accent on the second word, the hairline underneath — because the two sections run
+            straight into each other and their openers have to be the same object. The h2 is
+            also what names the landmark and holds the outline above the h3 rows. */}
+        <SectionHeading
+          headingId="experience-heading"
+          lead={experienceSection.titleLead}
+          accent={experienceSection.titleAccent}
+          tail={experienceSection.titleTail}
+        />
 
-        {/* No `section-flow`: that gap belongs between a heading and its content, and
-            this section prints no heading. Services also ends flush, so the rows arrive
-            as one more entry in that index rather than as a new block below it. */}
         <div>
           {/* Two across once the shell is wide enough for two readable measures side by side.
               A single column left the right half of every row empty, because each bullet line
@@ -81,7 +87,11 @@ export function Experience({ onOpenProject, onOpenGallery }) {
               so the list goes back to one entry deep. */}
           <ol className="grid gap-y-[2.5rem] min-[1180px]:grid-cols-2 min-[1180px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]">
             {dated.map((row) => (
-              <li key={row.id} className="min-w-0">
+              /* The cell is a flex container rather than a plain block so the entry inside it
+                 stretches to the cell's height by definition instead of by percentage
+                 resolution — that is what lets a row's chips sit on the cell floor and line up
+                 with the row beside them. */
+              <li key={row.id} className="flex min-w-0">
                 <Engagement row={row} onOpenProject={onOpenProject} />
               </li>
             ))}

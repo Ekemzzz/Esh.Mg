@@ -796,6 +796,33 @@ check(`${count(casesMarkup, 'data-anim')} Cases elements opt into the no-JS over
    reached the page, and every route into the evidence lands. */
 const experienceMarkup = /<section id="experience"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the Experience section renders (${experienceMarkup.length} chars)`, experienceMarkup.length > 0);
+// The nav's Work item opens here, so the section has to say so out loud — and say it the way
+// every other section does, since Services runs straight into it: display line, italic accent
+// word, hairline under it, and nothing hidden.
+check(
+  'the experience section is headed in the open',
+  experienceMarkup.includes('id="experience-heading"') && !experienceMarkup.includes('sr-only'),
+  `${experienceSection.titleLead} ${experienceSection.titleAccent}`,
+);
+check(
+  'the work experience heading is set at the scale the other section headings use',
+  experienceMarkup.includes('text-display-3 mb-[1.15rem]'),
+);
+check(
+  'the work experience heading accents its second word in the display italic',
+  experienceMarkup.includes(`<em class="text-accent">${experienceSection.titleAccent}${experienceSection.titleTail}</em>`),
+);
+expectCount(experienceMarkup, 'a hairline rules under the heading', 'hairline', 1);
+/** Only the classes of a section's h2 — its make, not its words. */
+const headingClasses = (markup, id) =>
+  /class="([^"]*)"/.exec(new RegExp(`<h2[^>]*id="${id}"[^>]*>`).exec(markup)?.[0] ?? '')?.[1] ?? '';
+check(
+  'work experience opens on the same heading make services does, not a copy of it',
+  headingClasses(experienceMarkup, 'experience-heading') ===
+    headingClasses(servicesSection, 'services-heading') &&
+    headingClasses(experienceMarkup, 'experience-heading').length > 0,
+  headingClasses(experienceMarkup, 'experience-heading'),
+);
 expectCount(experienceMarkup, 'dated engagement rows', 'data-engagement="', dated.length);
 expectCount(
   experienceMarkup,
@@ -894,6 +921,21 @@ expectCount(
   'the dated rows pair two across on a wide screen',
   'min-[1180px]:grid-cols-2',
   1,
+);
+// Paired rows share a floor. Entries are not the same length, so each one stretches to its
+// cell and pins its hand-off chips to the bottom: without that, the shorter entry of a pair
+// floats its chips several lines above its neighbour's.
+expectCount(
+  experienceMarkup,
+  'every row stretches to the height of its cell',
+  'relative flex flex-1 flex-col border-t',
+  dated.length,
+);
+expectCount(
+  experienceMarkup,
+  'every row pins its chips to the foot of the entry',
+  'mt-auto flex flex-wrap items-center gap-[0.5rem] pt-[1.5rem]',
+  dated.length,
 );
 expectCount(
   experienceMarkup,
