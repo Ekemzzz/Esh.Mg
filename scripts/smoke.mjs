@@ -43,12 +43,9 @@ import {
 } from '../src/data/cv.js';
 import {
   commissions,
-  countOfType,
   dated,
-  engagementTypes,
-  engagements,
   experienceSection,
-  rulerSlots,
+  spanOf,
 } from '../src/data/experience.js';
 import {
   contactChannels,
@@ -776,11 +773,14 @@ expectCount(casesMarkup, 'images in Cases (text and rules only)', '<img', 0);
 // measurement heading: a drop here means a reveal was lost, not just a class.
 check(`${count(casesMarkup, 'data-anim')} Cases elements opt into the no-JS override`, count(casesMarkup, 'data-anim') >= 35);
 
-/* ── The experience timeline: five fields, no invention ──────────────
-   The section prints rows and nothing else: the scale, the legend and the
-   explanatory copy were taken out, so the suite holds the remaining claims — every row
-   carries the five fields, every bar is measured from the stated years, and the record
-   still totals against the five kinds of engagement it declines to claim. */
+/* ── The experience timeline: five stated engagements, no invention ──────
+   The section prints rows and nothing else: the scale, the legend, the heading and the
+   per-row CV cross-reference were taken out, and the rows are now stated in
+   `experience.js` rather than assembled out of the portfolio record. So the suite no
+   longer asks the rows to repeat the tiles — they are written wider than the tiles on
+   purpose — and holds what still has to be true: every row stands for an engagement the
+   record holds, none claims a longer tenure than the record supports, every bullet
+   reached the page, and every route into the evidence lands. */
 const experienceMarkup = /<section id="experience"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the Experience section renders (${experienceMarkup.length} chars)`, experienceMarkup.length > 0);
 expectCount(experienceMarkup, 'dated engagement rows', 'data-engagement="', dated.length);
@@ -791,39 +791,58 @@ expectCount(
   commissions.length,
 );
 check(
-  'the timeline is the whole record, and nothing outside it',
-  engagements.length === projects.length &&
-    engagements.every((row) => projects.some((project) => project.id === row.id)),
-  `${engagements.length} rows against ${projects.length} projects`,
-);
-check(
-  'no row restates the portfolio record — name, role, period and duties are the same object',
-  dated.every((row) => {
-    const project = projects.find((entry) => entry.id === row.id);
-    return (
-      Boolean(project) &&
-      row.name === project.name &&
-      row.role === project.role &&
-      row.period === project.period &&
-      row.responsibilities === project.responsibilities &&
-      row.achievements.length === project.results.length
-    );
-  }),
-);
-check(
-  'every dated row carries all five fields the brief asks for',
+  'every row stands for engagements the portfolio record actually holds',
   dated.every(
     (row) =>
-      Boolean(row.name) &&
-      Boolean(row.role) &&
+      row.projects.length > 0 &&
+      row.files.length === row.projects.length &&
+      row.projects.every((id) => projects.some((project) => project.id === id)),
+  ),
+  dated.map((row) => `${row.id}:${row.projects.join('+')}`).join(' '),
+);
+check(
+  'no row claims a longer tenure than the record gives the same engagement',
+  dated.every((row) =>
+    row.projects.every((id) => {
+      const recorded = spanOf(projects.find((project) => project.id === id).period);
+      return Boolean(recorded) && row.span.from >= recorded.from && row.span.to <= recorded.to;
+    }),
+  ),
+  dated.map((row) => `${row.id}:${row.span.from}-${row.span.to}`).join(' '),
+);
+check(
+  'every row names the client the record holds it under',
+  dated.every((row) =>
+    row.projects.every((id) => {
+      const project = projects.find((entry) => entry.id === id);
+      return row.org.toLowerCase().includes(project.name.toLowerCase());
+    }),
+  ),
+);
+check(
+  'the dated engagement the timeline leaves out is the one the CV has no line for, and the note says so',
+  projects
+    .filter((project) => project.period && !dated.some((row) => row.projects.includes(project.id)))
+    .map((project) => project.id)
+    .join() === 'syntetika' && experienceMarkup.includes(esc('Syntetika')),
+);
+check(
+  'every dated row states a title, an organisation, a period, its channels and its work',
+  dated.every(
+    (row) =>
+      Boolean(row.title) &&
+      Boolean(row.org) &&
       Boolean(row.period) &&
-      row.responsibilities.length > 0 &&
-      row.achievements.length > 0 &&
-      row.achievements.every((item) => Boolean(item.label) && Boolean(item.num)),
-  ) &&
-    [experienceSection.labels.responsibilities, experienceSection.labels.achievements].every(
-      (field) => count(experienceMarkup, esc(field)) === dated.length,
-    ),
+      Boolean(row.platforms) &&
+      row.bullets.length > 0 &&
+      row.bullets.every((line) => line.length > 20 && experienceMarkup.includes(esc(line))),
+  ),
+);
+check(
+  'no bullet carries a leading dash, because the list marker already prints one',
+  dated.every((row) =>
+    row.bullets.every((line) => !/^[-\u2013\u2014]/.test(line) && line === line.trim()),
+  ),
 );
 check(
   'every commission states what was made, since it cannot state how long it ran',
@@ -836,83 +855,42 @@ check(
       row.deliverables.every((item) => experienceMarkup.includes(esc(item))),
   ),
 );
-// The legend is gone, so a kind now prints only in the gutter of the rows that carry it.
-// The commissions are counted separately below because no row prints their label.
-const datedTypeCounts = dated.reduce((tally, row) => {
-  tally[row.type] = (tally[row.type] ?? 0) + 1;
-  return tally;
-}, {});
+// The bars are gone, so the gutter's own words are the only measurement left on a row:
+// check they state the same years the period does, and count them correctly.
+const yearsOf = (text) => (text.match(/\d{4}/g) || []).join('-');
 check(
-  'every dated row still names its kind of engagement',
-  Object.entries(datedTypeCounts).every(
-    ([typeId, rows]) => {
-      const type = engagementTypes.find((entry) => entry.id === typeId);
-      return Boolean(type) && count(experienceMarkup, esc(type.name)) === rows;
-    },
-  ),
-  Object.entries(datedTypeCounts)
-    .map(([typeId, rows]) => `${typeId}:${rows}`)
-    .join(' '),
-);
-check(
-  'the five kinds of engagement add up to the whole record',
-  engagementTypes.length === 5 &&
-    engagementTypes.reduce((sum, type) => sum + countOfType(type.id), 0) === engagements.length,
-  engagementTypes.map((type) => `${type.id}:${countOfType(type.id)}`).join(' '),
-);
-check(
-  'nothing is claimed as employment or volunteering, and the record says so',
-  countOfType('employment') === 0 &&
-    countOfType('volunteer') === 0 &&
-    engagementTypes
-      .filter((type) => type.mark === 'absent')
-      .every((type) => type.line.toLowerCase().includes('nothing')),
-);
-check(
-  'every achievement figure is tagged for attribution, none bare',
-  dated.every((row) => row.achievements.every((item) => Boolean(item.attribution))) &&
-    dated.every((row) => row.achievements.every((item) => experienceMarkup.includes(esc(item.label)))),
-);
-check(
-  'every bar is derived from the stated years and fits the ruler',
+  'the years and the duration each row prints are the ones its period states',
   dated.every(
     (row) =>
-      row.span.start >= 1 &&
-      row.span.start + row.span.span - 1 <= rulerSlots &&
-      row.period.includes(String(row.span.from)) &&
-      row.period.includes(String(row.span.to)),
+      yearsOf(row.periodLabel) === yearsOf(row.period) &&
+      (row.span.from === row.span.to
+        ? row.durationLabel === 'Within one calendar year'
+        : row.durationLabel === `${row.span.to - row.span.from + 1} calendar years`),
   ),
+  dated.map((row) => `${row.periodLabel} / ${row.durationLabel}`).join(' · '),
 );
-// The bars are placed by an inline grid line against a track built from the data, so
-// check the placement reached the markup rather than only the numbers behind it. The
-// scale that used to carry the same track is gone, so one track per row bar layer only.
-expectCount(
-  experienceMarkup,
-  `the ${rulerSlots}-slot track is emitted twice per bar layer`,
-  'grid-template-columns:repeat(',
-  dated.length * 2,
-);
-expectCount(
-  experienceMarkup,
-  'every bar is placed against that track',
-  'grid-column:',
-  dated.length,
-);
+expectCount(experienceMarkup, 'no bar track survives the section', 'grid-template-columns:repeat(', 0);
+const caseLinks = dated.flatMap((row) => row.files.filter((file) => file.caseFile));
 check(
   'a case-file hand-off is offered only where a dossier exists, and lands on it',
-  dated.every(
-    (row) =>
-      row.caseFile ===
-      (experienceMarkup.includes(`href="#case-${row.id}"`) && html.includes(`id="case-${row.id}"`)),
+  dated.every((row) =>
+    row.files.every(
+      (file) =>
+        file.caseFile ===
+        (experienceMarkup.includes(`href="#case-${file.id}"`) && html.includes(`id="case-${file.id}"`)),
+    ),
   ) &&
-    count(experienceMarkup, esc(experienceSection.labels.caseFile)) ===
-      dated.filter((row) => row.caseFile).length,
+    count(experienceMarkup, esc(experienceSection.labels.caseFile)) === caseLinks.length,
+  caseLinks.map((file) => file.id).join(' '),
 );
+// A row that covers two communities has to answer for both: the CV section links Dinari
+// and Dexari into the timeline, so neither anchor may go missing when one row carries them.
+const coveredFiles = dated.reduce((sum, row) => sum + row.projects.length, 0);
 check(
-  'the row the CV does not carry says so instead of quoting a line that is not there',
-  dated.every((row) => (row.cvLine ? true : row.id === 'syntetika')) &&
-    experienceMarkup.includes(esc(experienceSection.labels.cvLabel)) &&
-    experienceMarkup.includes(esc(experienceSection.labels.cvAbsent)),
+  'every engagement a row covers can be opened from it, and is anchored for the CV to point at',
+  count(experienceMarkup, esc(experienceSection.labels.projectFile)) === coveredFiles &&
+    dated.every((row) => row.projects.every((id) => html.includes(`id="engagement-${id}"`))),
+  `${coveredFiles} files across ${dated.length} rows`,
 );
 expectCount(experienceMarkup, 'card panels in Experience', 'panel', 0);
 expectCount(experienceMarkup, 'images in Experience (type and rules only)', '<img', 0);
@@ -960,22 +938,28 @@ check(
 );
 // Dates are spelled with an en dash on the CV and a hyphen in the record; compare the digits.
 const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
+const cvLineOf = (row) =>
+  cvExperience.find((entry) => (entry.grouped ?? [entry]).map((item) => item.id).join() === row.projects.join());
 check(
-  'the CV and the portfolio record agree on every role and every date they both state',
-  cvExperience
-    .filter((entry) => !entry.grouped)
-    .every((entry) => {
-      const row = dated.find((item) => item.id === entry.id);
-      return Boolean(row) && row.role === entry.role && flatten(row.period) === flatten(entry.period);
-    }),
+  'the timeline and the CV cover the same engagements, one row per line the CV carries',
+  cvExperience.every((entry) => dated.some((row) => row.projects.join() === (entry.grouped ?? [entry]).map((item) => item.id).join())) &&
+    dated.every((row) => Boolean(cvLineOf(row))),
+  dated.map((row) => row.projects.join('+')).join(' | '),
+);
+// The timeline is stated in its own words now, so it no longer has to match the CV. It
+// does have to be *known* not to: these are the two rows whose dates the portfolio record
+// gives wider than the CV does, and a third one appearing means somebody drifted.
+const dateDifferences = dated
+  .filter((row) => flatten(cvLineOf(row)?.period ?? '') !== flatten(row.period))
+  .map((row) => row.id);
+check(
+  'the timeline dates match the CV’s except on the two lines the record itself widens',
+  dateDifferences.join() === 'stafi,dinari-dexari',
+  dateDifferences.join(' ') || 'no differences',
 );
 check(
-  'the timeline quotes the CV with the CV’s own words',
-  cvExperience.every((entry) => {
-    const rows = (entry.grouped ?? [entry]).map((item) => dated.find((row) => row.id === item.id));
-    return rows.every((row) => row?.cvLine?.includes(entry.role) && row?.cvLine?.includes(entry.period));
-  }) &&
-    dated.filter((row) => !row.cvLine).map((row) => row.id).join() === 'syntetika',
+  'no timeline row is titled with the CV’s own role wording',
+  dated.every((row) => cvExperience.every((entry) => !row.title.includes(entry.role))),
 );
 check(
   'the one deliberate disagreement with the CV is disclosed and linked back to both rows',

@@ -12,8 +12,8 @@ const designArchive = galleries.find((gallery) => gallery.id === commissions[0]?
 
 /**
  * A single brief rather than a role. The CV does not date these and neither does the
- * record, so they get a register instead of bars — inventing a period to make them fit
- * the ruler would be the one thing that could make the ruler lie.
+ * record, so they get a register rather than a period — inventing a date to make them
+ * read like the rows above would be the one thing that could make the list lie.
  */
 function CommissionRow({ row }) {
   return (
@@ -43,16 +43,15 @@ function CommissionRow({ row }) {
 /**
  * The experience timeline.
  *
- * The brief asks for five fields per engagement. They come out of the portfolio
- * record, which the case files and the work index already read from, so a duration
- * or an achievement cannot be stated differently in three places. Each row names the
- * kind of engagement it is and bars its own years against the shared track; the
- * scale, the legend and the section's explanatory copy are no longer printed, so the
- * rows are the section — the nav label and the region name are all the framing left.
+ * Five engagements, stated in `experience.js`, followed by the design commissions, which
+ * are read out of the portfolio record. Each row links back to the record it belongs to;
+ * the scale, the bars, the legend, the section heading and the explanatory copy are no
+ * longer printed, so the rows are the section — the nav label and the region name are all
+ * the framing left.
  *
- * Every row also prints the line the CV uses for it, which is where the two documents
- * are known to differ: the CV merges two engagements into one 2025 line and omits
- * Syntetika entirely.
+ * The rows are not the CV's wording. Where a title here is wider than the one the
+ * portfolio tile and the downloadable CV use, that is stated in the data, and the CV
+ * section below still prints the document's own lines.
  */
 export function Experience({ onOpenProject, onOpenGallery }) {
   return (
@@ -72,11 +71,7 @@ export function Experience({ onOpenProject, onOpenGallery }) {
             this section prints no heading. Services also ends flush, so the rows arrive
             as one more entry in that index rather than as a new block below it. */}
         <div>
-          <p>
-            <span className="eyebrow font-sans">{labels.datedLead}</span>
-          </p>
-
-          <ol className="mt-[1.9rem] grid gap-y-[2.5rem]">
+          <ol className="grid gap-y-[2.5rem]">
             {dated.map((row) => (
               <li key={row.id} className="min-w-0">
                 <Engagement row={row} onOpenProject={onOpenProject} />
