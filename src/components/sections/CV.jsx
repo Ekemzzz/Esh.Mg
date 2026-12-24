@@ -39,7 +39,8 @@ function Block({ title, children }) {
  * described the file and reconciled the page with the record; that aside is gone, and a second
  * track kept for it would have left the document narrower than the rest of the page with nothing
  * in the space. What the aside carried that the rest of the section still says is the file's own
- * facts — format, length, size and date — which the row under the button prints.
+ * facts — format, length, size and date — which the row under the button prints. The length is
+ * pluralised there because the document is now two pages; a hard-coded "page" would read as "2 page".
  */
 export function CV() {
   return (
@@ -60,8 +61,8 @@ export function CV() {
             <Download size={15} aria-hidden="true" />
           </Button>
           <p className="label-caps break-words text-muted">
-            {cvFile.format} · {cvFile.pages} page · {(cvFile.bytes / 1024).toFixed(0)} kB ·{' '}
-            {cvFile.updated}
+            {cvFile.format} · {cvFile.pages} {cvFile.pages === 1 ? 'page' : 'pages'} ·{' '}
+            {(cvFile.bytes / 1024).toFixed(0)} kB · {cvFile.updated}
           </p>
         </div>
 

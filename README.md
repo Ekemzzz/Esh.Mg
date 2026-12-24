@@ -44,8 +44,10 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
-  saves instead of opening in a tab, and is set out in its own section. The section is the current
-  version of the document; the file is its earlier one-page printing.
+  saves instead of opening in a tab, and is set out in its own section. The file is the document as it
+  stands — two pages, the same copy the section prints, line for line — and the suite decodes it to
+  keep them from drifting apart again. `.gitattributes` marks it binary so a checkout on a machine with
+  `core.autocrlf=true` cannot rewrite its line endings and break it.
 - **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
 
 ## Sections
@@ -60,7 +62,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| CV | The résumé on the page as it reads today, full width under the download: header, summary, sixteen core skills, five experience entries at the length the Experience timeline prints them, then platforms. One row of file facts (PDF · 1 page · 65 kB · 17 October 2026) sits under the button; the aside that used to describe the file beside the sheet and reconcile the page with the record is deleted |
+| CV | The résumé on the page as it reads today, full width under the download, headed *The CV, on this page*: header, summary, sixteen core skills, five experience entries at the length the Experience timeline prints them, then platforms. One row of file facts (PDF · 2 pages · 6 kB · 24 December 2026) sits under the button; the aside that used to describe the file beside the sheet and reconcile the page with the record is deleted, and the download is the same document in the same words |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the five sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
@@ -232,6 +234,7 @@ section's `overflow: hidden`.
 
 ```
 .
+├── .gitattributes                 # served binaries stay byte-exact — a PDF is not a text file
 ├── index.html                     # Shell: meta, OG, canonical, preloads, inline favicon
 ├── vite.config.js                 # React + Tailwind plugins, `@` -> src/
 ├── scripts/
@@ -311,7 +314,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 620 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 633 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -367,22 +370,30 @@ sentence under the heading stay off the page, and that the pair is a pair — no
 no wider ramp, both attributions pinned to the foot of their column, the LAOS quote left of the
 Chaindustry one. The CV
 section is checked against the file on disk: the same byte count, an intact
-`%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename.
-Its five experience rows are checked against the Experience timeline rather than against the document,
-in role, years, channels and every sentence, because the section prints this site's fuller wording
-instead of the PDF's two lines per engagement; the line under the heading is what says so, and the two
-checks that used to hold the sections apart are gone. The three titles that belonged to the CV alone are
+`%PDF-1.4` header and `%%EOF` trailer, the page count it states, both links carrying the same `download`
+filename — and then the file is decoded and read back. Its content streams come off ASCII85 outside
+Flate, the strings the two pages show are collected in order (which is also what makes the text
+selectable, so a file that decodes to nothing fails here rather than passing a byte count), and every
+line the sheet prints has to be among them — the header, the summary, all sixteen skills, every
+organisation, title, period, channel list and duty, the six platforms — while the copy the sheet gave
+up has to be absent from it. That is the check this site owed: the button once offered an older printing
+of the résumé while the section moved on, and nothing could tell. The five experience rows are held to
+the Experience timeline as well, in role, years, channels and every sentence, so the section, the
+record and the download are one text. The two titles that belonged to the CV alone are
 pinned absent, and the merged Dinari and Dexari line still has to carry its label and both timeline
 anchors — nothing on the page now mentions that Syntetika is missing from the CV. The summary and the
-sixteen skill lines are held to the page by the same derived check, the document's own opening sentence
-and its bracketed platform list are pinned absent, and every skill line and every duty has to arrive as
+sixteen skill lines are held to the page by the same derived check, the earlier printing's own opening sentence
+and its bracketed platform list are pinned absent, the headline is pinned to the sheet rather than to a
+page count the file no longer has, and every skill line and every duty has to arrive as
 its own ruled row. The four contact lines are counted in that same sweep, and the country the fifth one
 used to give is pinned absent page-wide. The aside beside the sheet is pinned absent as well — heading,
 definition rows, reconciliation note and the column that held them — its data keys deleted with it, and
-the row of file facts under the download button pinned to keep printing. The `Platforms:` row is pinned
+the row of file facts under the download button pinned to keep printing, in the plural the document now
+needs. The `Platforms:` row is pinned
 to the six names the sheet carries, TikTok in and GitHub out so it matches the tiles above it, and the
-document's `Language:` line is pinned off the page with the heading retitled for what is left. The
-website row the document prints is pinned off the sheet too, label and export deleted with it.
+`Language:` line is pinned off the page with the block retitled for what is left. The
+website row is pinned off the sheet too, label and export deleted with it, and off the download with
+them.
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
 everything a visitor has to actually read carries an AA-passing tone and is distinguished
 typographically instead.

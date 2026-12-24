@@ -1,39 +1,37 @@
 /**
  * The CV.
  *
- * What is transcribed from `public/cv/eshiet-ekemini-cv.pdf` — the file the hero's download button
- * offers — is down to the header's four lines. The sheet's `Platforms:` row is the document's list with
- * one name swapped (it prints GitHub where the page prints TikTok) and without its `Language:` line,
- * and the website row the document prints is not printed here at all. The summary, the sixteen skill
- * lines and the five experience rows are the résumé as it reads today, kept in `cvSummary`, `cvSkills`
- * and `cvExperience`; the experience rows are word for word what the Experience timeline prints, and
- * `smoke.mjs` holds them to that rather than to the document.
+ * `public/cv/eshiet-ekemini-cv.pdf` — the file both download buttons offer — is the résumé as it
+ * stands: two A4 pages, ReportLab, selectable text, dated with `cvFile.updated`. Nothing is typed out
+ * from it by hand: `smoke.mjs` decodes the file's content streams and requires every string in this
+ * module to be inside it, and the copy this site has given up to be absent from it. The page and the
+ * download are held to the same text, which is the pair that used to drift.
  *
- * So the section is not a reproduction of the downloadable file: the page is ahead of it, and the
- * one line that says so is `cvSection.sub`. The file's own facts — format, length, size and date —
- * are printed under the download button.
- *
- * The PDF is a text-based one page (ReportLab), not a scan, so it parses in an applicant tracking
- * system — something the section used to say out loud beside the sheet and no longer does.
+ * So this module is the copy to edit, and a line changed here has to be re-exported into the file —
+ * otherwise the suite fails, as it does if the file is swapped without the data. A stale download is no
+ * longer a silent state. The file's own facts — format, length, size and date — are printed under the
+ * download button, and `bytes`, `pages` and the header are asserted against the file on disk, so
+ * replacing the PDF means updating them. `.gitattributes` keeps the file byte-exact through a checkout.
  */
 
 import { cvUrl } from './links.js';
 
-/** The file as it sits in `public/cv/`. `bytes` is asserted against disk by smoke. */
+/** The file as it sits in `public/cv/`. `bytes` and `pages` are asserted against disk by smoke. */
 export const cvFile = {
   url: cvUrl,
   filename: 'Eshiet-Ekemini-CV.pdf',
   label: 'Download the CV',
   format: 'PDF',
-  pages: 1,
-  bytes: 66431,
-  updated: '17 October 2026',
+  pages: 2,
+  bytes: 6574,
+  updated: '24 December 2026',
 };
 
 /**
- * The header block, as printed, less the line that gave the country and said the work is remote.
- * Nothing else on the page names a country or offers remote working: the About facts keep
- * `Location: Africa` and `Timezone: GMT+1 / Flexible hours`, and the download still prints the line.
+ * The header block as the document prints it. The country and the remote-work claim are gone from both
+ * the page and the file — the decode in `smoke.mjs` is what proves the file's side of that; nothing on
+ * the site names a country or offers remote working, and the About facts keep `Location: Africa` and
+ * `Timezone: GMT+1 / Flexible hours`.
  */
 export const cvHeader = {
   name: 'Eshiet Ekemini',
@@ -46,11 +44,11 @@ export const cvHeader = {
   ],
 };
 
-/* The summary as it reads now. The platforms the earlier one named (Facebook, Instagram, Telegram,
-   Discord) are not lost: the `Platforms:` line below still lists them, along with X, TikTok and the
-   rest. No terminal full stop, which is how the copy arrived. */
+/* The summary as the document has it. The platforms the earlier one named (Facebook, Instagram,
+   Telegram, Discord) are still listed, in the `Platforms:` row at the foot of the sheet. The terminal
+   full stop is in the file, so it is in the page copy too. */
 export const cvSummary =
-  'Social Media and Digital Growth Specialist with experience managing social media platforms, building online communities, developing brand communication strategies and executing digital campaigns across education, technology, SaaS and Web3 industries. Skilled in social media strategy, content creation, campaign coordination, community management, audience engagement and growth initiatives. Experienced in developing content calendars, producing multimedia content, coordinating partnerships, supporting audience acquisition and monitoring performance metrics to improve engagement and digital visibility. Proficient in managing communities across the different social media platforms';
+  'Social Media and Digital Growth Specialist with experience managing social media platforms, building online communities, developing brand communication strategies and executing digital campaigns across education, technology, SaaS and Web3 industries. Skilled in social media strategy, content creation, campaign coordination, community management, audience engagement and growth initiatives. Experienced in developing content calendars, producing multimedia content, coordinating partnerships, supporting audience acquisition and monitoring performance metrics to improve engagement and digital visibility. Proficient in managing communities across the different social media platforms.';
 
 /** CORE SKILLS — sixteen lines, the current list rather than the document's seven. The old first
  *  line named the platforms in brackets; that list lives in `cvPlatforms` and still prints. */
@@ -156,23 +154,25 @@ export const cvExperience = [
   },
 ];
 
-/** PLATFORMS — the last row of the sheet. The list is the document's with TikTok swapped into GitHub's
- *  place, which is also what the platform tiles above carry; the PDF still reads GitHub, and only the
- *  footer still links it. The document's `Language: English` line is no longer printed here — About's
- *  fact ledger still gives `Languages: English` — and its website row went with the deleted
- *  `cvWebsite`, so the address now reaches a visitor only through the PDF and the browser's own URL. */
+/** PLATFORMS — the last row of the sheet, and the file's last line. The six names are the ones the
+ *  platform tiles carry, GitHub included no longer: the document lists TikTok in its place, and
+ *  LinkedIn is the tile this row leaves out. The document prints no `Language:` line and no website
+ *  line either, so `English` reaches the page only through About's fact ledger and the address only
+ *  through the browser's own URL. */
 export const cvPlatforms = ['Facebook', 'Instagram', 'X', 'Telegram', 'Discord', 'TikTok'];
 
 /** Copy for the section. */
 export const cvSection = {
   titleLead: 'The CV, on',
-  titleAccent: 'one page',
+  /* Used to read `one page`, which the download no longer supports: the document is two pages, and
+     the row under the button says so. "this page" keeps the claim about where the résumé is being
+     read — set out here rather than only inside a file — and leaves the length to the facts row. */
+  titleAccent: 'this page',
   titleTail: '.',
-  /* Says what the section is without claiming it is the file: the sheet below is the résumé at its
-     current length, the download is the same document as it was printed in October. Nothing carries
-     the detail under it any more — the aside that used to reconcile the two is deleted — so this line
-     is the only place the sheet states what it is. */
-  sub: 'The résumé as it reads today, set out here so you can read it before you download it. The one-page PDF behind the button is an earlier printing of the same document.',
+  /* Says what the sheet is. It used to have to warn that the file behind the button was an older
+     printing of the same résumé; the download is current now, so the line only has to say the two are
+     the same document rather than promise a transcription. */
+  sub: 'The résumé as it reads today, set out here so you can read it before you download it. The PDF behind the button is the same document, in the same words.',
   labels: {
     summary: 'Professional summary',
     skills: 'Core skills',

@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 import { createServer } from 'vite';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -102,6 +103,13 @@ const esc = (text) => text.replace(/&/g, '&amp;');
  * carries an apostrophe — the client testimonials, which must match word for word.
  */
 const escText = (text) => esc(text).replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+
+/**
+ * Whitespace and the dash variants removed, so copy can be compared where it is set differently:
+ * year ranges written with an en dash or a hyphen, and PDF text, which is emitted one line at a
+ * time and breaks a sentence wherever the column ends.
+ */
+const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
 
 /** Stand-in handler for every component rendered outside the app tree. */
 const noop = () => {};
@@ -1136,7 +1144,7 @@ check(
     cvBytes?.toString('latin1').trimEnd().endsWith('%%EOF'),
 );
 check(
-  `it is the ${cvFile.pages} page the page states`,
+  `it is the ${cvFile.pages} ${cvFile.pages === 1 ? 'page' : 'pages'} the page states`,
   (cvBytes?.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === cvFile.pages,
 );
 check(
@@ -1158,18 +1166,173 @@ check(
     ),
 );
 check('the section introduces the sheet it prints', cvMarkup.includes(esc(cvSection.sub)));
-/* The summary and the skill list were rewritten to the current version of the document, so the
-   file's own wording now belongs to nothing on the page. Pinned as absences across the whole
-   document: both strings live only inside the PDF now, so either one printing means the sheet has
-   gone back to transcribing the file without its disclosure being brought along. */
+/* The headline used to promise `one page`, which was true of the download until it was replaced with
+   the current document — two pages, as the row under the button states. So the heading is pinned to
+   what the sheet actually is (it is set out on this page; the file's length belongs to the facts row),
+   and the retired claim is pinned absent page-wide, since nothing else on the site has any use for it. */
+check(
+  'the CV is headed for the sheet it prints',
+  cvMarkup.includes(esc(cvSection.titleLead)) &&
+    cvMarkup.includes(`<em class="text-accent">${cvSection.titleAccent}</em>${cvSection.titleTail}`),
+  `${cvSection.titleLead} ${cvSection.titleAccent}${cvSection.titleTail}`,
+);
+expectCount(html, 'the length claim the download gave up', 'one page', 0);
+
+/* ── The download, read back ─────────────────────────────────────────────────
+   The PDF is supplied by hand, and that is precisely the state that let it drift once before: the
+   page copy moved, the file behind the button stayed where it was, and nothing on the site could
+   tell. So the file is decoded here and read against `src/data/cv.js` — every string the sheet
+   prints has to be inside it, and the copy the sheet gave up has to be absent from it. A stale
+   download is now a failing assertion rather than something a visitor discovers. ReportLab writes
+   its content streams ASCII85 outside Flate, so both layers come off before the text operators can
+   be read; the strings inside them are also what makes the text selectable, so a file that decodes
+   to nothing fails the first check below rather than passing one that only counts bytes. */
+
+/* WinAnsi, the encoding the base-14 fonts use: the bytes above ASCII that carry typographic marks. */
+const WINANSI = {
+  0x80: '\u20ac', 0x82: '\u201a', 0x83: '\u0192', 0x84: '\u201e', 0x85: '\u2026', 0x86: '\u2020',
+  0x87: '\u2021', 0x88: '\u02c6', 0x89: '\u2030', 0x8a: '\u0160', 0x8b: '\u2039', 0x8c: '\u0152',
+  0x8e: '\u017d', 0x91: '\u2018', 0x92: '\u2019', 0x93: '\u201c', 0x94: '\u201d', 0x95: '\u2022',
+  0x96: '\u2013', 0x97: '\u2014', 0x98: '\u02dc', 0x99: '\u2122', 0x9a: '\u0161', 0x9b: '\u203a',
+  0x9c: '\u0153', 0x9e: '\u017e', 0x9f: '\u0178',
+};
+const winAnsi = (buf) =>
+  [...buf]
+    .map((code) => (code >= 0x80 && code <= 0x9f ? WINANSI[code] ?? '' : String.fromCharCode(code)))
+    .join('');
+
+/**
+ * ASCII85 as ReportLab writes it: `z` is the only shortcut, and every other character — `u` and `Z`
+ * included, both of which look like control characters and are not — is data. A short final group is
+ * padded with `u` up to five characters before its 32-bit value is taken, and only the first n-1 bytes
+ * of that value are real. Dropping the pad characters instead of padding corrupts the deflate trailer
+ * that follows, and inflate then reports Z_DATA_ERROR on a stream that is otherwise valid.
+ */
+const a85Decode = (text) => {
+  const chars = text.replace(/\s/g, '').replace(/~>[\s\S]*$/, '');
+  const out = [];
+  let quad = 0;
+  let n = 0;
+  for (let i = 0; i < chars.length; i += 1) {
+    const c = chars.charCodeAt(i);
+    if (c === 122) {
+      out.push(0, 0, 0, 0);
+      continue;
+    }
+    if (c < 33 || c > 117) continue;
+    quad = quad * 85 + (c - 33);
+    n += 1;
+    if (n === 5) {
+      out.push((quad >>> 24) & 255, (quad >>> 16) & 255, (quad >>> 8) & 255, quad & 255);
+      quad = 0;
+      n = 0;
+    }
+  }
+  if (n > 1) {
+    const real = n;
+    while (n < 5) {
+      quad = quad * 85 + 84;
+      n += 1;
+    }
+    for (let i = 0; i < real - 1; i += 1) out.push((quad >>> (24 - 8 * i)) & 255);
+  }
+  return Buffer.from(out);
+};
+
+/** A content stream as drawn operators, or null: raw bytes and ASCII85 each tried uncompressed,
+ *  zlib-wrapped and raw, so another producer's filter stack still decodes. `) Tj` is the test that a
+ *  candidate really is page content rather than a font or an image that happened to inflate. */
+const pdfContent = (chunk) => {
+  for (const candidate of [chunk, a85Decode(chunk.toString('latin1'))]) {
+    const asText = candidate.toString('latin1');
+    for (const unzip of [zlib.inflateSync, zlib.inflateRawSync]) {
+      let out;
+      try {
+        out = unzip(candidate);
+      } catch {
+        continue;
+      }
+      if (/\)\s*Tj/.test(out.toString('latin1'))) return out;
+    }
+    if (/^[ -~\n\r\t]+$/.test(asText) && /\)\s*Tj/.test(asText)) return candidate;
+  }
+  return null;
+};
+
+/** Every string a page shows, in stream order — reading order for this document. */
+const pdfStrings = (buffer) => {
+  const raw = buffer.toString('latin1');
+  const found = [];
+  const streamRe = /stream\r?\n/g;
+  let m;
+  while ((m = streamRe.exec(raw))) {
+    const start = m.index + m[0].length;
+    const end = raw.indexOf('endstream', start);
+    if (end < 0) break;
+    const content = pdfContent(buffer.subarray(start, end));
+    if (content) {
+      const lit = /\((?:\\.|[^\\()])*\)/g;
+      let t;
+      while ((t = lit.exec(content.toString('latin1')))) {
+        const body = t[0]
+          .slice(1, -1)
+          .replace(/\\([()\\])/g, '$1')
+          .replace(/\\(\d{1,3})/g, (_, octal) => String.fromCharCode(parseInt(octal, 8)));
+        found.push(winAnsi(Buffer.from(body, 'latin1')));
+      }
+    }
+    /* Advance the whole way past `endstream`, which contains `stream`: landing on its `s` re-matches
+       the keyword and the next page's content is never found. */
+    streamRe.lastIndex = end + 'endstream'.length;
+  }
+  return found;
+};
+
+const cvPdfLines = cvBytes ? pdfStrings(cvBytes) : [];
+const cvPdfText = cvPdfLines.join('\n');
+check(
+  `the download carries selectable text (${cvPdfLines.length} strings, ${cvPdfText.length} chars)`,
+  cvPdfLines.length > 50 && cvPdfText.length > 3000,
+);
+const cvPdfNeedles = [
+  cvHeader.name,
+  cvHeader.title,
+  ...cvHeader.contact,
+  cvSummary,
+  ...cvSkills,
+  ...cvExperience.flatMap((entry) => [entry.org, entry.platforms, entry.role, entry.period, ...entry.points]),
+  ...cvPlatforms,
+];
+const cvPdfMissing = cvPdfNeedles.filter((needle) => !cvPdfText.includes(needle) && !flatten(cvPdfText).includes(flatten(needle)));
+check(
+  `the download says every line the sheet prints (${cvPdfNeedles.length} strings)`,
+  cvPdfMissing.length === 0,
+  cvPdfMissing.map((needle) => needle.slice(0, 48)).join(' | ') || 'all present',
+);
+/* And the reverse: the rows taken off the sheet are gone from the file too, so the two cannot be
+   quietly holding different versions of the résumé again. `platforms.` counts once — the summary ends
+   with a full stop in the document, which is why the page copy carries one now. */
+expectCount(cvPdfText, 'the old employer missing from the download', 'Syntetika', 0);
+expectCount(cvPdfText, 'the country missing from the download', 'Nigeria', 0);
+expectCount(cvPdfText, 'the retired language row in the download', 'Language', 0);
+expectCount(cvPdfText, 'the retired platform in the download', 'GitHub', 0);
+expectCount(cvPdfText, 'the retired website in the download', 'moderator-website', 0);
+expectCount(cvPdfText, 'the retired second job title in the download', 'Community Moderator', 0);
+expectCount(cvPdfText, 'the retired experience heading in the download', 'Early Community Roles', 0);
+expectCount(cvPdfText, 'the summary’s closing full stop', 'platforms.', 1);
+/* The summary and the skill list were rewritten to the current version of the document, so the two
+   strings below belong to nothing anywhere: not on the page, and — the decode above is what proves it
+   — no longer in the download either. Pinned across the whole document, because either one printing
+   would mean the sheet had gone back to transcribing an older printing of the file. */
 expectCount(html, 'the summary the PDF opens with', 'Social media and community professional', 0);
 expectCount(html, 'the platforms that used to sit inside the first skill line', 'Discord etc.', 0);
 // The contact row is the page's only place that could name a country or offer remote working; the
 // +234 number stays, so a reader can still place it, and About keeps the continent and the timezone.
 expectCount(html, 'the CV line that gave the country and remote working', 'Nigeria', 0);
 /* The language row is off the sheet and GitHub is out of the platform list, so the six names the CV
-   row prints are now a subset of the seven tiles above it. The PDF still prints GitHub and its
-   `Language:` line; About keeps `Languages: English`, and the footer is the only GitHub route left. */
+   row prints are now a subset of the seven tiles above it. Neither prints in the download either — the
+   file the button offers has the same list — while About keeps `Languages: English` and the footer is
+   the only GitHub route left on the site. */
 expectCount(cvMarkup, 'the retired language row', 'Language', 0);
 expectCount(cvMarkup, 'the language the retired row carried', 'English', 0);
 expectCount(cvMarkup, 'the platform the list gave up', 'GitHub', 0);
@@ -1179,9 +1342,10 @@ check(
   cvSection.labels.platforms === 'Platforms',
 );
 /* The website row was the sheet's last transcribed line after the header. The address is still the
-   domain this page is served from (site.js, canonical, og:url, sitemap), still prints inside the PDF,
-   and still sits unread in links.js as `socials.website` — it is just no longer copy on the page. The
-   heading is matched as an only-child string because a core skill line carries the same word. */
+   domain this page is served from (site.js, canonical, og:url, sitemap) and still sits unread in
+   links.js as `socials.website` — it is just no longer copy, on the page or in the download (see the
+   absence pinned by the decode above). The heading is matched as an only-child string because a core
+   skill line carries the same word. */
 expectCount(cvMarkup, 'the retired website block', '>Website<', 0);
 expectCount(cvMarkup, 'the address the retired block printed', 'moderator-website', 0);
 check(
@@ -1195,8 +1359,7 @@ expectCount(
   'tick-item',
   cvSkills.length + cvExperience.reduce((sum, entry) => sum + entry.points.length, 0),
 );
-// Years can be written with an en dash or a hyphen; compare the digits.
-const flatten = (text) => text.replace(/[\s\u2012\u2013\u2014-]/g, '');
+// Years can be written with an en dash or a hyphen; `flatten` (with the text helpers) compares the digits.
 const cvLineOf = (row) =>
   cvExperience.find((entry) => (entry.grouped ?? [entry]).map((item) => item.id).join() === row.projects.join());
 check(
@@ -1223,7 +1386,7 @@ const cvMismatches = cvExperience.flatMap((entry) => {
   return drift;
 });
 check(
-  'the CV prints the timeline word for word, which is what its note now claims',
+  'the CV prints the timeline word for word, as the sheet’s copy states',
   cvMismatches.length === 0,
   cvMismatches.join(' | ') || 'no differences',
 );
@@ -1244,12 +1407,21 @@ expectCount(cvMarkup, 'the retired reconciliation note', 'word for word', 0);
 expectCount(cvMarkup, 'definition rows in the CV section', '<dt', 0);
 expectCount(cvMarkup, 'the retired second column', '17rem', 0);
 expectCount(cvMarkup, 'the file facts row under the download', 'label-caps break-words text-muted', 1);
+/* Derived from the data and the bytes on disk above, so the row cannot outlive the file it describes:
+   a document that grows past one page has to say `2 pages`, not the `2 page` a hard-coded noun would
+   print. */
+check(
+  `the file facts row reads "${cvFile.format} · ${cvFile.pages} ${cvFile.pages === 1 ? 'page' : 'pages'} · ${(cvFile.bytes / 1024).toFixed(0)} kB · ${cvFile.updated}"`,
+  cvMarkup.includes(
+    `${cvFile.format} · ${cvFile.pages} ${cvFile.pages === 1 ? 'page' : 'pages'} · ${(cvFile.bytes / 1024).toFixed(0)} kB · ${cvFile.updated}`,
+  ),
+);
 check(
   'the aside copy left the data with the block, so no field sits unread',
   cvSection.details === undefined && cvSection.note === undefined && cvSection.labels.details === undefined,
 );
-/* Three titles belonged to the CV alone, and now belong to no copy on the page: they survive only
-   inside the downloadable file, beside the shorter lines they were written for. */
+/* Two retired titles belonged to the CV alone, and now belong to no copy anywhere: the download was
+   replaced with the current document, which carries the timeline's wording rather than these. */
 expectCount(html, 'the CV’s retired title for Chaindustry', esc('Community & Social Manager'), 0);
 expectCount(html, 'the CV’s retired title for LAOS Network', 'Community Moderator', 0);
 expectCount(cvMarkup, 'card panels in the CV section', 'panel', 0);

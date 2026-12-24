@@ -1,0 +1,17 @@
+# Nothing served byte-for-byte may go through line-ending conversion.
+#
+# `core.autocrlf=true` on this machine, and git reads `public/cv/eshiet-ekemini-cv.pdf` as text: the
+# file is ASCII85-encoded, so it holds no NUL bytes for the binary heuristic to find. Checking it out
+# would turn its 123 lone LF bytes into CRLF, growing it to 6,697 bytes and moving every offset the
+# xref table records — a corrupted CV, and a failing `bytes`/`pages` assertion in scripts/smoke.mjs
+# besides. The images and the icon are already detected as binary; they are named so the detection is
+# stated rather than relied on.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
