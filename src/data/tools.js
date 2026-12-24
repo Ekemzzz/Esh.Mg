@@ -1,24 +1,25 @@
 /**
  * Tools & platforms.
  *
- * Two tiers, because the two questions a visitor asks are different. First: which
- * platforms do you actually work in — answered by the tiles, each of which is named on
- * the CV's `Platforms:` line, in a project record, or in the platform list and service
- * copy the About and Services sections carry. TikTok is the tile with no CV or record
- * mention (the About bars and two service lines name it); GitHub is the platform the CV's
- * own line names that is no longer a tile here, only a footer link. Second: what do you
- * make things *with* — answered by the ledger below.
+ * The page carries one tier: the platforms worked in, as tiles. Each tile is named on the
+ * CV's `Platforms:` line, in a project record, or in the platform list and service copy the
+ * About and Services sections carry. TikTok is the tile with no CV or record mention (the
+ * About bars and two service lines name it); GitHub is the platform the CV's own line names
+ * that is no longer a tile here, only a footer link.
  *
- * Each ledger row carries an `evidence` key stating where the claim comes from:
+ * The second tier — what the work is made with — is unmounted. `toolGroups` is no longer
+ * rendered anywhere; it stays as the account of which of those claims the site could
+ * evidence, so the list can be restored or audited rather than re-invented. Each row
+ * carries an `evidence` key stating where its claim came from:
  *
  *   cv      it is printed in public/cv/eshiet-ekemini-cv.pdf
  *   record  a project record or case file on this site names it
  *   repo    a file in this repository is the proof (vercel.json, .vscode/)
- *   stated  named when this section was commissioned, not yet documented anywhere
- *           on the page
+ *   stated  named when this section was commissioned, documented nowhere
  *
- * The `stated` rows are the only ones with no artefact behind them. Removing one is a
- * single-line deletion here and the ledger stays correct — nothing else reads it.
+ * The `stated` rows are the only ones with no artefact behind them. Deleting a row is a
+ * single line here; only `smoke.mjs` reads the set, to keep the legend and the rows on the
+ * same tiers.
  */
 
 /** The seven platforms. `brand` resolves to a glyph in ui/BrandIcon.jsx. */
@@ -33,9 +34,9 @@ export const tools = [
 ];
 
 /**
- * What each evidence mark asserts. Only the tiers a ledger row actually uses are
- * listed — `smoke.mjs` holds the legend and the rows to the same set, so a tier can
- * never be explained on the page without anything claiming it.
+ * What each evidence mark asserts. Only the tiers a ledger row actually uses are listed —
+ * `smoke.mjs` holds the legend and the rows to the same set, so a tier can never be defined
+ * without something claiming it.
  */
 export const evidenceLegend = [
   { id: 'record', name: 'In the record', line: 'Named by a project record or a case file on this page.' },
@@ -43,7 +44,8 @@ export const evidenceLegend = [
   { id: 'stated', name: 'Stated only', line: 'Named for this section, not yet evidenced anywhere on the page.' },
 ];
 
-/** The ledger. Group order follows the work: make it, run it, measure it, ship it. */
+/** The instrument ledger, unmounted from the page. Group order follows the work: make it,
+ *  run it, measure it, ship it. */
 export const toolGroups = [
   {
     id: 'design',
@@ -127,9 +129,11 @@ export const toolGroups = [
 export const toolNames = [...tools.map((tool) => tool.name), ...toolGroups.flatMap((group) => group.items.map((item) => item.name))];
 
 export const toolsLedger = {
-  /* The tiles' evidence rule — every platform named on the CV's `Platforms:` line or in a
-     portfolio record — is stated in this file's header, for whoever edits it, not on the page. */
+  /* The only one of the three the page prints. The tiles' backing is stated in this file's
+     header, for whoever edits them, rather than claimed to a visitor. */
   platformsLead: 'The social media platforms I use to manage online communities, create and distribute content, engage audiences, monitor performance, and implement digital growth strategies.',
+  /* Unmounted with the ledger, so bringing that tier back is a rendering job, not a writing
+     one. Nothing reads these two; `smoke.mjs` pins that neither reaches the page. */
   instrumentsLead: 'What the work is actually made with.',
   evidenceLead: 'How each line is accounted for:',
 };

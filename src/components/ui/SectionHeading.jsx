@@ -4,7 +4,7 @@ import Enter from './Enter';
 /**
  * Section header used by every section on the page: `lead <em>accent</em> tail`, the
  * optional lede, and the divider rule. Sections whose content opens straight after the rule
- * — About, Services, Experience, the numbers band, the tools ledger — pass no `sub`.
+ * — About, Services, Experience, the numbers band, the platform tiles — pass no `sub`.
  *
  * Typography is the design system's, not the section's: the headline is the
  * display serif at `text-display-3` (size, leading and optical tracking all come

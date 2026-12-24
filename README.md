@@ -41,7 +41,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
 - **Skills marquee**, a numbered services index, an experience timeline of five stated
   engagements each opening its project file, the creative archive, impact numbers,
-  a provenance-marked tools ledger and client testimonials keyed to the engagements they describe.
+  seven platform tiles, and client testimonials keyed to the engagements they describe.
 - **Custom cursor, spotlight and film grain**, smooth in-page navigation, a scroll-spy underline that travels between links, and one staggered reveal system for every section — still under `prefers-reduced-motion`.
 - **Download CV** — the résumé is served as a static PDF, carries a `download` attribute so it
   saves instead of opening in a tab, and is reproduced as text in its own section.
@@ -57,7 +57,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Experience | Where the nav's **Work** item lands, headed *Work Experience* over a hairline — the same heading treatment the Services index above it uses. Five engagements stated in their own words — organisation with its years on the same line, title, channels and the work — set two across on a wide screen, each with a route into its project file |
 | Content | The archive itself: the three "view all" triggers over all 105 files, each opening a modal that mounts only when it is asked for. The six captioned plates that used to head the section are retired — their files are still gallery items, and their captions still print in the spreads that file them |
 | Numbers | Six animated impact statistics |
-| Tools | Two tiers: seven platform tiles with inlined brand glyphs, then a ruled ledger of the instruments grouped by what they are for, every row tagged with how its claim can be checked (in the record · in the repository · stated only) |
+| Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Three client quotes, verbatim, set editorially — the longest leading on its own line at the display ramp, each attributed to the person and the engagement it describes |
 | CV | The résumé printed on the page — header, summary, seven core skills, five experience entries, platforms and website — beside the download and the facts of the file (PDF, one page, 65 kB, selectable text) |
 | Contact | Two columns: the four direct channels as ruled rows that print the address itself, what happens next as a numbered sequence, and the brief form beside them — five fields, inline errors, a composed draft rather than a claimed "sent" |
@@ -310,7 +310,7 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 582 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 587 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
@@ -356,17 +356,20 @@ lines the record itself widens, the one dated engagement it leaves out must be t
 line for, every bullet must reach the page without the dash its list marker already prints, the years
 on the organisation line must be the ones the stated period holds, no row may count how long it ran,
 the list must stay paired two across, and a case-study
-hand-off is only offered where a dossier exists and must land on it. Every tool ledger row must carry an evidence tier
-that the legend defines, and the legend may not explain a tier nothing claims — so a platform can be
-added but cannot be quietly asserted. The three testimonials are compared against the data word for
+hand-off is only offered where a dossier exists and must land on it. The instrument ledger is
+unmounted, so the suite pins its absence — no group title, no row and neither of its two headings
+may print in the section — and holds the retained rows to their own record instead: every one must
+carry an evidence tier the legend defines, and the legend may not define a tier nothing claims. A
+platform can be added to the tiles but cannot be quietly asserted. The three testimonials are
+compared against the data word for
 word, and the CV section is checked against the file on disk: the same byte count, an intact
 `%PDF-1.4` header and `%%EOF` trailer, one page, both links carrying the same `download` filename,
 and every role and date agreeing with the portfolio record except the differences the CV section's
 own note states out loud (it merges Dinari and Dexari into a single 2025 line, and does not list
 Syntetika).
 Lastly, no component may set copy in `--color-faint`: at 3.6:1 it belongs to placeholder text, and
-everything a visitor has to actually read — including the Tools ledger's *Stated only* tier — carries
-an AA-passing tone and is distinguished typographically instead.
+everything a visitor has to actually read carries an AA-passing tone and is distinguished
+typographically instead.
 The Hire Me section is checked against the brief word for word — the headline, the sentence under it,
 the five field labels in the order given, and all four disciplines present in the service select under
 their real names. Because there is no server to interrogate, the form's rules are tested as the

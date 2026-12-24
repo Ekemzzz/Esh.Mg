@@ -1198,35 +1198,47 @@ check(
   count(cvMarkup, 'data-anim') >= 2,
 );
 
-/* ── Tools: the ledger says how each claim can be checked ───────────────── */
+/* ── Tools: one tier on the page, the ledger kept in the data ────────────── */
 const toolsMarkup = /<section id="tools"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 check(`the Tools section renders (${toolsMarkup.length} chars)`, toolsMarkup.length > 0);
 const ledgerItems = toolGroups.flatMap((group) => group.items);
+/* The instrument tier is unmounted: what the work is made with, and the legend that said how each
+   line could be checked, no longer render. The rows stay in tools.js as the account of which of
+   those claims the site can evidence, so the pins below prove the block stayed off the page instead
+   of quietly returning, and the two checks after them read the data those pins cannot see. */
+expectCount(toolsMarkup, 'group headings inside the tools section', '<h3', 0);
+expectCount(toolsMarkup, 'evidence legend rows inside the tools section', '<dt', 0);
 check(
-  'every tool on the page prints with what it is used for',
-  toolGroups.every(
-    (group) =>
-      toolsMarkup.includes(esc(group.name)) &&
-      group.items.every((item) => toolsMarkup.includes(esc(item.name)) && toolsMarkup.includes(esc(item.note))),
-  ),
+  'no ledger group title prints in the section',
+  toolGroups.every((group) => !toolsMarkup.includes(esc(group.name))),
+  toolGroups.filter((group) => toolsMarkup.includes(esc(group.name))).map((group) => group.name).join(' | '),
+);
+check(
+  'no ledger row prints in the section either',
+  ledgerItems.every((item) => !toolsMarkup.includes(esc(item.name))),
+  ledgerItems.filter((item) => toolsMarkup.includes(esc(item.name))).map((item) => item.name).join(' | '),
+);
+check(
+  'the “what the work is made with” heading no longer prints',
+  !toolsMarkup.includes(esc(toolsLedger.instrumentsLead)),
+);
+check(
+  'the “how each line is accounted for” line no longer prints',
+  !toolsMarkup.includes(esc(toolsLedger.evidenceLead)),
 );
 check(
   'the platform tiles are all in the ledger’s name set, so nothing is listed twice under two spellings',
   tools.every((tool) => toolNames.includes(tool.name)) && ledgerItems.every((item) => toolNames.includes(item.name)),
 );
 check(
-  'the evidence legend and the ledger rows cover exactly the same tiers',
+  'the kept ledger still covers exactly the tiers its legend defines',
   evidenceLegend.every((tier) => ledgerItems.some((item) => item.evidence === tier.id)) &&
-    ledgerItems.every((item) => evidenceLegend.some((tier) => tier.id === item.evidence)) &&
-    evidenceLegend.every(
-      (tier) => count(toolsMarkup, esc(tier.name)) === ledgerItems.filter((i) => i.evidence === tier.id).length + 1,
-    ),
-  evidenceLegend.map((tier) => `${tier.id}:${count(toolsMarkup, esc(tier.name)) - 1}`).join(' '),
+    ledgerItems.every((item) => evidenceLegend.some((tier) => tier.id === item.evidence)),
 );
 check(
-  'the unproven rows are marked, and the mark is defined',
+  'the kept ledger still separates the evidenced rows from the merely stated ones',
   ledgerItems.filter((item) => item.evidence === 'stated').length > 0 &&
-    toolsMarkup.includes(esc(evidenceLegend.find((tier) => tier.id === 'stated').line)),
+    ledgerItems.filter((item) => item.evidence !== 'stated').length > 0,
 );
 expectCount(toolsMarkup, 'card panels outside the platform tiles', 'panel', tools.length);
 // Every tile's `brand` has to resolve to an inlined glyph: BrandIcon returns null rather than a
@@ -1241,9 +1253,9 @@ check(
   tools.some((tool) => tool.name === 'TikTok' && tool.brand === 'tiktok') &&
     !tools.some((tool) => tool.name === 'GitHub'),
 );
-// The section's lede was deleted, so the heading answers on its rule alone. The promise that
-// sentence made — every row stating how it can be checked — is kept by the legend inside the
-// section, which is what the checks above count.
+// The section's lede was deleted, so the heading answers on its rule alone. What the retired ledger
+// promised — every row stating how it can be checked — is kept in the data file now, which is what
+// the tier check above, the only one still reading `evidenceLegend`, is actually testing.
 expectCount(toolsMarkup, 'lede paragraphs under the Tools heading', 'lede measure', 0);
 // The platform lead was rewritten: it says what the platforms are used for now, and no longer
 // promises that every tile is documented. That rule is still true — it just lives in the header of
