@@ -19,10 +19,13 @@ import { serviceGroups } from './services.js';
  * client, and nothing is stored or sent by this page.
  */
 
+/** The escape hatch: the one answer with no row in the Services index. */
+export const otherServiceValue = 'other';
+
 /** The four disciplines, plus the escape hatch the Services index promises. */
 export const serviceOptions = [
   ...serviceGroups.map((group) => ({ value: group.id, label: group.title })),
-  { value: 'other', label: 'Something else' },
+  { value: otherServiceValue, label: 'Something else' },
 ];
 
 export const serviceLabels = new Map(serviceOptions.map((option) => [option.value, option.label]));
@@ -71,7 +74,7 @@ export const formFields = [
     placeholder: 'you@company.com',
     inputMode: 'email',
     errors: {
-      required: 'An email address is needed — it is the only way to reply.',
+      required: 'Please enter your email.',
       format: 'That address is not complete yet. It should read name@example.com.',
     },
   },
@@ -83,7 +86,6 @@ export const formFields = [
     required: true,
     autoComplete: 'organization',
     placeholder: 'Project, brand or team',
-    help: 'If it is your own project and there is no company yet, write the project name.',
     errors: { required: 'Please name the company, brand or project.' },
   },
   {
@@ -93,7 +95,7 @@ export const formFields = [
     span: 'half',
     required: true,
     placeholder: 'Choose a discipline',
-    help: 'The four disciplines this page is organised around. Not sure which? Choose Something else and describe it below.',
+    help: 'The four disciplines this page is organised around. Not sure which? Choose Something else and say what you need.',
     errors: {
       required: 'Please choose the closest discipline.',
       unknown: 'Choose one of the options in the list.',
@@ -117,7 +119,17 @@ export const formFields = [
   },
 ];
 
-export const initialValues = Object.fromEntries(formFields.map((field) => [field.name, '']));
+/**
+ * The starting answers.
+ *
+ * `serviceNote` is not a sixth field: it is the box the `Something else` option opens, so it
+ * travels with the answers, is never validated and is never counted among the five. See
+ * `otherServiceValue` and `form.otherNote`.
+ */
+export const initialValues = {
+  ...Object.fromEntries(formFields.map((field) => [field.name, ''])),
+  serviceNote: '',
+};
 
 export const contactSection = {
   /* The brief's headline, verbatim. SectionHeading sets `accent` in the display italic,
@@ -136,9 +148,17 @@ export const contactSection = {
 
   form: {
     heading: 'Start a brief',
-    /** The promise the transport can actually keep. */
-    intro: 'Five fields. It opens your mail app with the message already written.',
-    requiredLegend: 'All five are needed — the last one is the one I answer.',
+    /* `intro` ("Five fields. It opens your mail app…") and `requiredLegend` ("All five are needed —
+       the last one is the one I answer.") were deleted on instruction, keys and all. What the
+       sentence still says lives on the button ("Write the brief"), in the draft the form shows
+       after it, and in the `required` attribute on every control. */
+
+    /* The box the escape hatch opens. Copy lives here with the rest of the form's words. */
+    otherNote: {
+      label: 'What you need',
+      placeholder: 'Say it in your own words — a launch campaign, a deck, an account to run.',
+    },
+
     submit: 'Write the brief',
     sending: 'Opening your mail app…',
 

@@ -54,7 +54,7 @@ import {
   whatsappHref,
 } from '../src/data/links.js';
 import { about, contentSection, footer, hero, navCv, navItems, navLinks, pageSections, site, skills, testimonialsSection } from '../src/data/site.js';
-import { contactSection, formFields, initialValues, hireFacts, serviceOptions } from '../src/data/contact.js';
+import { contactSection, formFields, initialValues, hireFacts, otherServiceValue, serviceOptions } from '../src/data/contact.js';
 import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
 import {
@@ -1686,8 +1686,35 @@ check(
   serviceOptions.filter((option) => !contactMarkup.includes(`>${esc(option.label)}</option>`)).map((o) => o.label).join(', '),
 );
 check(
-  'the form states what pressing the button does',
-  contactMarkup.includes(escText(contactSection.form.intro)),
+  'the button, not a sentence under the heading, says what pressing it does',
+  contactMarkup.includes(`${escText(contactSection.form.submit)}</button>`),
+  contactSection.form.submit,
+);
+/* Three lines of form copy were deleted on instruction. Each is pinned by fragment — the data no longer
+   holds the sentence, so nothing derived can prove it stayed off the page — and the keys go with them. */
+const RETIRED_FORM_KEYS = ['intro', 'requiredLegend'];
+expectCount(contactMarkup, 'the retired line under the form heading', 'It opens your mail app', 0);
+expectCount(contactMarkup, 'the retired line counting the fields', 'All five are needed', 0);
+expectCount(contactMarkup, 'the retired hint under the company field', 'there is no company yet', 0);
+expectCount(contactMarkup, 'the retired email instruction', 'it is the only way to reply', 0);
+/* The guidance under the select used to send an unsure visitor "below" — to the description, two fields
+   down. The hatch now opens its own box, so that direction is a lie; the line is pinned to the wording
+   that replaced it rather than left to be re-read off the data. */
+expectCount(contactMarkup, 'the retired pointer away from the select', 'describe it below', 0);
+check(
+  'the select still points an unsure visitor at the hatch',
+  formFields[3].help.includes('Something else') && formFields[3].help.includes('say what you need'),
+  formFields[3].help,
+);
+check(
+  'the missing-address line is the wording that replaced it',
+  formFields[1].errors.required === 'Please enter your email.',
+  formFields[1].errors.required,
+);
+check(
+  'the deleted form lines left no export behind',
+  RETIRED_FORM_KEYS.every((key) => !(key in contactSection.form)),
+  `still exported: ${RETIRED_FORM_KEYS.filter((key) => key in contactSection.form).join(', ')}`,
 );
 check(
   'the form never claims a message was sent',
@@ -1696,6 +1723,61 @@ check(
 check(
   'the form still offers a way through without script',
   contactMarkup.includes('<noscript>') && contactMarkup.includes(`href="mailto:${email}"`),
+);
+
+/* ── The box `Something else` opens ───────────────────────────────────────────────────────────────
+   The page renders it closed: the hatch has not been chosen, so the section must carry neither the
+   label nor a sixth control. The box itself is therefore rendered from the component the form uses,
+   with an answer already typed — an assertion about the control, not about a copy of it. */
+const { ServiceNote } = await server.ssrLoadModule('/src/components/sections/ContactForm.jsx');
+const NOTE_TEXT = 'a launch campaign and the assets for it';
+const noteMarkup = renderToStaticMarkup(
+  React.createElement(ServiceNote, { controlId: 'brief-service-note', value: NOTE_TEXT, onChange: () => {} }),
+);
+check(`the hatch box renders (${noteMarkup.length} chars)`, noteMarkup.length > 0);
+check('the box is closed until the hatch is chosen', !contactMarkup.includes(escText(contactSection.form.otherNote.label)));
+check(
+  'it is a labelled text control, not a bare input',
+  noteMarkup.includes('type="text"') &&
+    noteMarkup.includes('for="brief-service-note"') &&
+    noteMarkup.includes('id="brief-service-note"'),
+  noteMarkup,
+);
+check('it carries what the visitor typed', noteMarkup.includes(`value="${NOTE_TEXT}"`), noteMarkup);
+check(
+  'its own words come from the form copy, not from the component',
+  noteMarkup.includes(escText(contactSection.form.otherNote.label)) &&
+    noteMarkup.includes(escText(contactSection.form.otherNote.placeholder)),
+);
+check(
+  'the note is an answer, not a sixth field',
+  initialValues.serviceNote === '' && !formFields.some((field) => field.name === 'serviceNote'),
+  `initial: ${JSON.stringify(initialValues.serviceNote)} · fields: ${formFields.map((f) => f.name).join(', ')}`,
+);
+/* Whether the box opens is decided in the component, and an unmounted render is closed either way — so
+   markup cannot prove the gate. The condition is read from the file that writes it instead: one render
+   site, gated on the hatch value alone, so no other option in the list can summon a sixth control. */
+const formSrc = readFileSync(path.join(root, 'src', 'components', 'sections', 'ContactForm.jsx'), 'utf8');
+const noteSites = formSrc.match(/<ServiceNote/g) ?? [];
+expectCount(formSrc, 'places the form renders the hatch box', '<ServiceNote', 1);
+check(
+  'and that one place opens on the hatch value alone',
+  /values\.service === otherServiceValue\s*\?\s*\(\s*<ServiceNote[\s\S]*?\) : null/.test(formSrc),
+  `render sites: ${noteSites.length}`,
+);
+check(
+  'the box is not a required control anywhere',
+  !noteMarkup.includes('required') && !formSrc.includes('<ServiceNote required'),
+  noteMarkup,
+);
+/* Where the box sits in its cell. Rendered from a closed form it cannot be seen at all, so the order in
+   the file is what can be proved — and it is the order the browser will paint. */
+const helpAt = formSrc.indexOf('<p id={helpId}');
+const noteAt = formSrc.indexOf('<ServiceNote');
+check(
+  'the box opens under the select\'s own guidance, not between it and the list',
+  helpAt !== -1 && noteAt !== -1 && helpAt < noteAt,
+  `help: ${helpAt} · note: ${noteAt}`,
 );
 
 /* The rules themselves — the component renders them, so they must hold on their own. */
@@ -1754,6 +1836,34 @@ check(
   'the four short answers travel as a signature block',
   ['Name:', 'Email:', 'Company or brand:', 'Service required:'].every((line) => draft.body.includes(line)),
 );
+
+/* What the hatch does to the composed brief. `COMPLETE` is the base because the point is the
+   difference between the two answers, not the wording of either. */
+const HATCH = { ...COMPLETE, service: otherServiceValue, serviceNote: NOTE_TEXT };
+const hatchDraft = draftFor(HATCH);
+check(
+  'the hatch answer travels with the words typed under it',
+  hatchDraft.body.includes(`Service required: Something else — ${NOTE_TEXT}`),
+  hatchDraft.body,
+);
+check('and the subject still falls back to the general enquiry', hatchDraft.subject === 'Project enquiry — Brand', hatchDraft.subject);
+check(
+  'a hatch with nothing typed under it sends no dangling dash',
+  draftFor({ ...HATCH, serviceNote: '' }).body.includes('Service required: Something else\r\n'),
+  draftFor({ ...HATCH, serviceNote: '' }).body,
+);
+check('spaces are not a note either', draftFor({ ...HATCH, serviceNote: '   ' }).body.includes('Service required: Something else\r\n'));
+check(
+  'a note left under a real discipline is dropped rather than sent as a contradiction',
+  draftFor({ ...COMPLETE, serviceNote: NOTE_TEXT }).body === draft.body,
+);
+check(
+  'the note is never required — the hatch may be answered by the brief alone',
+  validateAll({ ...COMPLETE, service: otherServiceValue, serviceNote: '' }).ok,
+  JSON.stringify(validateAll({ ...COMPLETE, service: otherServiceValue, serviceNote: '' }).errors),
+);
+check('and choosing it is still an answer the list supports', !validateAll({ ...COMPLETE, service: otherServiceValue }).errors.service);
+
 const draftHref = mailtoFor(COMPLETE);
 check(
   'the mailto carries the subject and the whole body',
