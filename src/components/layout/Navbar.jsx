@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { navLinks as DEFAULT_LINKS, site } from '../../data/site';
+import { navItems as DEFAULT_LINKS, site } from '../../data/site';
 import { useDesktopNav } from '../../hooks/useMediaQuery';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { DUR, EASE } from '../../utils/motion';
@@ -28,6 +28,10 @@ const LINK = {
  * Fixed header with the off-canvas mobile panel and its click-away backdrop.
  * Open state lives in App so the Escape key can prioritise nav → lightbox →
  * gallery exactly like the legacy handler did.
+ *
+ * The list it carries is the five sections plus the CV download (`navItems`), which is the one item
+ * that leaves the page rather than moving within it — hence its own `download` attribute below, and
+ * its empty `spy`, which is why it never takes the travelling line.
  *
  * `overHero` lifts the whole bar out of view while the first screen is up: the
  * hero carries its own three-element rail, and two navs on one screen is noise.
@@ -79,12 +83,14 @@ export function Navbar({ links = DEFAULT_LINKS, activeId, open, onOpen, onClose,
             {links.map((link) => {
               // An item stays lit for every section it covers, not just the one it is named
               // after: scrolling from the experience timeline into the portfolio leaves the
-              // line on Work rather than dropping it.
+              // line on Work rather than dropping it. The download item carries an empty list,
+              // so it is never the lit one.
               const active = (link.spy ?? [link.id]).includes(activeId);
               return (
                 <motion.li key={link.id} variants={stagger ? LINK : undefined}>
                   <a
                     href={link.href}
+                    download={link.download}
                     onClick={handleLinkClick}
                     aria-current={active ? 'true' : undefined}
                     className={`nav-link${active ? ' is-active' : ''}`}
