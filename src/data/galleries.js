@@ -1625,10 +1625,10 @@ export const contentCards = [
 export const profile = {
   "webp": "/media/profile/profile-photo.webp",
   "jpg": "/media/profile/profile-photo.jpg",
-  "width": 1024,
-  "height": 1365,
-  "naturalWidth": 1500,
-  "naturalHeight": 2000,
+  "width": 1023,
+  "height": 1537,
+  "naturalWidth": 1023,
+  "naturalHeight": 1537,
   "alt": "Eshiet Ekemini"
 };
 
