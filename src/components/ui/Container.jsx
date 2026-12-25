@@ -2,7 +2,7 @@
  * The content column. A section owns its own rhythm (`section-pad`); this only
  * centres and caps the measure, so page width stays one decision in tokens.css.
  *
- * `width`: `shell` (1200px, every content section) · `wide` (1280px, the hero) ·
+ * `width`: `shell` (1200px, every content section and the hero) · `wide` (1280px) ·
  * `mid` (960px, the tool strip).
  */
 const WIDTH = {

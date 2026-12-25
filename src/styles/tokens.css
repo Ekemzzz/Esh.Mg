@@ -30,6 +30,12 @@
   --scrim-hero-bottom: color-mix(in srgb, var(--color-espresso) 86%, transparent);
   --scrim-hero-side: color-mix(in srgb, var(--color-cocoa) 88%, transparent);
   --scrim-hero-side-mid: color-mix(in srgb, var(--color-cocoa) 46%, transparent);
+  /* The same two scrims re-weighted for a frame where the copy cannot keep to the
+     photograph's dark left third: on a phone — or a phone on its side — the type
+     column is the whole width, so the horizontal veil needs a floor at the far edge
+     and the vertical one a foot to stand the words on. */
+  --scrim-hero-side-narrow: color-mix(in srgb, var(--color-cocoa) 34%, transparent);
+  --scrim-hero-foot: color-mix(in srgb, var(--color-espresso) 62%, transparent);
   --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent); 
   --color-line-strong: color-mix(in srgb, var(--color-ink) 20%, transparent); 
   --color-line-hover: color-mix(in srgb, var(--color-ink) 36%, transparent); 
@@ -46,10 +52,13 @@
 
   /* Editorial headlines. Each size carries its own leading and optical
      tracking, so `text-display-2` alone is enough to set a headline.
-     `text-hero` sits between display-1 and display-2 and is reserved for the
-     first screen. Its ceiling is set by the longest headline line
-     ("Drive Digital Growth.", ~9.15em) inside the hero's 46rem column. */
-  --text-hero: clamp(2.05rem, 5.4vw, 4.9rem);
+     `text-hero` belongs to the first screen alone. It sits between display-2 and
+     display-3 — louder than a section heading, smaller than `display-2` — and its
+     ceiling is set by the widest headline line ("Platforms, Create Content,",
+     ~11.03em once its -0.022em tracking is taken off) inside the 50rem column the
+     headline owns: 11.03 × 66.4px = 733px of the 800px allowed, so no line breaks
+     where it was not written to and the type stops short of the portrait's face. */
+  --text-hero: clamp(1.9rem, 4.7vw, 4.15rem);
   --text-hero--line-height: 1.02;
   --text-hero--letter-spacing: -0.022em;
   --text-hero--font-weight: 400;
@@ -172,7 +181,11 @@
      in Framer Motion as [0.22, 1, 0.36, 1]. */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-marquee: marquee-scroll 34s linear infinite;
+  /* The strip slides -50% of its own length per loop, so these seconds are a speed
+     setting rather than a taste: eighteen labels (~4.4kpx per pass) need 53s to travel
+     at the pace eleven needed 34s for. Quicker than that and the tonal band in
+     motion.css starts reading as a ticker. */
+  --animate-marquee: marquee-scroll 53s linear infinite;
 }
 
 @custom-variant reduce (@media (prefers-reduced-motion: reduce));

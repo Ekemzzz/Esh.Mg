@@ -20,7 +20,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 
 ## Features
 
-- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the header's six items as a rail — the five section routes plus **Download CV** — a four-line serif headline sized to its widest line, two actions and the count-up figures on the bottom edge.
+- **Full-viewport hero** built around the portrait: one editorial photograph, graded and scrimmed in CSS, with the wordmark and the header's six items as a rail — the five section routes plus **Download CV** — a serif headline sized to its widest line (four lines on a wide frame), two actions and the count-up figures on the bottom edge.
 - **Portfolio records** — eleven projects filed under nine disciplines (Social Media
   Management, Social Media Campaigns, Content Creation, UGC Content, Video Editing, AI Content
   Creation, Community Management, Brand Management, Growth Strategy). The filterable index that used
@@ -54,7 +54,16 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   `src/data/cv.js` still holds the sheet and the suite still decodes the file against it, so a stale
   download stays a failing assertion. `.gitattributes` marks it binary so a checkout on a machine with
   `core.autocrlf=true` cannot rewrite its line endings and break it.
-- **Responsive** from small phones to wide desktop, with safe-area insets for notched screens.
+- **Responsive** from a 320px phone to a 3840px wall, with safe-area insets for notched screens. Measured in a rendered
+  frame rather than asserted: `document.scrollWidth` equals the viewport at 320 · 360 · 375 · 390 · 414 · 430 · 480 ·
+  560 · 620 · 768 · 834 · 1024 · 1280 · 1440 · 1920 · 2560 · 3840, and no element sticks past the frame unclipped at
+  any of them. Three things below the tablet are decided rather than left to fall out: the rail's six labels break to
+  two lines under ~560px inside a box capped to the rail (`min-width: 0` + `max-width: 100%`), the two crossing scrims
+  are re-weighted under 768px because the type column stops being a third of the photograph and becomes all of it —
+  the lede's weakest line goes from 1.96:1 against the lit shirt to 6.29:1 — and a phone turned sideways re-anchors
+  the hero type to the frame's *height* (`landscape-short`), which is what keeps both actions above the fold of an
+  844×390 screen. A 667×375 frame is the one the hero cannot fully fit: the rail labels need a second line there, so
+  the action row ends ~23px under the fold and a small scroll brings it in.
 
 ## Sections
 
@@ -330,13 +339,16 @@ because `predev`/`prebuild` recreate it. To add or rename a file, drop it in
 npm run build && npm run smoke && npm run serve:check
 ```
 
-`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 695 assertions:
+`smoke.mjs` renders `App.jsx` with `renderToStaticMarkup` and checks 702 assertions:
 section landmarks, the per-section component counts, gallery manifest totals
 (54/46/5 = 105, 111 lightbox items), `alt` coverage, lazy/eager image split, every
 external link, ARIA id wiring, heading order, absolute Open Graph URLs, and the
 presence of each design token and breakpoint in the compiled CSS — including the
 palette, the role aliases, WCAG contrast ratios recomputed from the built tokens, the
-type ramps, the shipped woff2 subsets and every compiled `@utility`.
+type ramps, the shipped woff2 subsets and every compiled `@utility`. The first screen's small-frame decisions are
+pinned as rules rather than as pixels: the rail's `min-width: 0` / `max-width: 100%` caps, the re-weighted scrim pair
+with both new tokens reaching the compiled stylesheet, and the sideways `--text-hero` / `--measure-hero` overrides
+alongside the two `landscape-short` utilities the hero section relies on.
 
 The animation system is asserted as a system rather than reviewed as a style: exactly one
 bezier and no duration literals anywhere in `src/`, one reveal API with the retired

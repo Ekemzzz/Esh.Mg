@@ -33,10 +33,15 @@
   <link rel="preload" as="image" href="/media/profile/profile-photo.webp" fetchpriority="high" />
 
   <!-- Paint the shell before the bundle boots so there is no flash of wrong colour.
-     These are the first two tokens in src/styles/tokens.css — keep them in step. -->
+     The document is ivory (--color-ivory), but the first screen is now a full-bleed
+     dark portrait, so the top viewport-height is painted with --color-ink and
+     everything below it stays ivory. Both values are tokens; keep them in step. -->
   <style>
     html {
-      background: #f4f0e9;
+      background-color: #f4f0e9;
+      background-image: linear-gradient(#292725, #292725);
+      background-repeat: no-repeat;
+      background-size: 100% 100vh;
       color: #292725;
     }
   </style>

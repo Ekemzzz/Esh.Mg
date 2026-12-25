@@ -37,9 +37,11 @@ const HEADLINE = {
  * The first screen is the portrait, not a layout that contains a portrait.
  *
  * One full-viewport photograph, graded and scrimmed in motion.css, with the
- * wordmark and the five routes above it and the figures below it. Type is set in the
- * serif, in ivory, and overlaps the photograph's quiet left third — the face
- * stays uncovered because the horizontal scrim dies out before the centre.
+ * wordmark and the six routes the header carries above it and the figures below it. Type is set in the
+ * serif, in ivory, and on a wide frame overlaps the photograph's quiet left third — the face stays
+ * uncovered because the horizontal scrim dies out before the centre. Below 768px the column is the
+ * whole frame, so motion.css re-weights those two scrims rather than let the copy compete with the
+ * lit shirt (see the note there).
  *
  * Colour comes from `data-surface="dark"` alone: the roles flip for the whole
  * subtree, so nothing in here names a swatch. Motion is Framer-driven, and
@@ -126,12 +128,14 @@ export function Hero() {
         </motion.div>
       </Container>
 
-      {/* 2 — headline, intro, the two actions. One group, three movements. */}
+      {/* 2 — headline, intro, the two actions. One group, three movements. On a frame
+          sideways and under 540px tall the column rides just above the bottom edge, which is
+          what `landscape-short:pt-[1.1rem]` buys back after `min-h-0` stops forcing 100svh. */}
       <Container
         as={motion.div}
         width="shell"
         style={{ y: copyY }}
-        className="relative z-[3] flex items-start pt-[clamp(1.75rem,11vh,7.5rem)] max-[767px]:items-end max-[767px]:pt-[clamp(1.5rem,7vh,3rem)]"
+        className="relative z-[3] flex items-start pt-[clamp(1.75rem,11vh,7.5rem)] max-[767px]:items-end max-[767px]:pt-[clamp(1.5rem,7vh,3rem)] landscape-short:pt-[1.1rem]"
       >
         <motion.div variants={STORY} initial="hidden" animate="shown" className="min-w-0">
           {/* 50rem is the measure `--text-hero` is sized against: the widest line of

@@ -188,6 +188,61 @@
   background-size: 200px;
 }
 
+/* ── The same frame, held sideways or narrow ──────────────────────────────
+   Two things change below the tablet. The type column stops being a third of the frame
+   and becomes all of it, so the crossing scrims — tuned so the portrait's lit shirt
+   stays readable *around* the words on a wide frame — now sit behind the words
+   themselves. Measured along the glyph lines of the rendered plate, with the type hidden
+   and ivory scored against what shows through: at 390px the lede's weakest line came to
+   3.3:1 averaged and 1.96:1 against the brightest 5% of the shirt, and the headline's
+   last line to 2.6:1. Re-weighting the same two gradients — rather than multiplying a
+   third layer over the photograph — lifts those to 6.29:1 and 4.88:1: the horizontal one
+   keeps its 88% cocoa at the left edge and only dies to a 34% floor at the right, and the
+   vertical one stops thinning a quarter of the way down and carries a 62% espresso foot
+   past two-thirds, so the copy stands on veil instead of on the shirt.
+
+   The same block carries a phone turned sideways, where nothing about the width is narrow
+   but the frame is only ~390px tall: `--text-hero` is a viewport-width clamp, so 844px of
+   width buys 40px of headline in 390px of height and the two actions fall off the screen.
+   Re-anchored to the height, the headline is 4 lines of ~26px and the action row ends 42px
+   above the fold of an 844×390 frame — the figures, being the third grid row, still ask for
+   the first flick of scroll — and `landscape-short:min-h-0` on the section lets the frame
+   stop at its content (460px) instead of forcing 100svh and hiding everything below it. */
+@media (max-width: 767px), (orientation: landscape) and (max-height: 540px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        to right,
+        var(--scrim-hero-side) 0%,
+        var(--scrim-hero-side-mid) 46%,
+        var(--scrim-hero-side-narrow) 100%
+      ),
+      linear-gradient(
+        to bottom,
+        var(--scrim-hero-top) 0%,
+        var(--scrim-hero-mid) 26%,
+        var(--scrim-hero-foot) 66%,
+        var(--scrim-hero-bottom) 100%
+      );
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hero-shell {
+    --text-hero: clamp(1.45rem, 6.6vh, 2.3rem);
+    /* 44ch is the prose measure the lede is capped to on a portrait frame. Sideways the
+       column is only ~590-750px wide and the frame ~380px tall, so the sentence breaks
+       three times and pushes the two actions under the fold. Loosened to 62ch — and never
+       wider than the column itself, which is what `min()` is for — it sets twice on an
+       844×390 frame and the row ends 42px above the fold. A 667×375 frame cannot be saved
+       the same way: the six rail labels need ~700px, so they take a second line there and
+       the row still ends ~23px below it. Everything above the actions is on screen, and one
+       small scroll brings the buttons in; shrinking the nav to buy those pixels would put
+       the tap targets under 44px, which is the worse trade. */
+    --measure-hero: min(62ch, 100%);
+  }
+}
+
 /* ── Marquee: a tonal band, not a neon ticker ──────────────────────────── */
 .marquee-strip {
   overflow: hidden;

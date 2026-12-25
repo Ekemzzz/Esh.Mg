@@ -2663,6 +2663,7 @@ if (existsSync(dist)) {
     motion: readSrc('styles/motion.css'),
     chrome: readSrc('styles/chrome.css'),
     utilities: readSrc('styles/utilities.css'),
+    tokens: readSrc('styles/tokens.css'),
   };
   const bodies = srcFiles.map((file) => [file, readFileSync(file, 'utf8')]);
   const namedBy = (test) => bodies.filter(test).map(([file]) => path.basename(file));
@@ -2839,7 +2840,7 @@ if (existsSync(dist)) {
       /\.cursor-ring\[data-on-dark='true'\]\[data-hovered='true'\]/.test(styleSrc.motion) &&
       css.includes('.cursor-dot[data-on-dark'),
   );
-  // Five nowrap labels are wider than a phone, and only unlayered CSS can restep them.
+  // Six nowrap labels are wider than a phone, and only unlayered CSS can restep them.
   check(
     'the rail wraps rather than clipping on a phone',
     /\.hero-rail\s*\{[^}]*flex-wrap:\s*wrap/.test(styleSrc.chrome) &&
@@ -2851,6 +2852,69 @@ if (existsSync(dist)) {
   const pressed = count(styleSrc.utilities, '&:active');
   check(`three controls answer a press in CSS (${pressed})`, pressed === 3);
   check('the real actions answer a tap in Framer', buttonSrc.includes('{...PRESS}'));
+
+  /* ── The first screen on a phone and on a wall ─────────────────────
+     Nothing here is a layout claim: the widths themselves were read out of a rendered
+     frame (document.scrollW equals the viewport from 320px to 3840px, and no element
+     sticks past the frame unclipped). What these pins hold is the three decisions that
+     made the copy readable and the fold reachable, since each one is a rule a later
+     repaint could quietly undo. */
+  check(
+    'the rail group is capped to its own box, so labels break instead of running off',
+    /\.hero-rail-links\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%/.test(styleSrc.chrome) &&
+      /\.hero-rail-links\{[^}]*min-width:0;max-width:100%/.test(css),
+  );
+  /* The narrow re-weight is two gradients, the same two — a third layer painted across the
+     whole frame is the version of this that would flatten the photograph. The blocks are read
+     out from their media header rather than matched blind, because the first `.hero-scrim` in
+     the file is the wide-frame pair this one replaces. */
+  const blockAfter = (src, header, selector) => {
+    const at = src.indexOf(header);
+    const sel = at < 0 ? -1 : src.indexOf(selector, at);
+    const open = sel < 0 ? -1 : src.indexOf('{', sel);
+    if (open < 0) return '';
+    let depth = 0;
+    for (let i = open; i < src.length; i += 1) {
+      if (src[i] === '{') depth += 1;
+      else if (src[i] === '}' && (depth -= 1) === 0) return src.slice(open + 1, i);
+    }
+    return '';
+  };
+  const narrowScrim = blockAfter(styleSrc.motion, '@media (max-width: 767px),', '.hero-scrim');
+  check(
+    `the crossing scrims are re-weighted below the tablet, not multiplied (${count(narrowScrim, 'linear-gradient')} gradient(s))`,
+    count(narrowScrim, 'linear-gradient') === 2 &&
+      narrowScrim.includes('var(--scrim-hero-side-narrow) 100%') &&
+      narrowScrim.includes('var(--scrim-hero-foot) 66%'),
+  );
+  /* Both stops come from tokens, and `@theme` is free to prune a token nobody uses — so the
+     compiled stylesheet has to carry them, or the media block would resolve to nothing. */
+  ['scrim-hero-side-narrow', 'scrim-hero-foot'].forEach((name) =>
+    check(
+      `token --${name} is declared and survives the compile`,
+      styleSrc.tokens.includes(`--${name}:`) && css.includes(`--${name}:`),
+    ),
+  );
+  check(
+    'the re-weighted scrim reaches the browser',
+    /\.hero-scrim\{background:linear-gradient\(to right, var\(--scrim-hero-side\) 0%, var\(--scrim-hero-side-mid\) 46%, var\(--scrim-hero-side-narrow\) 100%\)/.test(css),
+  );
+  // Sideways the frame is ~390px tall and the width no longer says anything about the type.
+  const landShell = blockAfter(styleSrc.motion, '@media (orientation: landscape) and (max-height: 540px)', '.hero-shell');
+  check(
+    'a sideways phone re-anchors the hero type to its height',
+    /--text-hero:\s*clamp\(1\.45rem, ?6\.6vh, ?2\.3rem\)/.test(landShell) &&
+      /--measure-hero:\s*min\(62ch, ?100%\)/.test(landShell) &&
+      heroSrc.includes('landscape-short:min-h-0') &&
+      heroSrc.includes('landscape-short:pt-[1.1rem]'),
+  );
+  check(
+    'and both tokens survive the compile',
+    css.includes('.hero-shell{--text-hero:clamp(1.45rem, 6.6vh, 2.3rem);--measure-hero:min(62ch, 100%)}') &&
+      css.includes('.landscape-short\\:min-h-0{min-height:0}') &&
+      css.includes('.landscape-short\\:pt-\\[1\\.1rem\\]{padding-top:1.1rem}'),
+    `min-h-0:${css.includes('.landscape-short\\:min-h-0{min-height:0}')} pt:${css.includes('.landscape-short\\:pt-\\[1\\.1rem\\]{padding-top:1.1rem}')}`,
+  );
 
   // Tailwind v4 writes `max-[Npx]` as `not all and (min-width:Npx)`, so the widths are
   // matched against every @media condition instead of a single spelling. The 1280 stage

@@ -60,11 +60,17 @@
 
 /* The routes travel as one element (see Hero.jsx). Wrapping is the small-screen answer:
    on a narrow phone the row drops under the wordmark, and the links break into two lines
-   of their own rather than being cut by the section's `overflow: hidden`. */
+   of their own rather than being cut by the section's `overflow: hidden`. The pair of caps
+   is what makes that answer unconditional: `min-width: 0` releases the automatic minimum a
+   flex item carries, and `max-width: 100%` is the rail's own box, so the group can never be
+   wider than the frame whatever the labels measure in — a fallback font, a zoomed page or a
+   longer word breaks onto the next line instead of running past the photograph. */
 .hero-rail-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   column-gap: clamp(0.9rem, 2.4vw, 2.4rem);
   row-gap: 0.55rem;
 }
@@ -102,9 +108,12 @@
   width: 100%;
 }
 
-/* Five tracked labels are wider than a small phone. `--tracking-label` — 0.16em, the step
-   every other label on the page uses — keeps the row to one line down to roughly 360px,
-   and the row wraps below that. Declared after `.hero-rail-link` itself, which is what
+/* Six nowrap labels — the five routes and the filled résumé chip — need roughly 500px of row, so the group
+   breaks to two lines below ~560px and returns to one above it (measured: 36px tall at 560px, 67px at 520px
+   and narrower). `--tracking-label` — 0.16em, the step every other label on the page uses — is taken below
+   480px because it holds the widest line ~8px further inside the frame at 320px, where a fallback font or a
+   longer word would otherwise run at the edge; it does not decide the row count, since the group measures
+   67px tall at 320px with the step and without it. Declared after `.hero-rail-link` itself, which is what
    makes it win: both are single-class selectors in the same unlayered file. */
 @media (max-width: 480px) {
   .hero-rail-link {
