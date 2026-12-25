@@ -16,9 +16,9 @@ const EXAMPLES_LABEL = 'Done for';
  * a strong hairline above each group, a light one between roles.
  *
  * The rail carries no plate. The numeral and the title are set on the display ramp
- * instead, so the statement of what a discipline means outranks the list of what it
- * involves — and the group opens on a voice rather than a thumbnail of the work,
- * which the Content section two screens later already shows at full size.
+ * instead, so the group opens on type rather than a thumbnail of the work, which the
+ * Content section two screens later already shows at full size. `statement` is optional
+ * and no discipline currently ships one, so a rail is numeral and title alone.
  *
  * The `id` is the target the footer's Services column deep-links into, so a discipline can be
  * pointed at without sending the reader to the top of the index.
@@ -37,9 +37,11 @@ export function ServiceGroup({ id, index, title, statement, roles }) {
         <Enter as="h3" delay={0.06} className="text-display-4 mt-[0.9rem] text-ink">
           {title}
         </Enter>
-        <Enter as="p" delay={0.12} className="mt-[0.7rem] max-w-[38ch] text-body text-muted">
-          {statement}
-        </Enter>
+        {statement ? (
+          <Enter as="p" delay={0.12} className="mt-[0.7rem] max-w-[38ch] text-body text-muted">
+            {statement}
+          </Enter>
+        ) : null}
       </div>
 
       {/* ── The roles ────────────────────────────────────────────────────── */}

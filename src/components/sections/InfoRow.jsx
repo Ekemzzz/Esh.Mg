@@ -1,16 +1,20 @@
 import Icon from '../ui/Icon';
 
-/** One label/value row from the About sidebar. The glyph is decorative. */
+/**
+ * One row of the About ledger: glyph, label, value, hairline. It is a `div`
+ * wrapping a `dt`/`dd` pair because that is the grouping the content model of
+ * `<dl>` allows; the ruling lives on the row, not on the list.
+ */
 export function InfoRow({ label, value, icon }) {
   return (
-    <div className="panel flex min-w-0 items-center gap-4 p-[1.15rem_1.35rem]">
-      <span className="flex w-5 shrink-0 justify-center text-accent">
-        <Icon name={icon} size={20} />
+    <div className="flex min-w-0 items-baseline gap-[0.7rem] border-b border-line py-[0.72rem]">
+      <span className="self-center text-accent">
+        <Icon name={icon} size={16} />
       </span>
-      <div className="min-w-0">
-        <p className="eyebrow mb-[0.35rem]">{label}</p>
-        <p className="text-body-sm font-medium text-ink break-words">{value}</p>
-      </div>
+      <dt className="label-caps shrink-0 text-muted">{label}</dt>
+      <dd className="ml-auto min-w-0 text-right text-body-sm font-medium text-ink break-words">
+        {value}
+      </dd>
     </div>
   );
 }

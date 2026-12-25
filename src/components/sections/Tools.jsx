@@ -60,7 +60,12 @@ export function Tools() {
           tail={toolsSection.titleTail}
         />
 
-        <Enter as="p" className="mt-[2.4rem] max-w-[62ch] text-body-sm leading-[1.7] text-muted">
+        {/* No measure cap on the lead. It ran to 62ch — under half the shell — and the space it
+            left over on the right is what read as a line breaking early. The sentence holds one
+            line at desktop widths; `text-balance` is what turns the second case into two even
+            lines instead of one word trailing at the end. The shell is the widest box the house
+            gives a paragraph, so there is nothing further left to widen. */}
+        <Enter as="p" className="mt-[2.4rem] text-balance text-body-sm leading-[1.7] text-muted">
           {toolsLedger.platformsLead}
         </Enter>
 
