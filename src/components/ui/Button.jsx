@@ -1,11 +1,27 @@
+import { motion } from 'framer-motion';
+import { PRESS } from '../../utils/motion';
+
 /**
- * Anchor-styled button. Two editorial skins: `primary` is the single solid
- * action (cocoa on ivory), `outline` is a hairline rule that fills on hover.
- * Typography comes from `btn-base` — uppercase, label-tracked, never bold.
+ * Anchor-styled button. Four editorial skins: `primary` is the solid action (cocoa on
+ * ivory) and is reserved for the two places the page asks for something — sending a
+ * message and downloading the CV — `outline` is a hairline rule that fills on hover,
+ * and the two inverses belong on photography. Typography comes from `btn-base` —
+ * uppercase, label-tracked, never bold.
+ *
+ * The hover lift and the pressed release are CSS (`btn-base`), because they have to
+ * answer a pointer on a page with no script running. Framer adds the one thing a
+ * stylesheet cannot: a press that fades on opacity, which is what makes a tap on
+ * touch feel answered instead of merely lifted. See `PRESS` in utils/motion for why
+ * the tap never touches transform.
+ *
+ * Anything in `...rest` reaches the anchor, which is how the CV link carries
+ * `download`.
  */
 const SKIN = {
   primary: 'btn-solid',
   outline: 'btn-outline',
+  invert: 'btn-invert',
+  ghost: 'btn-ghost',
 };
 
 export function Button({
@@ -21,21 +37,22 @@ export function Button({
 
   if (href) {
     return (
-      <a
+      <motion.a
         href={href}
         className={cls}
+        {...PRESS}
         {...(external ? { target: '_blank', rel: 'noopener' } : {})}
         {...rest}
       >
         {children}
-      </a>
+      </motion.a>
     );
   }
 
   return (
-    <button type="button" className={cls} {...rest}>
+    <motion.button type="button" className={cls} {...PRESS} {...rest}>
       {children}
-    </button>
+    </motion.button>
   );
 }
 

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { DUR, EASE, NUDGE } from '../../utils/motion';
 
 /**
  * A single gallery overlay. It only exists while `gallery` is set, so none of the
@@ -38,8 +39,9 @@ export function GalleryModal({ gallery, onClose, onZoom, suspended = false }) {
           key={gallery.id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.24 }}
+          /* Out faster than in: a dismissed overlay has already been understood. */
+          exit={{ opacity: 0, transition: { duration: DUR.swap, ease: EASE } }}
+          transition={{ duration: DUR.enter, ease: EASE }}
           onClick={onBackdrop}
           className="shell-pad fixed inset-0 z-[300] overflow-y-auto overscroll-contain bg-scrim pt-[1.5rem] pb-12 backdrop-blur-[10px] [-webkit-overflow-scrolling:touch] max-[767px]:pt-[calc(1.25rem_+_var(--si-top))] max-[767px]:pb-8"
           data-surface="dark"
@@ -59,7 +61,15 @@ export function GalleryModal({ gallery, onClose, onZoom, suspended = false }) {
             </button>
           </div>
 
-          <div className="mx-auto mt-[1.4rem] grid max-w-shell grid-cols-[repeat(auto-fill,minmax(min(100%,clamp(110px,11vw,140px)),1fr))] gap-[clamp(0.45rem,1.4vw,0.7rem)]">
+          {/* The plates come up 10px behind the scrim, once, as one block. Not one per
+              tile: a wall of thirty thumbnails staggered individually is a light show,
+              and the images arrive as they decode anyway. */}
+          <motion.div
+            variants={NUDGE}
+            initial="hidden"
+            animate="shown"
+            className="mx-auto mt-[1.4rem] grid max-w-shell grid-cols-[repeat(auto-fill,minmax(min(100%,clamp(110px,11vw,140px)),1fr))] gap-[clamp(0.45rem,1.4vw,0.7rem)]"
+          >
             {gallery.items.map((item) => (
               <button
                 type="button"
@@ -79,7 +89,7 @@ export function GalleryModal({ gallery, onClose, onZoom, suspended = false }) {
                 />
               </button>
             ))}
-          </div>
+          </motion.div>
         </motion.div>
       ) : null}
     </AnimatePresence>,

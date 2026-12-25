@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { DUR, EASE } from '../../utils/motion';
 import { lightboxAria } from '../../data/site';
 
 /* The overlay's round control — `icon-btn` carries the geometry, the colour roles
@@ -46,8 +47,9 @@ export function Lightbox({ items, index, onClose, onStep }) {
           key="lightbox"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          /* Out faster than in: a dismissed overlay has already been understood. */
+          exit={{ opacity: 0, transition: { duration: DUR.swap, ease: EASE } }}
+          transition={{ duration: DUR.enter, ease: EASE }}
           onClick={onBackdrop}
           className="fixed inset-0 z-[400] flex items-center justify-center bg-scrim backdrop-blur-[8px]"
           data-surface="dark"
@@ -78,7 +80,7 @@ export function Lightbox({ items, index, onClose, onStep }) {
             decoding="async"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: DUR.enter, ease: EASE }}
             className="lb-frame m-auto w-auto max-w-[min(88vw,760px,calc(100vw_-_2rem))] object-contain rounded-tile border border-line shadow-photo"
           />
 
