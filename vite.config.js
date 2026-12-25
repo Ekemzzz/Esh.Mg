@@ -12,7 +12,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    // Pinned and strict: with several dev servers started over a session, Vite
+    // silently increments (5173 -> 5174 -> …), so the browser tab and the server
+    // end up on different numbers. strictPort makes it fail loudly instead.
+    port: 5178,
+    strictPort: true,
   },
   build: {
     target: 'es2020',

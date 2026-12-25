@@ -1,3 +1,7 @@
 {
-    "liveServer.settings.port": 5510
+    "liveServer.settings.port": 5510,
+    // Tailwind v4's own at-rules (@theme, @utility, @custom-variant) are valid
+    // CSS to Tailwind but unknown to the built-in CSS validator, which reports
+    // them as "unknownAtRules". Tailwind's IntelliSense parses these files.
+    "css.lint.unknownAtRules": "ignore"
 }
