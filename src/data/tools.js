@@ -3,9 +3,9 @@
  *
  * The page carries one tier: the platforms worked in, as tiles. Each tile is named on the
  * CV's `Platforms:` line, in a project record, or in the platform list and service copy the
- * About and Services sections carry. TikTok is the tile with no CV or record mention (the
- * About bars and two service lines name it); GitHub is the platform the CV's own line names
- * that is no longer a tile here, only a footer link.
+ * About and Services sections carry. TikTok took GitHub's tile and the CV row was rewritten to match,
+ * so LinkedIn is the only tile the `Platforms:` line does not name (two project records do), and
+ * GitHub reaches the page through the footer link alone — the downloadable document still prints it.
  *
  * The second tier — what the work is made with — is unmounted. `toolGroups` is no longer
  * rendered anywhere; it stays as the account of which of those claims the site could

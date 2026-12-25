@@ -1,7 +1,12 @@
 /**
- * Testimonials — 3 cards, quotes verbatim from the pre-migration page.
- * `avatar` selects the gradient variant (a: accent→violet, b: mint→accent,
- * c: rose→violet), keyed in components/sections/TestimonialCard.jsx.
+ * Testimonials — 2 cards, quotes verbatim from the pre-migration page, unchanged in
+ * wording. `avatar` selects the disc variant, keyed in sections/TestimonialCard.jsx;
+ * the `c` tone has no user since the third quote came off the band.
+ *
+ * `project` is what each person is speaking about, and it is the link out of the quote
+ * into the case file for that engagement. The band used to carry a third quote, from the
+ * Dexari product lead, and a line under the cards naming whose words these were; both are
+ * gone, and the sentence under the heading is all the framing the section has now.
  */
 export const testimonials = [
   {
@@ -10,6 +15,7 @@ export const testimonials = [
     role: 'CEO, LAOS Network',
     initials: 'AE',
     avatar: 'a',
+    project: 'laos-network',
   },
   {
     quote: 'E.k did an excellent job managing our community. He consistently created engaging content, initiated meaningful conversations, and organized challenges that significantly increased community participation. His creativity, consistency, and ability to keep members engaged made a noticeable difference in the growth and activity of the community.',
@@ -17,15 +23,13 @@ export const testimonials = [
     role: 'CEO, Chaindustry',
     initials: 'E',
     avatar: 'b',
-  },
-  {
-    quote: 'Ekemini was a great addition to the Dexari community. He was proactive, easy to work with, and genuinely interested in the project. He consistently brought positive energy to the community and was always willing to contribute. His feedback and involvement during the early stages were valuable, and we appreciated the commitment he showed throughout his time with us.',
-    name: 'Evans',
-    role: 'Product Lead, Dexari',
-    initials: 'E',
-    avatar: 'c',
+    project: 'chaindustry',
   },
 ];
+
+/** Kept for `TestimonialCard`, which still renders the hand-off chip when a dossier exists to
+ *  link; the written-case section was deleted from the page, so nothing passes it today. */
+export const testimonialCaseLink = 'Read the case file';
 
 export const testimonialStars = 5;
 export const testimonialMark = '"';

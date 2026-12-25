@@ -28,7 +28,7 @@ export const serviceGroups = [
           'Monitor and respond to comments, DMs, mentions and enquiries professionally, keeping conversations active and building meaningful relationships.',
           'Monitor engagement, reach and other key metrics, provide regular performance reports and recommend improvements to strengthen results.',
         ],
-        examples: ['Chaindustry', 'LASkill', 'LAOS Network'],
+        examples: ['Chaindustry', 'LAskills', 'LAOS Network'],
       },
       {
         name: 'Social Media Campaign Manager',
@@ -39,7 +39,7 @@ export const serviceGroups = [
           'Coordinating campaign content, creating rollout schedules, and developing amplification strategies to maximise reach and visibility.',
           'Managing campaign activities, monitoring performance, tracking engagement, and making adjustments where necessary.',
         ],
-        examples: ['LAOS Network', 'Cere', 'Dexari', 'LASkill'],
+        examples: ['LAOS Network', 'Cere', 'Dexari', 'LAskills'],
       },
       {
         name: 'Brand Manager',
@@ -77,7 +77,7 @@ export const serviceGroups = [
           'Turning ideas, products, and everyday experiences into relatable content that captures attention and connects with audiences.',
           'Editing videos with engaging visuals, captions, transitions, and sound to make the content more appealing and effective.',
         ],
-        examples: ['LASkill', 'Chaindustry', 'Myself'],
+        examples: ['LAskills', 'Chaindustry', 'Myself'],
       },
       {
         name: 'AI Content Creation',
@@ -104,7 +104,7 @@ export const serviceGroups = [
           'Planning and hosting events, AMAs, polls, discussions and daily engagement activities to keep members active and connected.',
           'Welcoming new members, responding to enquiries, gathering feedback and building meaningful relationships within the community.',
         ],
-        examples: ['LAOS Network', 'StaFi Protocol', 'Dinari', 'Dexari', 'LASkill', 'Chaindustry'],
+        examples: ['LAOS Network', 'StaFi Protocol', 'Dinari', 'Dexari', 'LAskills', 'Chaindustry'],
       },
       {
         name: 'Public Relations & Communications',
@@ -131,7 +131,7 @@ export const serviceGroups = [
           'Recruit, onboard and coordinate ambassadors, with clear tasks, performance tracking and rewards.',
           'Monitor key metrics, report weekly progress and optimise strategies around a clearly defined North Star Metric.',
         ],
-        examples: ['LASkill', 'Chaindustry', 'LAOS Network', 'Dexari'],
+        examples: ['LAskills', 'Chaindustry', 'LAOS Network', 'Dexari'],
       },
     ],
   },
