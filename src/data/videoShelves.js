@@ -44,7 +44,7 @@ export const videoShelves = [
   {
     id: 'content-videos',
     name: 'Content Videos',
-    line: 'Three posts — Facebook, TikTok, Instagram.',
+    line: 'Three posts, Facebook, TikTok, Instagram.',
     items: [
       { platform: 'facebook', url: 'https://www.facebook.com/share/v/1CxwGtV1B9/?mibextid=wwXIfr' },
       { platform: 'tiktok', url: 'https://vm.tiktok.com/YN7xNxjWP/' },
