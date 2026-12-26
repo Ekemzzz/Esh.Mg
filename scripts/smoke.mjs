@@ -1785,18 +1785,11 @@ check(
   `still exported: ${RETIRED_FORM_KEYS.filter((key) => key in contactSection.form).join(', ')}`,
 );
 /* The page may promise a delivery it has not performed. The static render is the form at rest, so no
-   claim of a send may appear in it whatever is wired; and the one panel that does claim delivery —
-   reachable only after an accepted post — is held to the reply time the hiring ledger already
-   promises, so sending cannot quietly invent a second commitment. */
+   claim of a send may appear in it whatever is wired. The reply time is stated in the hiring ledger
+   beside the form — pinned there, not repeated inside the panel. */
 check(
   'the form at rest never claims a message was sent',
   !/message (has been |was )?sent|has been sent|thanks for your|submission received/i.test(contactMarkup),
-);
-check(
-  'the sent panel reuses the reply promise the ledger makes rather than setting a new one',
-  contactSection.form.sent.body.includes('24 hours') &&
-    hireFacts.some((fact) => fact.label === 'Response' && fact.value.includes('24 hours')),
-  contactSection.form.sent.body,
 );
 check(
   'the form still offers a way through without script',
@@ -2080,6 +2073,40 @@ check(
     /setOutcome\('sending'\)/.test(formSrc) &&
     formSrc.includes('await sendBrief(values)') &&
     /if \(sent\.ok\)[\s\S]{0,80}setOutcome\('sent'\)/.test(formSrc),
+);
+/* The sent branch is one control. Everything else about a send — the to/subject receipt, the copy of
+   the brief, the copy and re-open controls, the sentence explaining the reply time — either stayed on
+   the draft side of the branch or left the panel with the heading taking its place. No static render
+   reaches either state, so this is proved against the file. */
+const sentBranch =
+  /outcome === 'sent' && drafted \? \([\s\S]*?\) : outcome === 'drafted'/.exec(formSrc)?.[0] ?? '';
+check(`the sent branch renders (${sentBranch.length} chars)`, sentBranch.length > 0);
+check(
+  'the sent branch is a single control, not a panel',
+  (sentBranch.match(/<button/g) ?? []).length === 1 && /onClick=\{reset\}/.test(sentBranch),
+  `${(sentBranch.match(/<button/g) ?? []).length} buttons`,
+);
+check(
+  'the sent branch prints no heading of its own, no paragraph, no to/subject list, no copy of the brief',
+  !sentBranch.includes('<p') &&
+    !sentBranch.includes('<h3') &&
+    !sentBranch.includes('<dl') &&
+    !sentBranch.includes('copy.sent.title') &&
+    !sentBranch.includes('drafted.body') &&
+    !sentBranch.includes('copy.success.copy') &&
+    !sentBranch.includes('previewLabel'),
+);
+check(
+  'the confirmation replaces the panel heading instead of standing under it',
+  /<h3[^>]*>\s*\{outcome === 'sent' \? copy\.sent\.title : copy\.heading\}/.test(formSrc) &&
+    contactSection.form.sent.title === 'Sent',
+  contactSection.form.sent.title,
+);
+check(
+  'the retired sent receipt and reassurance line left no unread keys behind',
+  contactSection.form.sent.body === undefined &&
+    contactSection.form.sent.previewLabel === undefined,
+  JSON.stringify(Object.keys(contactSection.form.sent)),
 );
 /* Run only while nothing is wired: with a real id in place this call would post a live brief. */
 if (!formEndpointId) {

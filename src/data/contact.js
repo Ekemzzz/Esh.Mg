@@ -182,13 +182,14 @@ export const contactSection = {
     sending: 'Sending your brief…',
 
     /**
-     * Reachable only when `formEndpointId` is set and the POST came back accepted. The reply time is
-     * the same promise `hireFacts` makes, not a second one.
+     * Reachable only when `formEndpointId` is set and the POST came back accepted. `title` replaces the
+     * panel's own heading rather than standing under it, so the sent state is one word and the way back:
+     * no receipt, no reassurance line, no copy of a brief that has already gone. The reply time stays
+     * where it was always stated — in the hiring ledger beside the form.
      */
     sent: {
-      title: 'Your brief has been sent',
-      body: 'It has left the page and is on its way to my inbox. I read every brief myself and answer within 24 hours.',
-      previewLabel: 'What you sent',
+      title: 'Sent',
+      again: 'Write another',
     },
 
     /** Shown when a wired endpoint refuses the post: nothing was delivered, so the draft is. */

@@ -213,20 +213,27 @@ export function ContactForm() {
       className="min-w-0 border border-line bg-paper p-[clamp(1.4rem,3vw,2.2rem)]"
     >
       <h3 id={`${uid}-heading`} className="display break-words text-display-5 text-ink">
-        {copy.heading}
+        {outcome === 'sent' ? copy.sent.title : copy.heading}
       </h3>
       {/* The sentence that used to stand under this heading is gone by instruction; the grid keeps
           its own top margin, so the panel opens on the fields. */}
 
-      {(outcome === 'drafted' || outcome === 'sent') && drafted ? (
-        /* ── What the form produced: a brief that went, or a draft that must ─── */
+      {outcome === 'sent' && drafted ? (
+        /* ── Sent: the heading is the confirmation, and one control is left ─────── */
+        /* No title line under the heading, no receipt, no sentence explaining what happens next. The
+           panel's own heading has become the word, so anything below it would say it twice. */
+        <button type="button" className="chip mt-[1.3rem]" onClick={reset}>
+          {copy.sent.again}
+        </button>
+      ) : outcome === 'drafted' && drafted ? (
+        /* ── The draft, shown rather than asserted ─────────────────────── */
         <div className="mt-[1.3rem]">
           <p className="label-caps flex items-start gap-[0.5rem] text-accent">
             <Check size={15} aria-hidden="true" className="mt-[0.15rem] shrink-0" />
-            {outcome === 'sent' ? copy.sent.title : copy.success.title}
+            {copy.success.title}
           </p>
           <p className="mt-[0.6rem] max-w-[52ch] text-body-sm leading-[1.7] text-muted">
-            {outcome === 'sent' ? copy.sent.body : copy.success.body}
+            {copy.success.body}
           </p>
 
           {/* Only reachable when an endpoint was wired and answered no. The draft below is the way
@@ -256,9 +263,7 @@ export function ContactForm() {
             ))}
           </dl>
 
-          <p className="label-caps mt-[1.1rem] text-muted">
-            {outcome === 'sent' ? copy.sent.previewLabel : copy.success.previewLabel}
-          </p>
+          <p className="label-caps mt-[1.1rem] text-muted">{copy.success.previewLabel}</p>
           <div className="mt-[0.5rem] max-h-[15rem] overflow-auto whitespace-pre-wrap break-words border border-line bg-page p-[0.95rem] text-small leading-[1.65] text-muted">
             {drafted.body}
           </div>
@@ -269,23 +274,19 @@ export function ContactForm() {
             </p>
           ) : null}
 
-          {outcome === 'drafted' ? (
-            <p className="mt-[1rem] max-w-[58ch] text-small leading-[1.6] text-muted">
-              {copy.noClient}
-            </p>
-          ) : null}
+          <p className="mt-[1rem] max-w-[58ch] text-small leading-[1.6] text-muted">
+            {copy.noClient}
+          </p>
 
           <div className="mt-[1.3rem] flex flex-wrap gap-[0.6rem]">
             <button type="button" className="chip" onClick={copyDraft}>
               <Copy size={13} aria-hidden="true" />
               {copy.success.copy}
             </button>
-            {outcome === 'drafted' ? (
-              <a href={drafted.href} className="chip">
-                <Send size={13} aria-hidden="true" />
-                {copy.success.openMail}
-              </a>
-            ) : null}
+            <a href={drafted.href} className="chip">
+              <Send size={13} aria-hidden="true" />
+              {copy.success.openMail}
+            </a>
             <button type="button" className="chip" onClick={reset}>
               {copy.success.reset}
             </button>
