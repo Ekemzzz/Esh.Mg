@@ -57,6 +57,7 @@ import { about, contentSection, footer, hero, navCv, navItems, navLinks, pageSec
 import { contactSection, formFields, initialValues, hireFacts, otherServiceValue, serviceOptions } from '../src/data/contact.js';
 import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
+import { platformNames, videoIntro, videoLinks, videoShelves } from '../src/data/videoShelves.js';
 import {
   attributions,
   caseIds,
@@ -744,6 +745,40 @@ check(
 check(
   'the three archive galleries are still offered',
   contentSectionMarkup.includes(' open gallery of '),
+);
+/* The shelves are the archive's other half: clips that were never exported files, so they link
+   out to the post rather than opening a modal. These pins hold the shape that choice depends on —
+   the categories named, each clip printed once, every platform resolving to a glyph, and no tile
+   pretending to a poster the archive does not hold. A clip dropped from `videoShelves.js` fails
+   the count here rather than quietly shortening the section. */
+const shelfMarkup = /<div[^>]*\bdata-shelf[\s\S]*/.exec(contentSectionMarkup)?.[0] ?? '';
+check(`the video shelves render (${videoShelves.length} categories)`, shelfMarkup.length > 0);
+check(
+  'every shelf names itself, states its line and is marked once',
+  videoShelves.every(
+    (shelf) =>
+      shelfMarkup.includes(`data-shelf="${shelf.id}"`) &&
+      shelfMarkup.includes(esc(shelf.name)) &&
+      shelfMarkup.includes(esc(shelf.line)),
+  ) && count(shelfMarkup, 'data-shelf=') === videoShelves.length,
+);
+check(
+  `the lead-in states the ${videoLinks.length} clips and ${videoShelves.length} categories the shelves hold`,
+  contentSectionMarkup.includes(esc(videoIntro.line)),
+);
+check(
+  `all ${videoLinks.length} clip links print, each exactly once`,
+  videoLinks.length > 0 &&
+    new Set(videoLinks.map((link) => link.url)).size === videoLinks.length &&
+    videoLinks.every((link) => count(shelfMarkup, `href="${link.url}"`) === 1),
+);
+check(
+  'every clip names a platform that resolves to a glyph and a word',
+  videoLinks.every((link) => Boolean(platformNames[link.platform])),
+);
+check(
+  'no shelf tile claims an image the archive does not hold',
+  !shelfMarkup.includes('<img'),
 );
 // The section's own sentence was replaced: it names kinds of output now rather than a count, so
 // every quantity the archive holds still has to come off the triggers (54 / 46 / 5) instead.
