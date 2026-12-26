@@ -145,7 +145,11 @@
   --gutter: clamp(1.5rem, 5.5vw, 6rem);
   --pad-block: clamp(4.5rem, 10vw, 9rem);
   --nav-h: 4.5rem;
-  --measure: 64ch;
+  /* The lede column. Only section intro sentences use it, and they run two lines at most,
+     so it is set past the shell rather than inside it: 92ch is 1359px at the largest lede size
+     against a 1272px shell at 1440px and 1388px at 1560px, so the first line always reaches the
+     right edge instead of breaking with a column of empty page left over. */
+  --measure: 92ch;
   --measure-hero: 44ch; /* the hero lede — narrower than prose, it sits on a photo */
   --flow-section: clamp(2.5rem, 5vw, 4.25rem); /* heading → content, everywhere */
   --container-shell: 75rem; /* 1200px — every content section */
