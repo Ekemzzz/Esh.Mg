@@ -1852,10 +1852,19 @@ check(
   'a half-written address is caught by format, not by presence',
   validateAll({ ...initialValues, email: 'ada at brand' }).errors.email === formFields[1].errors.format,
 );
+/* The description has no floor any more — however much a visitor writes is enough to compose. A
+   bare "no error for short text" would also go green if the field lost its place in the form, so the
+   rule's absence is asserted on the field itself alongside the outcome. */
+const BRIEF_LENGTHS = ['a', 'Need help with Discord.', 'x'.repeat(40)];
 check(
-  'a one-line brief is refused before anything is composed',
-  validateAll({ ...initialValues, message: 'Need help with Discord.' }).errors.message ===
-    formFields[4].errors.short,
+  'a brief of any length is accepted; the description keeps no minimum',
+  formFields[4].name === 'message' &&
+    formFields[4].min === undefined &&
+    formFields[4].errors.short === undefined &&
+    BRIEF_LENGTHS.every(
+      (message) => validateAll({ ...initialValues, message }).errors.message === undefined,
+    ),
+  `min: ${String(formFields[4].min)} · short: ${String(formFields[4].errors.short)}`,
 );
 check(
   'a service the page does not offer is not accepted',

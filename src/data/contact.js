@@ -108,13 +108,13 @@ export const formFields = [
     span: 'full',
     required: true,
     rows: 5,
-    min: 40,
     max: 1200,
     placeholder:
       'What the project is, which channels it is on now, where you want it to get to, and when you would like to start.',
+    /* No `min` and no `short` line, on instruction: however much a visitor writes is enough to
+       send. Only `max` remains, and it is the counter's limit as well as the field's. */
     errors: {
       required: 'A few lines about the project, please.',
-      short: 'A little more detail — 40 characters at least, so the first reply can be useful.',
     },
   },
 ];
