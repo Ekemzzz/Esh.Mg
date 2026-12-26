@@ -100,7 +100,8 @@ export function Footer() {
           <p className="text-small text-muted">{site.copyright}</p>
 
           <div className="flex flex-wrap items-center gap-x-[1.15rem] gap-y-[0.8rem] max-[480px]:justify-center">
-            <span className="label-caps text-muted">{footer.social}</span>
+            {/* The label that used to stand before these marks is gone by instruction, so the row opens
+                on the icons themselves — each one still named for a screen reader. */}
             <div className="flex flex-wrap items-center gap-4">
               {footerSocials.map((social) => (
                 <a

@@ -248,7 +248,8 @@ export const footer = {
     services: 'Services',
     direct: 'Direct',
   },
-  social: 'Elsewhere',
+  /* No `social` label: the word that used to stand before the footer's marks is gone by instruction,
+     key and element both. */
   backToTop: 'Back to top',
   /** One text link, not a fourth button — the page already has four. */
   cta: 'Have a project in mind? Start a brief',

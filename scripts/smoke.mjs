@@ -2143,6 +2143,23 @@ check(`the footer renders (${footerMarkup.length} chars)`, footerMarkup.length >
 check('the footer does not clone the header nav', !footerMarkup.includes('class="nav-link'));
 check('the footer adds no primary action', !footerMarkup.includes('btn-base'));
 expectCount(footerMarkup, 'social marks', 'transition-colors hover:text-accent', footerSocials.length);
+/* Both of these went on instruction: the word that stood before the marks, and the Discord glyph that
+   used to be fourth among them. The count above is derived from `footerSocials`, so it follows the list
+   quietly — these are what prove the removals. Both are scoped to the footer, because Discord is still a
+   platform tile in the Tools row and still a bar in the platform-proficiency ledger. */
+expectCount(footerMarkup, 'the retired label before the social marks', 'Elsewhere', 0);
+expectCount(footerMarkup, 'the retired Discord mark in the footer row', 'Discord', 0);
+check(
+  'the footer row carries five marks and names every one of them',
+  footerSocials.length === 5 &&
+    footerSocials.every((social) => footerMarkup.includes(`aria-label="${social.label}"`)),
+  footerSocials.map((social) => social.label).join(', '),
+);
+check(
+  'the retired label left no unread key behind',
+  footer.social === undefined,
+  JSON.stringify(Object.keys(footer)),
+);
 expectCount(footerMarkup, 'link columns', '<nav aria-label=', 4);
 check(
   'the colophon opens on the name and the role',

@@ -19,6 +19,8 @@ export const socials = {
   linkedin: 'https://www.linkedin.com/in/ekemini-eshiet-864910336',
   x: 'https://x.com/ekemini58110',
   facebook: 'https://www.facebook.com/share/17Dq5vcWXr/',
+  /* Kept although the footer row no longer carries the mark: this table is the register of handles,
+     and `website` beside it has stood unread for the same reason. */
   discord: 'https://discord.gg/8xXamzQ3',
   telegram: 'https://t.me/Kemieshiett',
   github: 'https://github.com/Ekemzzz',
@@ -64,12 +66,11 @@ export const contactChannels = [
   },
 ];
 
-/** Footer social row — six icons with accessible names. */
+/** Footer social row — five icons with accessible names. */
 export const footerSocials = [
   { label: 'LinkedIn', brand: 'linkedin', href: socials.linkedin },
   { label: 'X / Twitter', brand: 'x', href: socials.x },
   { label: 'Facebook', brand: 'facebook', href: socials.facebook },
-  { label: 'Discord', brand: 'discord', href: socials.discord },
   { label: 'Telegram', brand: 'telegram', href: socials.telegram },
   { label: 'GitHub', brand: 'github', href: socials.github },
 ];
