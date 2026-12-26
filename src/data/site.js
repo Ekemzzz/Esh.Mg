@@ -193,7 +193,7 @@ export const contentSection = {
   titleTail: '.',
   /* Names the kinds of output rather than a count: the counts this archive actually holds
      (54 designs, 46 memes, 5 other project designs) print on the three triggers below it. */
-  sub: 'Created a diverse range of content, including AI-generated content, UGC, graphic designs, and memes for projects, marketing campaigns, and personal initiatives.',
+  sub: 'Created a variety of digital content, including AI-generated videos and images, short-form videos, graphic designs, and memes and gifs and other visual content tailored for different platforms and audiences.',
 };
 
 export const impactSection = {
