@@ -80,32 +80,41 @@ function Field({ field, controlId, describedBy, value, invalid, onChange, onBlur
 }
 
 /**
- * The box the escape hatch opens.
+ * The service box, holding a typed answer instead of a chosen one.
  *
- * `Something else` used to be a dead end — the list carries no row for a job this page does not
- * advertise, and the only place left to say what was needed was the description two fields down.
- * This asks for it in one line, in the visitor's own words. It is deliberately not one of the five:
- * never validated, never counted among the failures, and `draftFor` carries it only while the hatch
- * is the answer.
+ * Choosing `Something else` used to open a second labelled box below the list. That was wrong: the
+ * visitor already has a box here, so the list now becomes a text field in its own place — same label,
+ * same height, same arrow — and the words typed there *are* the answer. Nothing else opens.
  *
- * Exported so the suite can render it with something already typed. The form renders this same
- * component, so the assertion is about the control rather than a copy of it.
+ * The arrow is the way back. It sits where the select's own chevron sits, and clearing the choice
+ * returns the four disciplines; what was typed is kept, not thrown away.
+ *
+ * Still not one of the five: never validated, never counted among the failures. Exported so the suite
+ * can render it with something already typed.
  */
-export function ServiceNote({ controlId, value, onChange }) {
+export function OtherService({ controlId, value, onChange, onBlur, onBack, inputRef }) {
   return (
-    <div className="mt-[0.7rem]">
-      <label className={LABEL} htmlFor={controlId}>
-        {copy.otherNote.label}
-      </label>
+    <div className="relative min-w-0">
       <input
         id={controlId}
         type="text"
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
+        ref={inputRef}
         placeholder={copy.otherNote.placeholder}
         autoComplete="off"
-        className={FIELD}
+        autoFocus
+        className={`${FIELD} pr-[2.6rem]`}
       />
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="Choose one of the four disciplines instead"
+        className="absolute right-[0.6rem] top-1/2 -translate-y-1/2 p-[0.35rem] text-muted transition-colors duration-[250ms] ease-editorial hover:text-accent"
+      >
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }
@@ -321,18 +330,34 @@ export function ContactForm() {
                     ) : null}
                   </div>
 
-                  <Field
-                    field={field}
-                    controlId={controlId}
-                    describedBy={describedBy || undefined}
-                    value={values[field.name]}
-                    invalid={invalid}
-                    onChange={change(field.name)}
-                    onBlur={blur(field.name)}
-                    inputRef={(node) => {
-                      refs.current[field.name] = node;
-                    }}
-                  />
+                  {/* One box, two modes. A discipline is chosen from the list; `Something else` turns
+                      that same list into a field to type in, under the same label. No second control
+                      is added to the cell, and the arrow returns the list. */}
+                  {field.type === 'select' && values.service === otherServiceValue ? (
+                    <OtherService
+                      controlId={controlId}
+                      value={values.serviceNote}
+                      onChange={change('serviceNote')}
+                      onBlur={blur(field.name)}
+                      onBack={() => setValues((previous) => ({ ...previous, service: '' }))}
+                      inputRef={(node) => {
+                        refs.current[field.name] = node;
+                      }}
+                    />
+                  ) : (
+                    <Field
+                      field={field}
+                      controlId={controlId}
+                      describedBy={describedBy || undefined}
+                      value={values[field.name]}
+                      invalid={invalid}
+                      onChange={change(field.name)}
+                      onBlur={blur(field.name)}
+                      inputRef={(node) => {
+                        refs.current[field.name] = node;
+                      }}
+                    />
+                  )}
 
                   {invalid ? (
                     <p
@@ -348,17 +373,6 @@ export function ContactForm() {
                     <p id={helpId} className="mt-[0.4rem] max-w-[52ch] text-small leading-[1.55] text-muted">
                       {field.help}
                     </p>
-                  ) : null}
-
-                  {/* The hatch, opened. Gated on the value alone, so no other option in the list can
-                      summon a box the visitor did not ask for. It sits after the select's own guidance
-                      so that line still reads as belonging to the list rather than to this box. */}
-                  {field.type === 'select' && values.service === otherServiceValue ? (
-                    <ServiceNote
-                      controlId={`${controlId}-note`}
-                      value={values.serviceNote}
-                      onChange={change('serviceNote')}
-                    />
                   ) : null}
                 </div>
               );

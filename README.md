@@ -36,9 +36,11 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
   attributable to me.
 - **Portfolio galleries** for LAOS Designs (54), LAOS Memes (46) and other project designs (5). Each "view all" modal renders only when opened, and the **lightbox** walks one flat list of 111 images across every gallery boundary, wrapping at both ends (`←` / `→` / `Esc`).
 - **Hire Me** section: a five-field brief (name, email, company or brand, service required, project
-  description) that validates as it is left, opens a one-line box when *Something else* is chosen — for a
-  job the list has no row for — and then gets the brief to an inbox. With a Formspree id in
-  `formEndpointId` (`src/data/contact.js`) the answers are POSTed to that endpoint and the panel says so;
+  description) that validates as it is left, turns its own *Service required* box into a field to type in
+  when *Something else* is chosen — for a job the list has no row for — and then gets the brief to an
+  inbox. With a Formspree id in
+  `formEndpointId` (`src/data/contact.js`) the answers are POSTed to that endpoint and the panel's heading
+  becomes the one word `Sent`;
   with the id left empty the form falls back to what it has always done — composing one readable email and
   *showing the draft it wrote*. Four direct channels sit beside it:
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
@@ -79,7 +81,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — with the ruled hiring ledger beneath them, and the brief form beside both — five fields, inline errors, a posted brief where an endpoint is wired and a composed draft rather than a claimed "sent" where it is not, and a one-line box that opens under *Service required* only when the visitor chooses *Something else*. The sentences that used to stand under the heading, under the company field and under the field grid are gone, as is the numbered *What happens next* sequence and the note beneath the channels; the ledger is where the reply time is now stated |
+| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — with the ruled hiring ledger beneath them, and the brief form beside both — five fields, inline errors, a posted brief where an endpoint is wired and a composed draft rather than a claimed "sent" where it is not, and a *Service required* box that becomes a field to type in — in its own place, rather than opening a second one — only when the visitor chooses *Something else*. The sentences that used to stand under the heading, under the company field, under the service select and under the field grid are gone, as is the numbered *What happens next* sequence and the note beneath the channels; the ledger is where the reply time is now stated |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the four sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
@@ -460,17 +462,22 @@ are deleted rather than left unread, because an export nothing renders is a clai
 the deletion took with it is worth naming: the WhatsApp row still carries its prefilled opening line in
 the href and the ledger still reads `Within 24 hours`, but the promise to agree scope, dates and a number,
 or to point somewhere better when it does not fit, now stands nowhere on the page.
-Three lines of form copy went the same way — the sentence under the heading ("Five fields. It opens your
-mail app…"), the one counting the fields ("All five are needed — the last one is the one I answer.") and
-the hint under the company field — each counted absent by fragment, with `intro`, `requiredLegend` and the
-company field's `help` deleted from the data rather than left unread. The missing-address line now reads "Please
+Four lines of form copy went the same way — the sentence under the heading ("Five fields. It opens your
+mail app…"), the one counting the fields ("All five are needed — the last one is the one I answer."),
+the hint under the company field and the guidance under the service select — each counted absent by
+fragment, with `intro`, `requiredLegend` and both fields' `help` keys deleted from the data rather than
+left unread. The missing-address line now reads "Please
 enter your email.", the wording asked for, in the section's own sentence case. And *Something else* is no
-longer a dead end: choosing it opens a one-line box, which smoke renders from `ServiceNote` itself rather
-than from a copy, and which is deliberately not a sixth field — never validated, never counted, travelling
-in the draft as `Service required: Something else — <the visitor's words>` and dropped outright if a real
-discipline is chosen afterwards. A static render cannot see the gate that opens it, so the condition is read
-out of `ContactForm.jsx` and pinned there: one render site, opening on the hatch value alone, placed after
-the select's own guidance — which is why that guidance no longer sends an unsure visitor "below".
+longer a dead end: choosing it turns the *Service required* box itself into a field to type in, which smoke
+renders from `OtherService` rather than from a copy, and which is deliberately not a sixth field — never
+validated, never counted, travelling in the draft as `Service required: <the visitor's words>` (and as
+`Something else` alone when nothing was typed), with the same phrase naming the subject, and dropped
+outright if a real discipline is chosen afterwards. The second labelled box this used to open is gone: its
+`otherNote.label` key is deleted and both its words and its id are counted absent in the rendered section.
+A static render cannot see the gate that swaps the control, so the condition is read out of
+`ContactForm.jsx` and pinned there: one place, opening on the hatch value alone, under the service
+control's own id, keeping the arrow as the way back to the list. The sentence that used to explain the
+select is gone with them, so the field is now label, options and typed answer only.
 The footer is held to the same bar as a nav: four link columns, no `nav-link`, no `btn-base`, and
 every one of its in-page anchors — including the four discipline deep links — resolving to an `id` that
 is actually rendered.

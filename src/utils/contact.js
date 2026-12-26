@@ -76,29 +76,42 @@ export function failedSummary(count, copy) {
 }
 
 /**
+ * The service as an inbox should read it. A real discipline prints its label. `Something else` prints
+ * the words typed into that same box — the box is the answer now, not a label pointing at a note — and
+ * falls back to the option's own words when nothing was typed.
+ */
+function serviceAnswer(values) {
+  const chosen = clean(values.service);
+  const label = serviceLabels.get(chosen);
+  if (!label) return null;
+  return chosen === otherServiceValue ? clean(values.serviceNote) || label : label;
+}
+
+/**
  * The email itself: the description leads because that is what gets read, and the four
  * short answers follow as a signature block so nothing has to be parsed out of a paragraph.
  * `—` stands for a value the visitor never gave, which is only reachable through the
  * fallback path — validation refuses to compose an incomplete brief.
  *
- * The `Something else` answer carries the words typed under it (`Service required: Something
- * else — a launch campaign`), because a hatch with no description behind it tells me nothing.
- * That note belongs to the hatch alone: choose a real discipline afterwards and the typed
- * words are dropped rather than sent as a contradiction.
+ * The `Something else` answer carries the words typed under it (`Service required: a launch campaign`),
+ * because a hatch with no description behind it tells me nothing. Those words belong to the hatch
+ * alone: choose a real discipline afterwards and they are dropped rather than sent as a contradiction.
  */
 export function draftFor(values = {}) {
   const name = clean(values.name);
   const replyTo = clean(values.email);
   const company = clean(values.company);
   const chosen = clean(values.service);
-  const service = serviceLabels.get(chosen) ?? null;
+  const answer = serviceAnswer(values);
   const isOther = chosen === otherServiceValue;
-  const note = isOther ? clean(values.serviceNote) : '';
-  const answer = service ? [service, note].filter(Boolean).join(' — ') : null;
   const brief = clean(values.message);
 
+  /* The subject names what they asked for. Under the hatch that is the typed phrase, and only when
+     the box was left empty does it fall back to the general enquiry. */
+  const named = isOther ? clean(values.serviceNote) : answer;
+
   const subject = [
-    service && !isOther ? service : 'Project enquiry',
+    named || 'Project enquiry',
     company || name || 'from the portfolio',
   ].join(' — ');
 
@@ -136,22 +149,19 @@ export function mailtoFor(values) {
  * rather than the owner. `service` travels as its label, never as the option id — an inbox is read
  * by a person. `_gotcha` is the honeypot: no human can see it, so anything in it is a bot.
  *
- * The hatch note rides inside `service` exactly as it rides inside the draft, and a note left under
- * a real discipline is dropped here too.
+ * The words typed under the hatch ride in `service`, exactly as they ride in the draft, and a phrase
+ * left there under a real discipline is dropped here too.
  */
 export function payloadFor(values = {}) {
   const { subject } = draftFor(values);
-  const chosen = clean(values.service);
-  const service = serviceLabels.get(chosen);
-  const isOther = chosen === otherServiceValue;
-  const note = isOther ? clean(values.serviceNote) : '';
+  const answer = serviceAnswer(values);
 
   return {
     _subject: subject,
     name: clean(values.name),
     email: clean(values.email),
     company: clean(values.company),
-    service: [service, note].filter(Boolean).join(' — ') || '—',
+    service: answer || '—',
     message: clean(values.message),
     _gotcha: '',
   };

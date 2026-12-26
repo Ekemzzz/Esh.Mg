@@ -96,7 +96,9 @@ export const formFields = [
     span: 'half',
     required: true,
     placeholder: 'Choose a discipline',
-    help: 'The four disciplines this page is organised around. Not sure which? Choose Something else and say what you need.',
+    /* No `help` line: the sentence that explained the list and pointed an unsure visitor at *Something
+       else* is gone by instruction, key and all. The label, the four options and the hatch inside the
+       box are the whole of it. */
     errors: {
       required: 'Please choose the closest discipline.',
       unknown: 'Choose one of the options in the list.',
@@ -123,9 +125,9 @@ export const formFields = [
 /**
  * The starting answers.
  *
- * `serviceNote` is not a sixth field: it is the box the `Something else` option opens, so it
- * travels with the answers, is never validated and is never counted among the five. See
- * `otherServiceValue` and `form.otherNote`.
+ * `serviceNote` is not a sixth field: it is what the service box holds once `Something else` is
+ * chosen, so it travels with the answers, is never validated and is never counted among the five.
+ * See `otherServiceValue` and `form.otherNote`.
  */
 export const initialValues = {
   ...Object.fromEntries(formFields.map((field) => [field.name, ''])),
@@ -172,10 +174,10 @@ export const contactSection = {
        sentence still says lives on the button ("Write the brief"), in the draft the form shows
        after it, and in the `required` attribute on every control. */
 
-    /* The box the escape hatch opens. Copy lives here with the rest of the form's words. */
+    /* What the service box says once `Something else` turns it into a field to type in. No label of
+       its own — the box keeps the label it already had. */
     otherNote: {
-      label: 'What you need',
-      placeholder: 'Say it in your own words — a launch campaign, a deck, an account to run.',
+      placeholder: 'tell us what you want',
     },
 
     submit: 'Write the brief',
