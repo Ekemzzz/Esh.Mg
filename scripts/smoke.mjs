@@ -2145,12 +2145,20 @@ check('the footer adds no primary action', !footerMarkup.includes('btn-base'));
 expectCount(footerMarkup, 'social marks', 'transition-colors hover:text-accent', footerSocials.length);
 expectCount(footerMarkup, 'link columns', '<nav aria-label=', 4);
 check(
-  'the colophon carries its own line, four titled columns and one route to the form',
-  footerMarkup.includes(escText(footer.standfirst)) &&
-    Object.values(footer.columns).every((title) => footerMarkup.includes(`>${title}</h3>`)) &&
-    footerMarkup.includes(escText(footer.cta)) &&
-    footerMarkup.includes(escText(footer.backToTop)),
+  'the colophon opens on the name and the role',
+  footerMarkup.includes(`${escText(site.name)} · ${escText(site.role)}`),
+  `${site.name} · ${site.role}`,
 );
+/* The standfirst that used to explain the work under that line is gone — key, element and sentence.
+   Counted absent from the rendered footer, which is the only place it ever appeared. */
+expectCount(footerMarkup, 'the retired colophon standfirst', 'planned, posted, moderated', 0);
+check(
+  'the colophon carries four titled columns',
+  Object.values(footer.columns).every((title) => footerMarkup.includes(`>${title}</h3>`)),
+  Object.values(footer.columns).filter((title) => !footerMarkup.includes(`>${title}</h3>`)).join(', '),
+);
+check('the colophon carries the route into the form', footerMarkup.includes(escText(footer.cta)));
+check('and the way back to the top', footerMarkup.includes(escText(footer.backToTop)));
 check(
   'the footer reaches every section the nav and the page list carry',
   [...navLinks, ...pageSections].every(
@@ -2207,6 +2215,18 @@ check(
 );
 
 const shell = readFileSync(path.join(root, 'index.html'), 'utf8');
+/* The identity is written once in `site` and seven times by hand in the shell: the tab title, the
+   description, both share cards' titles and both their descriptions, and the note a browser without
+   script reads instead of the page. None of it is rendered, so nothing but this keeps the seven from
+   drifting away from the data — which is what a rename would do. */
+expectCount(shell, 'the retired title in the document shell', 'Community Manager', 0);
+check(
+  'the shell titles the page the way the data does, in the tab and in both share cards',
+  shell.includes(`<title>${site.title}</title>`) &&
+    shell.includes(`property="og:title" content="${site.title}"`) &&
+    shell.includes(`name="twitter:title" content="${site.title}"`),
+  site.title,
+);
 const ogImage = /property="og:image"\s+content="([^"]+)"/.exec(shell)?.[1];
 const twitterImage = /name="twitter:image"\s+content="([^"]+)"/.exec(shell)?.[1];
 const canonical = /rel="canonical" href="([^"]+)"/.exec(shell)?.[1];

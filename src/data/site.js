@@ -9,12 +9,16 @@ export const site = {
   brand: 'Esh.Mg',
   name: 'Eshiet Ekemini',
   initials: 'Ek',
-  role: 'Community Manager',
+  /* The identity the page leads with. Renamed to *Social Media Manager* on instruction; the title an
+     engagement record carries (see `projects.js`) is a past role and stays as it was written. These
+     three strings and the five in `index.html` are one claim, so they move together — smoke holds the
+     shell to `site.title` because nothing else keeps them from drifting apart. */
+  role: 'Social Media Manager',
   url: 'https://moderator-website.vercel.app',
-  title: 'Esh.Mg — Eshiet Ekemini, Community Manager',
+  title: 'Esh.Mg — Eshiet Ekemini, Social Media Manager',
   /** Shown in the tab when the visitor switches away, like the legacy site did. */
   blurTitle: 'Come back — let\'s build your community',
-  copyright: '© 2026 Eshiet Ekemini; Community Manager',
+  copyright: '© 2026 Eshiet Ekemini; Social Media Manager',
 };
 
 /**
@@ -236,7 +240,8 @@ export const pageSections = [
  * rather than as a second nav; the social marks stay at the bottom with the copyright.
  */
 export const footer = {
-  standfirst: 'Community, content and growth work for Web3 and consumer brands — planned, posted, moderated and reported back on.',
+  /* The standfirst that used to sit under the name and role is gone by instruction, key and all: the
+     colophon opens on the identity line and goes straight to the route into the form. */
   columns: {
     navigate: 'Navigate',
     page: 'On this page',

@@ -78,10 +78,9 @@ export function Footer() {
             <Enter as="p" delay={0.05} className="label-caps mt-[0.75rem] text-muted">
               {site.name} · {site.role}
             </Enter>
-            <Enter as="p" delay={0.1} className="mt-[1.15rem] max-w-[40ch] text-body-sm leading-[1.7] text-muted">
-              {footer.standfirst}
-            </Enter>
-            <Enter as="p" delay={0.15} className="mt-[1.3rem]">
+            {/* The standfirst that used to follow the identity line is gone by instruction, so the mark
+                column goes straight from the name to the route into the form. */}
+            <Enter as="p" delay={0.1} className="mt-[1.3rem]">
               <a href="#contact" className="text-body-sm text-ink underline underline-offset-[5px]">
                 {footer.cta}
               </a>
