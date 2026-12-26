@@ -1,8 +1,15 @@
 import { useId, useRef, useState } from 'react';
 import { AlertCircle, Check, ChevronDown, Copy, Send } from 'lucide-react';
-import { contactSection, formFields, initialValues, otherServiceValue, serviceOptions } from '../../data/contact';
+import {
+  contactSection,
+  formEndpointId,
+  formFields,
+  initialValues,
+  otherServiceValue,
+  serviceOptions,
+} from '../../data/contact';
 import { email } from '../../data/links';
-import { draftFor, failedSummary, mailtoFor, validateAll } from '../../utils/contact';
+import { draftFor, failedSummary, mailtoFor, sendBrief, validateAll } from '../../utils/contact';
 
 const { form: copy } = contactSection;
 
@@ -104,13 +111,15 @@ export function ServiceNote({ controlId, value, onChange }) {
 }
 
 /**
- * The brief, collected and composed into an email.
+ * The brief, collected — then either sent or composed.
  *
- * There is no server here, and pretending otherwise would mean a success message that
- * lies. So the form does two things instead: it validates every field against
- * `utils/contact.js` and refuses to compose an incomplete brief, and when it is satisfied
- * it writes the email, hands it to the visitor's mail client, and *shows what it wrote* —
- * with a copy button, because a machine with no default mail app is a normal thing to meet.
+ * Two transports, and `formEndpointId` picks between them. Wired, the answers are POSTed to the form
+ * service and the panel says the brief has gone, because by then it is true. Left empty, the form
+ * does what it has always done: it validates every field against `utils/contact.js`, refuses to
+ * compose an incomplete brief, then writes the email, hands it to the visitor's mail client and
+ * *shows what it wrote* — with a copy button, because a machine with no default mail app is a normal
+ * thing to meet. A refused POST lands in that same panel with the reason above it, so a send that
+ * fails still leaves the visitor holding a finished brief rather than an error.
  *
  * The controls do not animate. A field that fades in while someone is reaching for it is a
  * worse field, and nothing else in this panel needs to move.
@@ -119,9 +128,14 @@ export function ContactForm() {
   const uid = useId();
   const [values, setValues] = useState(initialValues);
   const [touched, setTouched] = useState({});
-  /** null while editing · 'invalid' after a rejected send · 'drafted' after a accepted one. */
+  /**
+   * null while editing · 'sending' while a post is in the air · 'invalid' after a rejected send ·
+   * 'drafted' once a mail draft stands ready · 'sent' once an endpoint has accepted the brief.
+   */
   const [outcome, setOutcome] = useState(null);
   const [drafted, setDrafted] = useState(null);
+  /** The reason a wired endpoint refused the post; null while nothing has failed. */
+  const [sendError, setSendError] = useState(null);
   const [clipboard, setClipboard] = useState(null);
   const refs = useRef({});
 
@@ -138,7 +152,7 @@ export function ContactForm() {
 
   const focusField = (name) => refs.current[name]?.focus();
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
     const result = validateAll(values);
     if (!result.ok) {
@@ -147,9 +161,28 @@ export function ContactForm() {
       focusField(result.first);
       return;
     }
+
+    /* The draft is composed before anything is attempted, so a send that fails in the air still has
+       a finished brief to fall back to instead of an empty panel. */
     const draft = draftFor(values);
     const href = mailtoFor(values);
     setDrafted({ ...draft, href });
+
+    if (!formEndpointId) {
+      setOutcome('drafted');
+      window.location.href = href;
+      return;
+    }
+
+    setSendError(null);
+    setOutcome('sending');
+    const sent = await sendBrief(values);
+    if (sent.ok) {
+      setOutcome('sent');
+      return;
+    }
+
+    setSendError(sent.message);
     setOutcome('drafted');
     window.location.href = href;
   };
@@ -159,6 +192,7 @@ export function ContactForm() {
     setTouched({});
     setOutcome(null);
     setDrafted(null);
+    setSendError(null);
     setClipboard(null);
     focusField(formFields[0].name);
   };
@@ -184,16 +218,28 @@ export function ContactForm() {
       {/* The sentence that used to stand under this heading is gone by instruction; the grid keeps
           its own top margin, so the panel opens on the fields. */}
 
-      {outcome === 'drafted' && drafted ? (
-        /* ── The draft, shown rather than asserted ─────────────────────────── */
+      {(outcome === 'drafted' || outcome === 'sent') && drafted ? (
+        /* ── What the form produced: a brief that went, or a draft that must ─── */
         <div className="mt-[1.3rem]">
           <p className="label-caps flex items-start gap-[0.5rem] text-accent">
             <Check size={15} aria-hidden="true" className="mt-[0.15rem] shrink-0" />
-            {copy.success.title}
+            {outcome === 'sent' ? copy.sent.title : copy.success.title}
           </p>
           <p className="mt-[0.6rem] max-w-[52ch] text-body-sm leading-[1.7] text-muted">
-            {copy.success.body}
+            {outcome === 'sent' ? copy.sent.body : copy.success.body}
           </p>
+
+          {/* Only reachable when an endpoint was wired and answered no. The draft below is the way
+              out, which is why this line names what to do rather than only what went wrong. */}
+          {sendError ? (
+            <p
+              role="alert"
+              className="mt-[0.7rem] flex items-start gap-[0.4rem] text-small leading-[1.6] text-accent"
+            >
+              <AlertCircle size={13} aria-hidden="true" className="mt-[0.2rem] shrink-0" />
+              {copy.sendFailed}
+            </p>
+          ) : null}
 
           <dl className="mt-[1.2rem] border-t border-line">
             {[
@@ -210,7 +256,9 @@ export function ContactForm() {
             ))}
           </dl>
 
-          <p className="label-caps mt-[1.1rem] text-muted">{copy.success.previewLabel}</p>
+          <p className="label-caps mt-[1.1rem] text-muted">
+            {outcome === 'sent' ? copy.sent.previewLabel : copy.success.previewLabel}
+          </p>
           <div className="mt-[0.5rem] max-h-[15rem] overflow-auto whitespace-pre-wrap break-words border border-line bg-page p-[0.95rem] text-small leading-[1.65] text-muted">
             {drafted.body}
           </div>
@@ -221,19 +269,23 @@ export function ContactForm() {
             </p>
           ) : null}
 
-          <p className="mt-[1rem] max-w-[58ch] text-small leading-[1.6] text-muted">
-            {copy.noClient}
-          </p>
+          {outcome === 'drafted' ? (
+            <p className="mt-[1rem] max-w-[58ch] text-small leading-[1.6] text-muted">
+              {copy.noClient}
+            </p>
+          ) : null}
 
           <div className="mt-[1.3rem] flex flex-wrap gap-[0.6rem]">
             <button type="button" className="chip" onClick={copyDraft}>
               <Copy size={13} aria-hidden="true" />
               {copy.success.copy}
             </button>
-            <a href={drafted.href} className="chip">
-              <Send size={13} aria-hidden="true" />
-              {copy.success.openMail}
-            </a>
+            {outcome === 'drafted' ? (
+              <a href={drafted.href} className="chip">
+                <Send size={13} aria-hidden="true" />
+                {copy.success.openMail}
+              </a>
+            ) : null}
             <button type="button" className="chip" onClick={reset}>
               {copy.success.reset}
             </button>
@@ -338,16 +390,20 @@ export function ContactForm() {
             </div>
           ) : null}
 
-          <button type="submit" className="btn-base btn-solid mt-[1.5rem] w-fit self-start max-[480px]:w-full max-[480px]:justify-center">
+          <button
+            type="submit"
+            disabled={outcome === 'sending'}
+            className="btn-base btn-solid mt-[1.5rem] w-fit self-start max-[480px]:w-full max-[480px]:justify-center disabled:cursor-progress disabled:opacity-70"
+          >
             <Send size={16} aria-hidden="true" />
-            {copy.submit}
+            {outcome === 'sending' ? copy.sending : copy.submit}
           </button>
 
-          {/* Without script the form cannot compose anything, so it says so and points at
+          {/* Without script the form cannot validate, compose or post, so it says so and points at
               the channel that still works. */}
           <noscript>
             <p className="mt-[0.9rem] text-small leading-[1.6] text-muted">
-              This form needs JavaScript to write the email. Email{' '}
+              This form needs JavaScript to send the brief. Email{' '}
               <a href={`mailto:${email}`} className="text-accent underline">
                 {email}
               </a>{' '}

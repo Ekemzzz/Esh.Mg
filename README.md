@@ -37,8 +37,10 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 - **Portfolio galleries** for LAOS Designs (54), LAOS Memes (46) and other project designs (5). Each "view all" modal renders only when opened, and the **lightbox** walks one flat list of 111 images across every gallery boundary, wrapping at both ends (`←` / `→` / `Esc`).
 - **Hire Me** section: a five-field brief (name, email, company or brand, service required, project
   description) that validates as it is left, opens a one-line box when *Something else* is chosen — for a
-  job the list has no row for — composes the whole thing into one readable email and then
-  *shows the draft it wrote* — no backend, no third-party quota. Four direct channels sit beside it:
+  job the list has no row for — and then gets the brief to an inbox. With a Formspree id in
+  `formEndpointId` (`src/data/contact.js`) the answers are POSTed to that endpoint and the panel says so;
+  with the id left empty the form falls back to what it has always done — composing one readable email and
+  *showing the draft it wrote*. Four direct channels sit beside it:
   Email, WhatsApp (with the opening line prefilled), LinkedIn and X.
 - **Skills marquee**, a numbered services index, an experience timeline of five stated
   engagements each opening its project file, the creative archive, impact numbers,
@@ -77,7 +79,7 @@ A single-page portfolio for **Eshiet Ekemini**, Community Manager & Strategist. 
 | Numbers | Six animated impact statistics |
 | Tools | One tier: seven platform tiles with inlined brand glyphs, under a line saying what they are used for, run across the full column and balanced where it has to break. The ruled instrument ledger that used to sit below them — grouped by what each is for, every row marked *in the record · in the repository · stated only* — is unmounted; its rows stay in `src/data/tools.js` as the account of which claims are evidenced |
 | Testimonials | Two client quotes, verbatim, set editorially — one to the left of the gutter and one to the right on a single two-column track, both at the same ramp with the attribution pinned to the foot of its column. The Dexari quote, the line that used to close the band naming whose words these were, the sentence that used to stand under the heading, and the wider treatment the leading quote used to get are all gone; the section opens on the rule like the tiles above it |
-| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — with the ruled hiring ledger beneath them, and the brief form beside both — five fields, inline errors, a composed draft rather than a claimed "sent", and a one-line box that opens under *Service required* only when the visitor chooses *Something else*. The sentences that used to stand under the heading, under the company field and under the field grid are gone, as is the numbered *What happens next* sequence and the note beneath the channels; the ledger is where the reply time is now stated |
+| Contact | Two columns: the four direct channels as ruled rows that print the address itself — no heading counting them, no word at the end of a row saying what the click does, since the row is the link and the address is its own label — with the ruled hiring ledger beneath them, and the brief form beside both — five fields, inline errors, a posted brief where an endpoint is wired and a composed draft rather than a claimed "sent" where it is not, and a one-line box that opens under *Service required* only when the visitor chooses *Something else*. The sentences that used to stand under the heading, under the company field and under the field grid are gone, as is the numbered *What happens next* sequence and the note beneath the channels; the ledger is where the reply time is now stated |
 | Footer | A colophon rather than a second nav: the mark and one line of position, then four equal columns — the five nav sections, the four sections below the fold, the four disciplines deep-linked into the Services index and the four channels — closing with the copyright, six social marks and a route back to the top |
 
 ## Design System
@@ -284,7 +286,8 @@ the section's `overflow: hidden`.
     ├── hooks/                     # scroll-spy, parallax, count-up, focus trap,
     │                              # body-scroll lock, media queries
     ├── utils/                     # richText (inline **bold**), motion (the whole animation
-    │                              # vocabulary), contact (validation + mailto composition, pure)
+    │                              # vocabulary), contact (validation, mailto composition and the
+    │                              # form-service post, all pure apart from the injected transport)
     └── components/
         ├── layout/                # Navbar, Footer, SkipLink, ScrollButtons, HireMeSticky
         ├── sections/              # one file per page section (Work.jsx and CV.jsx among them, unmounted)
@@ -433,13 +436,17 @@ everything a visitor has to actually read carries an AA-passing tone and is dist
 typographically instead.
 The Hire Me section is checked against the brief word for word — the headline, the sentence under it,
 the five field labels in the order given, and all four disciplines present in the service select under
-their real names. Because there is no server to interrogate, the form's rules are tested as the
-component runs them: an empty brief fails on all five fields and points at the first one, spaces do not
-count as an answer, `ada at brand` fails on format rather than presence, a one-line description is
-refused, and a service value the page never offered is not accepted. A complete brief is then
-*composed* and asserted on — subject, signature block, and a `mailto:` in which an `&`, a `"` or a line
-break typed by the visitor can neither end the query early nor break out of the attribute. Nothing in
-the section's copy may claim a message was sent, and a `<noscript>` route has to survive without the
+their real names. The transport is tested on both sides. The rules run as the component runs them: an empty
+brief fails on all five fields and points at the first one, spaces do not count as an answer, `ada at brand`
+fails on format rather than presence, a brief of any length is accepted, and a service value the page never
+offered is not accepted. A complete brief is then *composed* and asserted on — subject, signature block, and a
+`mailto:` in which an `&`, a `"` or a line break typed by the visitor can neither end the query early nor break
+out of the attribute. And the post is run against an injected transport, so no test ever spends a live
+submission: the payload is the five answers plus `_subject` and an empty `_gotcha`, the discipline travels as
+its label rather than its option id, and any refusal — including a 200 whose body says no — comes back as a
+failure that falls the visitor back to the written draft. Nothing at rest may claim a message was sent, the
+one panel that does claim delivery is held to the reply time the hiring ledger already promises, and a
+`<noscript>` route has to survive without the
 form. The four channel rows are pinned as they now read: each is one link printing its own address, and
 the words that used to sit at the end of them ("Compose", "Open chat", "View profile") are counted absent
 page-wide, with a data-level check behind them so putting `action` back on a record fails even before

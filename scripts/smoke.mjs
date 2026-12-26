@@ -53,9 +53,30 @@ import {
   cvUrl,
   whatsappHref,
 } from '../src/data/links.js';
-import { about, contentSection, footer, hero, navCv, navItems, navLinks, pageSections, site, skills, testimonialsSection } from '../src/data/site.js';
-import { contactSection, formFields, initialValues, hireFacts, otherServiceValue, serviceOptions } from '../src/data/contact.js';
-import { draftFor, failedSummary, mailtoFor, validateAll } from '../src/utils/contact.js';
+import {
+  about,
+  contentSection,
+  footer,
+  hero,
+  navCv,
+  navItems,
+  navLinks,
+  pageSections,
+  site,
+  skills,
+  testimonialsSection,
+} from '../src/data/site.js';
+import {
+  contactSection,
+  formEndpointHref,
+  formEndpointId,
+  formFields,
+  initialValues,
+  hireFacts,
+  otherServiceValue,
+  serviceOptions,
+} from '../src/data/contact.js';
+import { payloadFor, postBrief, draftFor, failedSummary, mailtoFor, sendBrief, validateAll } from '../src/utils/contact.js';
 import { contentCards, galleries, lightboxItems, profile } from '../src/data/galleries.js';
 import { platformNames, videoIntro, videoLinks, videoShelves } from '../src/data/videoShelves.js';
 import {
@@ -1763,9 +1784,19 @@ check(
   RETIRED_FORM_KEYS.every((key) => !(key in contactSection.form)),
   `still exported: ${RETIRED_FORM_KEYS.filter((key) => key in contactSection.form).join(', ')}`,
 );
+/* The page may promise a delivery it has not performed. The static render is the form at rest, so no
+   claim of a send may appear in it whatever is wired; and the one panel that does claim delivery —
+   reachable only after an accepted post — is held to the reply time the hiring ledger already
+   promises, so sending cannot quietly invent a second commitment. */
 check(
-  'the form never claims a message was sent',
-  !/message (has been |was )?sent|thanks for your|submission received/i.test(contactMarkup),
+  'the form at rest never claims a message was sent',
+  !/message (has been |was )?sent|has been sent|thanks for your|submission received/i.test(contactMarkup),
+);
+check(
+  'the sent panel reuses the reply promise the ledger makes rather than setting a new one',
+  contactSection.form.sent.body.includes('24 hours') &&
+    hireFacts.some((fact) => fact.label === 'Response' && fact.value.includes('24 hours')),
+  contactSection.form.sent.body,
 );
 check(
   'the form still offers a way through without script',
@@ -1940,6 +1971,125 @@ check(
   trickyHref,
 );
 check('no quote or line break survives raw in the href', /^[^"'\r\n]*$/.test(trickyHref), trickyHref.slice(0, 90));
+
+/* ── The second transport: a real post ───────────────────────────────────────────
+   `formEndpointId` decides which half of the form runs, so both halves are pinned: what would leave
+   the page, how a post behaves against a *fake* transport — never a live one, since every submission
+   spends the owner's monthly allowance — and the gate that keeps the sent panel shut until an
+   endpoint exists and answers yes. */
+const briefPayload = payloadFor(COMPLETE);
+check(
+  'the post carries the five answers plus the subject and the honeypot, and nothing else',
+  Object.keys(briefPayload).join(',') === '_subject,name,email,company,service,message,_gotcha' &&
+    briefPayload.name === COMPLETE.name &&
+    briefPayload.email === COMPLETE.email &&
+    briefPayload.company === COMPLETE.company &&
+    briefPayload.message === COMPLETE.message,
+  Object.keys(briefPayload).join(', '),
+);
+check(
+  'the post sets the subject the mail draft sets, so a brief reads alike either way',
+  briefPayload._subject === draft.subject,
+  briefPayload._subject,
+);
+check(
+  'the discipline travels as its label, never as the option id',
+  briefPayload.service === serviceOptions.find((option) => option.value === COMPLETE.service).label,
+  briefPayload.service,
+);
+check('the honeypot leaves empty, because no human can see it', briefPayload._gotcha === '');
+check(
+  'the hatch answer rides in the post as it rides in the draft',
+  payloadFor(HATCH).service === `Something else — ${NOTE_TEXT}`,
+  payloadFor(HATCH).service,
+);
+check(
+  'a note left under a real discipline is dropped from the post too',
+  payloadFor({ ...COMPLETE, serviceNote: NOTE_TEXT }).service === briefPayload.service,
+);
+
+const POSTED = [];
+const acceptedPost = await postBrief(
+  'https://formspree.io/f/testform',
+  COMPLETE,
+  async (href, init) => {
+    POSTED.push({ href, init });
+    return { ok: true, status: 200, json: async () => ({ ok: true }) };
+  },
+);
+check('an accepted post is reported as sent', acceptedPost.ok === true, JSON.stringify(acceptedPost));
+check(
+  'the post is a multipart POST asking for a JSON answer, so the browser needs no preflight',
+  POSTED.length === 1 &&
+    POSTED[0].href === 'https://formspree.io/f/testform' &&
+    POSTED[0].init.method === 'POST' &&
+    POSTED[0].init.headers.Accept === 'application/json' &&
+    POSTED[0].init.body instanceof FormData,
+  POSTED.length ? `${POSTED[0].href} ${POSTED[0].init.method}` : 'nothing was posted',
+);
+check(
+  'every answer arrives under its own field name',
+  POSTED.length === 1 &&
+    [...POSTED[0].init.body.keys()].join(',') === Object.keys(briefPayload).join(','),
+  POSTED.length ? [...POSTED[0].init.body.keys()].join(', ') : 'nothing was posted',
+);
+check(
+  'the values arrive intact, not escaped for a query',
+  POSTED.length === 1 &&
+    POSTED[0].init.body.get('message') === COMPLETE.message &&
+    POSTED[0].init.body.get('email') === COMPLETE.email,
+);
+const refused = await postBrief('https://formspree.io/f/testform', COMPLETE, async () => ({
+  ok: false,
+  status: 400,
+  json: async () => ({ ok: false, message: 'This form is not active.' }),
+}));
+check(
+  'a refusal is reported as a failure carrying the service\'s reason',
+  refused.ok === false && refused.message === 'This form is not active.',
+  JSON.stringify(refused),
+);
+const softRefusal = await postBrief('https://formspree.io/f/testform', COMPLETE, async () => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ ok: false, message: 'Mailbox not confirmed yet.' }),
+}));
+check(
+  'a 200 whose body says no is not reported as sent',
+  softRefusal.ok === false && softRefusal.message === 'Mailbox not confirmed yet.',
+  JSON.stringify(softRefusal),
+);
+const unreachable = await postBrief('https://formspree.io/f/testform', COMPLETE, async () => {
+  throw new Error('Failed to fetch');
+});
+check(
+  'a network failure throws nothing out of the form',
+  unreachable.ok === false && unreachable.message === 'Failed to fetch',
+  JSON.stringify(unreachable),
+);
+check(
+  'the endpoint is either unwired or a well-formed form href',
+  formEndpointId === ''
+    ? formEndpointHref === ''
+    : /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]{4,}$/.test(formEndpointHref),
+  formEndpointHref || '(unwired)',
+);
+check(
+  'the sent panel only opens past an endpoint check and an accepted post',
+  formSrc.includes('if (!formEndpointId)') &&
+    /setOutcome\('sending'\)/.test(formSrc) &&
+    formSrc.includes('await sendBrief(values)') &&
+    /if \(sent\.ok\)[\s\S]{0,80}setOutcome\('sent'\)/.test(formSrc),
+);
+/* Run only while nothing is wired: with a real id in place this call would post a live brief. */
+if (!formEndpointId) {
+  const unwired = await sendBrief(COMPLETE);
+  check(
+    'with no endpoint wired, sendBrief posts nothing',
+    unwired.ok === false && unwired.message.includes('No endpoint'),
+    JSON.stringify(unwired),
+  );
+}
 
 /* ── The footer: an index back into the page, not a second nav ──────────────── */
 const footerMarkup = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';

@@ -1,4 +1,11 @@
-import { formFields, otherServiceValue, serviceLabels, serviceOptions } from '../data/contact.js';
+import {
+  formEndpointHref,
+  formEndpointId,
+  formFields,
+  otherServiceValue,
+  serviceLabels,
+  serviceOptions,
+} from '../data/contact.js';
 import { email } from '../data/links.js';
 
 /**
@@ -7,9 +14,9 @@ import { email } from '../data/links.js';
  * Everything that decides *what the form should say* lives here rather than inside the
  * component, for two reasons. The first is honesty: the same `fieldError` runs whether the
  * visitor types into the box or `npm run smoke` calls it directly, so the validation cannot
- * be decorative on one side of that line. The second is that a mailto-only form has no
- * server to test against — the composed draft is the deliverable, and this is the only
- * place it is written.
+ * be decorative on one side of that line. The second is that the deliverable is the composed
+ * brief — posted to an endpoint when one is wired, handed to a mail client when it is not — and
+ * this is the only place it is written.
  */
 
 const FIELD = new Map(formFields.map((field) => [field.name, field]));
@@ -118,4 +125,78 @@ export function draftFor(values = {}) {
 export function mailtoFor(values) {
   const { to, subject, body } = draftFor(values);
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/**
+ * What leaves the page when an endpoint is wired.
+ *
+ * Underscore fields belong to Formspree, the rest are the five answers. `_subject` is the same line
+ * the mailto draft builds, so a brief reads alike whichever way it arrives. A field named `email`
+ * becomes the reply-to address, which is what makes one click in the inbox answer the visitor
+ * rather than the owner. `service` travels as its label, never as the option id — an inbox is read
+ * by a person. `_gotcha` is the honeypot: no human can see it, so anything in it is a bot.
+ *
+ * The hatch note rides inside `service` exactly as it rides inside the draft, and a note left under
+ * a real discipline is dropped here too.
+ */
+export function payloadFor(values = {}) {
+  const { subject } = draftFor(values);
+  const chosen = clean(values.service);
+  const service = serviceLabels.get(chosen);
+  const isOther = chosen === otherServiceValue;
+  const note = isOther ? clean(values.serviceNote) : '';
+
+  return {
+    _subject: subject,
+    name: clean(values.name),
+    email: clean(values.email),
+    company: clean(values.company),
+    service: [service, note].filter(Boolean).join(' — ') || '—',
+    message: clean(values.message),
+    _gotcha: '',
+  };
+}
+
+/**
+ * Posts the brief to one endpoint. The transport is a parameter so the suite can watch a send
+ * happen without sending one — a form service counts every submission against the owner's monthly
+ * allowance, and a test that posted for real would spend it on every run.
+ *
+ * Resolves `{ ok, message }` and never throws: the caller's only other job is to fall back to the
+ * mail draft, and a rejected promise on a flaky network would leave the form stranded mid-send with
+ * nothing to show.
+ *
+ * The body goes as `FormData` rather than JSON. Same fields either way, but a multipart POST is a
+ * CORS-simple request, so the browser sends it without a preflight the endpoint would have to
+ * answer — one fewer thing that can fail on a visitor's network.
+ */
+export async function postBrief(href, values, request = globalThis.fetch) {
+  const body = new FormData();
+  Object.entries(payloadFor(values)).forEach(([key, value]) => body.append(key, String(value)));
+
+  try {
+    const response = await request(href, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body,
+    });
+    const data = await response.json().catch(() => null);
+
+    /* A 200 whose body says no is a refusal. Formspree answers 200 on some rejected posts, and
+       trusting the status line alone would report a send that never happened. */
+    if (response.ok && data?.ok !== false) return { ok: true };
+    return { ok: false, message: data?.message ?? `The form service answered ${response.status}.` };
+  } catch (error) {
+    return { ok: false, message: error?.message ?? 'The browser refused the request.' };
+  }
+}
+
+/**
+ * The form's own entry point: post if an endpoint is wired, decline if it is not. Declining is what
+ * keeps the two transports in one place — the component asks this and falls back to the mail draft
+ * on any `ok: false`.
+ */
+export async function sendBrief(values) {
+  if (!formEndpointId) return { ok: false, message: 'No endpoint is wired yet.' };
+  return postBrief(formEndpointHref, values);
 }

@@ -13,10 +13,11 @@ import { serviceGroups } from './services.js';
  *   · `hireFacts` reads Availability and Timezone out of `about.facts`, which is where
  *     those two claims already live.
  *
- * There is no server behind this form and no third-party endpoint: the transport is the
- * `mailto:` composition the pre-migration page already used. Everything in `formCopy`
- * therefore describes what actually happens — the draft is handed to the visitor's mail
- * client, and nothing is stored or sent by this page.
+ * There are two transports and `formEndpointId` decides which one runs. With an id set, the brief is
+ * POSTed to Formspree and arrives in the inbox unaided. With the id left empty there is no server
+ * behind this form and no third-party endpoint: the transport is the `mailto:` composition the
+ * pre-migration page already used, and every string in `formCopy` describes what actually happens —
+ * the draft is handed to the visitor's mail client, and nothing is stored or sent by this page.
  */
 
 /** The escape hatch: the one answer with no row in the Services index. */
@@ -131,6 +132,24 @@ export const initialValues = {
   serviceNote: '',
 };
 
+/**
+ * Where a finished brief actually goes.
+ *
+ * Formspree holds the endpoint. Create a form on formspree.io addressed to the inbox in
+ * `links.js`, paste the id it prints (`https://formspree.io/f/`**`xnnnwqzz`**) here, and the submit
+ * button starts posting real mail. The id is public on purpose — it is the only thing a visitor's
+ * browser needs to know, and it authorises nothing but sending *into* the form — so it lives in the
+ * data file rather than in a secret.
+ *
+ * While it is empty the transport stays what it has always been: the page writes the email, opens
+ * the visitor's mail client and shows what it wrote. No copy may claim a send that has not been
+ * wired, which is what the suite holds this file to.
+ */
+export const formEndpointId = 'xpprkkal';
+
+/** Absolute, because it is posted to cross-origin. Empty until an id is set. */
+export const formEndpointHref = formEndpointId ? `https://formspree.io/f/${formEndpointId}` : '';
+
 export const contactSection = {
   /* The brief's headline, verbatim. SectionHeading sets `accent` in the display italic,
      which is where the sentence wants the emphasis. */
@@ -160,7 +179,21 @@ export const contactSection = {
     },
 
     submit: 'Write the brief',
-    sending: 'Opening your mail app…',
+    sending: 'Sending your brief…',
+
+    /**
+     * Reachable only when `formEndpointId` is set and the POST came back accepted. The reply time is
+     * the same promise `hireFacts` makes, not a second one.
+     */
+    sent: {
+      title: 'Your brief has been sent',
+      body: 'It has left the page and is on its way to my inbox. I read every brief myself and answer within 24 hours.',
+      previewLabel: 'What you sent',
+    },
+
+    /** Shown when a wired endpoint refuses the post: nothing was delivered, so the draft is. */
+    sendFailed:
+      'The send did not go through — no email left the page. The brief is written below: send it from your mail app, or copy it.',
 
     success: {
       title: 'The draft is ready to send',
